@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Administrator - Gaspro Automotive Care</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gaspro: {
+                            red: '#C8102E',
+                            darkred: '#9B0B22',
+                            black: '#111111',
+                            charcoal: '#1A1A1A'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-neutral-900 text-white min-h-screen flex items-center justify-center p-4 antialiased">
+
+    <div class="max-w-md w-full space-y-8 bg-[#161616] p-8 sm:p-10 rounded-3xl border border-neutral-800 shadow-2xl relative overflow-hidden">
+        
+        <!-- Decorative Red Glow -->
+        <div class="absolute -top-12 -right-12 w-48 h-48 bg-[#C8102E]/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Header Brand -->
+        <div class="text-center space-y-3 relative z-10">
+            <div class="inline-flex w-14 h-14 rounded-2xl bg-[#C8102E] items-center justify-center text-white text-2xl font-black shadow-lg shadow-red-900/50">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-black tracking-tight text-white font-heading">
+                    GASPRO ADMIN
+                </h1>
+                <p class="text-xs text-neutral-400 mt-1">
+                    Panel Manajemen Verifikasi Pembayaran & Toko
+                </p>
+            </div>
+        </div>
+
+        <!-- Form Login Admin -->
+        <form action="{{ route('admin.login.post') }}" method="POST" class="space-y-4 relative z-10">
+            @csrf
+            
+            <div class="space-y-1">
+                <label for="username" class="text-xs font-bold text-neutral-300">Username Admin</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-neutral-500 text-sm">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </span>
+                    <input type="text" id="username" name="username" value="admin_gaspro" required placeholder="Username Administrator" class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-neutral-700 bg-neutral-800/80 text-white text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E]">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label for="password" class="text-xs font-bold text-neutral-300">Kata Sandi</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-neutral-500 text-sm">
+                        <i class="fa-solid fa-key"></i>
+                    </span>
+                    <input type="password" id="password" name="password" value="admin123" required placeholder="••••••••" class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-neutral-700 bg-neutral-800/80 text-white text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E]">
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/50 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Masuk ke Panel Dashboard</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Back to Public Link -->
+        <div class="pt-4 border-t border-neutral-800 text-center text-xs relative z-10">
+            <a href="{{ route('home') }}" class="text-neutral-400 hover:text-white transition flex items-center justify-center gap-1.5 font-medium">
+                <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                <span>Kembali ke Website Publik Gaspro</span>
+            </a>
+        </div>
+
+    </div>
+
+</body>
+</html>

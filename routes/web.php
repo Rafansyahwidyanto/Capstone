@@ -1,57 +1,87 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\AdminAuthController; // Tambahkan baris ini
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\B2BController;
+use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminProductController;
+use App\Http\Controllers\Admin\AdminCategoryController;
+use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminCustomerController;
+use App\Http\Controllers\Admin\AdminReportController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes - Gaspro Automotive E-Commerce
+| Web Routes - Gaspro Automotive E-Commerce (9 Halaman & Admin CRUD)
 |--------------------------------------------------------------------------
 */
 
-// Halaman Utama / Beranda
-Route::get('/', function () {
-    return view('home');
-});
+// 1. Halaman Beranda (HomePage)
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Halaman Detail Produk: Super Coolant 1L
-Route::get('/produk/super-coolant', function () {
-    return view('products.show');
-});
+// 2. Halaman Katalog Produk & Detail Produk (Product)
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/produk', [ProductController::class, 'index']); // Alias Indonesia
+Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/produk/super-coolant', [ProductController::class, 'show']); // Alias produk unggulan
 
-// Halaman Keranjang Belanja
-Route::get('/cart', function () {
-    return view('cart.index');
-});
+// 3. Halaman B2B / Private Label Maklon (B2B)
+Route::get('/b2b', [B2BController::class, 'index'])->name('b2b');
 
-// Halaman Checkout & Pembayaran QRIS Manual
-Route::get('/checkout', function () {
-    return view('checkout.index');
-});
+// 4. Halaman Favorit Item / Wishlist (Layar Favorit item)
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
+Route::get('/favorit', [WishlistController::class, 'index']); // Alias Indonesia
 
-// Halaman Status Konfirmasi Pesanan
-Route::get('/checkout/success', function () {
-    return view('checkout.success');
-});
+// 5. Halaman Keranjang & Pembayaran (Layar keranjang dan pembayaran)
+Route::get('/cart', [CartController::class, 'index'])->name('cart');
+Route::get('/keranjang', [CartController::class, 'index']); // Alias
+Route::get('/checkout', [CartController::class, 'index'])->name('checkout'); // Alias checkout
 
+// 6. Halaman User / Akun Pelanggan (Layar user)
+Route::get('/user/profile', [UserController::class, 'profile'])->name('user.profile');
+Route::get('/profile', [UserController::class, 'profile']); // Alias
+Route::get('/akun', [UserController::class, 'profile']); // Alias
 
-/*
-|--------------------------------------------------------------------------
-| Area Admin
-|--------------------------------------------------------------------------
-*/
+// 7. Halaman Sign In Pelanggan (Layar Sign in)
+Route::get('/login', [AuthController::class, 'showLogin'])->name('auth.login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login.post');
+
+// 8. Halaman Sign Up Pelanggan (Layar Sign up)
+Route::get('/register', [AuthController::class, 'showRegister'])->name('auth.register');
+Route::post('/register', [AuthController::class, 'register'])->name('auth.register.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+// 9. Area Panel Admin Gaspro (Layar Admin & Fitur CRUD Lengkap)
 Route::prefix('admin')->name('admin.')->group(function () {
-    
-    // Route untuk halaman dan proses Login
+    // Autentikasi Admin
     Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.post');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
-    // Halaman Dashboard (Hanya bisa diakses jika sudah login)
-    Route::middleware('auth:admin')->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
-    });
-    
+    // Dashboard Overview
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Manajemen Produk (CRUD Katalog & Stok)
+    Route::resource('products', AdminProductController::class);
+
+    // Manajemen Kategori (CRUD)
+    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+    Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
+    // Manajemen Pesanan Masuk
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
+
+    // Data Pelanggan / Akun Customer
+    Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+
+    // Laporan Penjualan & Pendapatan
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
 });
