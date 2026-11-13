@@ -46,7 +46,7 @@
                     <div class="space-y-2 text-sm">
                         <label class="flex items-center justify-between text-neutral-700 hover:text-[#C8102E] cursor-pointer">
                             <span class="flex items-center gap-2">
-                                <input type="checkbox" checked class="rounded text-[#C8102E] focus:ring-[#C8102E]">
+                                <input type="checkbox" name="category[]" checked class="rounded text-[#C8102E] focus:ring-[#C8102E]">
                                 <span>Semua Kategori</span>
                             </span>
                             <span class="text-xs text-neutral-400">8</span>
