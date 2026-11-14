@@ -78,7 +78,11 @@
                                 <form action="{{ route('admin.orders.updateStatus', $order['id']) }}" method="POST" class="flex items-center justify-center gap-1.5">
                                     @csrf
                                     <select name="status" class="text-xs bg-neutral-50 border border-neutral-300 rounded-lg px-2 py-1 outline-none focus:border-[#C8102E]">
-                                        <option value="Menunggu Verifikasi" {{ $order['status'] === 'Menunggu Verifikasi' ? 'selected' : '' }}>Menunggu</option>
+                                       <option value="Menunggu Pembayaran"
+    {{ $order['status'] === 'Menunggu Pembayaran' ? 'selected' : '' }}>
+    Menunggu Pembayaran
+</option> 
+                                    <option value="Menunggu Verifikasi" {{ $order['status'] === 'Menunggu Verifikasi' ? 'selected' : '' }}>Menunggu</option>
                                         <option value="Diproses" {{ $order['status'] === 'Diproses' ? 'selected' : '' }}>Diproses</option>
                                         <option value="Dikirim" {{ $order['status'] === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
                                         <option value="Selesai" {{ $order['status'] === 'Selesai' ? 'selected' : '' }}>Selesai</option>

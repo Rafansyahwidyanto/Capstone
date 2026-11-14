@@ -6,7 +6,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" id="cart-app">
 
     <!-- Stepper Navigation -->
-    <div class="bg-white rounded-xl border border-neutral-200 p-4 sm:p-6 shadow-sm">
+    <div class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 rounded-xl border border-neutral-200 p-4 sm:p-6 shadow-sm">
         <div class="flex items-center justify-between max-w-3xl mx-auto text-xs sm:text-sm font-bold">
             <div class="flex items-center gap-2 text-[#C8102E]">
                 <span class="w-7 h-7 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-xs">1</span>
@@ -32,9 +32,9 @@
         <div class="lg:col-span-8 space-y-6">
             
             <!-- Card 1: Item Belanjaan Interaktif (Requirement 5.1) -->
-            <div class="bg-white rounded-2xl border border-neutral-200 p-6 space-y-4 shadow-sm">
-                <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
-                    <h3 class="font-bold text-base text-[#111111] flex items-center gap-2">
+            <div class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-6 space-y-4 shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
+                    <h3 class="font-bold text-base text-[#111111] dark:text-white flex items-center gap-2">
                         <i class="fa-solid fa-bag-shopping text-[#C8102E]"></i>
                         <span>Produk di Keranjang (<span id="cart-item-count">2</span> Item)</span>
                     </h3>
@@ -44,14 +44,14 @@
                 </div>
 
                 <!-- Dynamic Item List Container -->
-                <div id="cart-items-list" class="divide-y divide-neutral-100">
+                <div id="cart-items-list" class="divide-y divide-neutral-100 dark:divide-zinc-800">
                     <!-- Rendered by renderCartItems() -->
                 </div>
 
                 <!-- Empty Cart State -->
                 <div id="cart-empty-message" class="hidden py-8 text-center space-y-3">
-                    <i class="fa-solid fa-cart-shopping text-4xl text-neutral-300"></i>
-                    <p class="text-sm text-neutral-500">Keranjang belanja Anda kosong.</p>
+                    <i class="fa-solid fa-cart-shopping text-4xl text-neutral-300 dark:text-zinc-600"></i>
+                    <p class="text-sm text-neutral-500 dark:text-zinc-400">Keranjang belanja Anda kosong.</p>
                     <a href="{{ route('products.index') }}" class="inline-block px-4 py-2 bg-[#C8102E] text-white text-xs font-bold rounded-lg hover:bg-[#9B0B22] transition">
                         Buka Katalog Produk
                     </a>
@@ -59,9 +59,9 @@
             </div>
 
             <!-- Card 2: Alamat Pengiriman & Pilihan Kurir (Requirement 5.2) -->
-            <div class="bg-white rounded-2xl border border-neutral-200 p-6 space-y-4 shadow-sm">
-                <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
-                    <h3 class="font-bold text-base text-[#111111] flex items-center gap-2">
+            <div class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-6 space-y-4 shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
+                    <h3 class="font-bold text-base text-[#111111] dark:text-white flex items-center gap-2">
                         <!-- Pin Icon Warna Merah Selaras (Requirement 5.2) -->
                         <i class="fa-solid fa-location-dot text-[#C8102E]"></i>
                         <span>Alamat Pengiriman Penerima</span>
@@ -69,42 +69,42 @@
                     <a href="{{ route('user.profile') }}" class="text-xs text-[#C8102E] hover:underline font-semibold">Ubah Alamat</a>
                 </div>
 
-                <div class="p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-xs space-y-1">
+                <div class="p-4 rounded-xl bg-neutral-50 dark:bg-zinc-900/60 border border-neutral-200 dark:border-zinc-800 text-xs space-y-1">
                     <div class="flex items-center gap-2">
-                        <span class="font-bold text-neutral-900 text-sm">Rizky Pratama</span>
-                        <span class="px-2 py-0.5 rounded bg-red-100 text-[#C8102E] text-[10px] font-bold">Utama</span>
+                        <span class="font-bold text-neutral-900 dark:text-white text-sm">Rizky Pratama</span>
+                        <span class="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-[#C8102E] text-[10px] font-bold">Utama</span>
                     </div>
-                    <div class="text-neutral-600">+62 812-3456-7890</div>
-                    <div class="text-neutral-600">Jl. Raya Pajajaran No. 12, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143</div>
+                    <div class="text-neutral-600 dark:text-zinc-400">+62 812-3456-7890</div>
+                    <div class="text-neutral-600 dark:text-zinc-400">Jl. Raya Pajajaran No. 12, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143</div>
                 </div>
 
                 <!-- Pilihan Kurir Interaktif dengan Outline Merah Berpindah (Requirement 5.2) -->
                 <div class="space-y-2 pt-2">
-                    <label class="text-xs font-bold text-neutral-700">Pilih Layanan Kurir Ekspedisi:</label>
+                    <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Pilih Layanan Kurir Ekspedisi:</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs" id="courier-selection-group">
                         
                         <!-- Option 1: JNE Express (Active Default) -->
-                        <div id="courier-jne" onclick="selectCourier('jne', 15000, 'JNE Express (1-2 Hari)')" class="courier-card flex items-center justify-between p-3.5 rounded-xl border-2 border-[#C8102E] bg-red-50/50 cursor-pointer transition shadow-sm">
+                        <div id="courier-jne" onclick="selectCourier('jne', 15000, 'JNE Express (1-2 Hari)')" class="courier-card flex items-center justify-between p-3.5 rounded-xl border-2 border-[#C8102E] bg-red-50/50 dark:bg-red-950/30 cursor-pointer transition shadow-sm">
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-location-pin text-[#C8102E] text-base"></i>
                                 <div>
-                                    <div class="font-bold text-neutral-900">JNE Express (1-2 Hari)</div>
-                                    <div class="text-[11px] text-neutral-500">Estimasi tiba besok lusa</div>
+                                    <div class="font-bold text-neutral-900 dark:text-white">JNE Express (1-2 Hari)</div>
+                                    <div class="text-[11px] text-neutral-500 dark:text-zinc-400">Estimasi tiba besok lusa</div>
                                 </div>
                             </div>
-                            <span class="font-bold text-neutral-900">Rp 15.000</span>
+                            <span class="font-bold text-neutral-900 dark:text-white">Rp 15.000</span>
                         </div>
 
                         <!-- Option 2: SiCepat Reguler -->
-                        <div id="courier-sicepat" onclick="selectCourier('sicepat', 12000, 'SiCepat Reguler (2-3 Hari)')" class="courier-card flex items-center justify-between p-3.5 rounded-xl border border-neutral-200 hover:border-neutral-300 bg-white cursor-pointer transition">
+                        <div id="courier-sicepat" onclick="selectCourier('sicepat', 12000, 'SiCepat Reguler (2-3 Hari)')" class="courier-card flex items-center justify-between p-3.5 rounded-xl border border-neutral-200 dark:border-zinc-700 hover:border-neutral-300 dark:hover:border-zinc-600 bg-white dark:bg-zinc-900/40 cursor-pointer transition">
                             <div class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-location-pin text-[#C8102E] text-base"></i>
                                 <div>
-                                    <div class="font-bold text-neutral-900">SiCepat Reguler (2-3 Hari)</div>
-                                    <div class="text-[11px] text-neutral-500">Ekonomis terpercaya</div>
+                                    <div class="font-bold text-neutral-900 dark:text-white">SiCepat Reguler (2-3 Hari)</div>
+                                    <div class="text-[11px] text-neutral-500 dark:text-zinc-400">Ekonomis terpercaya</div>
                                 </div>
                             </div>
-                            <span class="font-bold text-neutral-900">Rp 12.000</span>
+                            <span class="font-bold text-neutral-900 dark:text-white">Rp 12.000</span>
                         </div>
 
                     </div>
@@ -112,13 +112,13 @@
             </div>
 
             <!-- Card 3: Pembayaran QRIS Manual & Upload File Picker (Requirement 5.3) -->
-            <div class="bg-white rounded-2xl border border-neutral-200 p-6 space-y-6 shadow-sm">
-                <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
-                    <h3 class="font-bold text-base text-[#111111] flex items-center gap-2">
+            <div class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-6 space-y-6 shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
+                    <h3 class="font-bold text-base text-[#111111] dark:text-white flex items-center gap-2">
                         <i class="fa-solid fa-qrcode text-[#C8102E]"></i>
                         <span>Pembayaran QRIS Gaspro (Verifikasi Manual)</span>
                     </h3>
-                    <span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                    <span class="px-2.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 text-[10px] font-bold">
                         Bebas Biaya Admin
                     </span>
                 </div>
@@ -145,8 +145,8 @@
 
                     <!-- Steps & Form Upload File Picker (Requirement 5.3) -->
                     <div class="md:col-span-7 space-y-4">
-                        <div class="space-y-2 text-xs text-neutral-600">
-                            <div class="font-bold text-neutral-800">Petunjuk Pembayaran:</div>
+                        <div class="space-y-2 text-xs text-neutral-600 dark:text-zinc-400">
+                            <div class="font-bold text-neutral-800 dark:text-white">Petunjuk Pembayaran:</div>
                             <ol class="list-decimal list-inside space-y-1">
                                 <li>Buka aplikasi m-Banking atau e-Wallet pilihan Anda.</li>
                                 <li>Scan kode QRIS Gaspro di samping sesuai total tagihan: <strong id="instruction-total-amount" class="text-[#C8102E]">Rp 160.000</strong>.</li>
@@ -156,28 +156,28 @@
                         </div>
 
                         <!-- Real File Picker Trigger with Live Preview (Requirement 5.3) -->
-                        <div id="upload-dropzone" onclick="triggerFileUpload()" class="p-5 rounded-xl border-2 border-dashed border-neutral-300 hover:border-[#C8102E] transition text-center bg-neutral-50 cursor-pointer group">
+                        <div id="upload-dropzone" onclick="triggerFileUpload()" class="p-5 rounded-xl border-2 border-dashed border-neutral-300 dark:border-zinc-700 hover:border-[#C8102E] transition text-center bg-neutral-50 dark:bg-zinc-900/40 cursor-pointer group">
                             
                             <!-- Hidden Native File Input -->
                             <input type="file" id="payment-proof-input" accept="image/*,.pdf" onchange="handleFileSelected(event)" class="hidden">
                             
                             <!-- Placeholder View -->
                             <div id="upload-placeholder" class="space-y-1">
-                                <div class="w-10 h-10 rounded-full bg-red-50 text-[#C8102E] flex items-center justify-center mx-auto text-lg group-hover:scale-110 transition-transform">
+                                <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950/60 text-[#C8102E] flex items-center justify-center mx-auto text-lg group-hover:scale-110 transition-transform">
                                     <i class="fa-solid fa-cloud-arrow-up"></i>
                                 </div>
-                                <div class="text-xs font-bold text-neutral-800">Klik di Sini untuk Mengunggah Bukti Transfer</div>
-                                <div class="text-[10px] text-neutral-400">Format JPG, PNG, atau PDF (Maksimum 5MB)</div>
+                                <div class="text-xs font-bold text-neutral-800 dark:text-zinc-200">Klik di Sini untuk Mengunggah Bukti Transfer</div>
+                                <div class="text-[10px] text-neutral-400 dark:text-zinc-400">Format JPG, PNG, atau PDF (Maksimum 5MB)</div>
                             </div>
 
                             <!-- Live Image Preview (Appears when file is selected) -->
-                            <div id="upload-preview" class="hidden flex items-center justify-between gap-4 p-2 bg-white rounded-lg border border-neutral-200">
+                            <div id="upload-preview" class="hidden flex items-center justify-between gap-4 p-2 bg-white dark:bg-zinc-900 rounded-lg border border-neutral-200 dark:border-zinc-700">
                                 <div class="flex items-center gap-3">
-                                    <img id="preview-thumbnail" src="" alt="Bukti Transfer" class="w-12 h-12 object-cover rounded-md border border-neutral-200">
+                                    <img id="preview-thumbnail" src="" alt="Bukti Transfer" class="w-12 h-12 object-cover rounded-md border border-neutral-200 dark:border-zinc-700">
                                     <div class="text-left">
-                                        <div id="preview-filename" class="text-xs font-bold text-neutral-900 truncate max-w-[180px]">struk-transfer.jpg</div>
-                                        <div id="preview-filesize" class="text-[10px] text-neutral-400">240 KB</div>
-                                        <span class="inline-block px-2 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold mt-0.5">
+                                        <div id="preview-filename" class="text-xs font-bold text-neutral-900 dark:text-white truncate max-w-[180px]">struk-transfer.jpg</div>
+                                        <div id="preview-filesize" class="text-[10px] text-neutral-400 dark:text-zinc-400">240 KB</div>
+                                        <span class="inline-block px-2 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 text-[9px] font-bold mt-0.5">
                                             <i class="fa-solid fa-check"></i> Siap Diverifikasi Admin
                                         </span>
                                     </div>
@@ -197,30 +197,30 @@
 
         <!-- Right Column: Ringkasan Tagihan Real-Time & Tombol Konfirmasi -->
         <div class="lg:col-span-4">
-            <div class="bg-white rounded-2xl border border-neutral-200 p-6 space-y-6 shadow-sm sticky top-28">
-                <h3 class="font-bold text-base text-[#111111] pb-3 border-b border-neutral-100">
+            <div class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-6 space-y-6 shadow-sm sticky top-28">
+                <h3 class="font-bold text-base text-[#111111] dark:text-white pb-3 border-b border-neutral-100 dark:border-zinc-800">
                     Ringkasan Tagihan
                 </h3>
 
                 <div class="space-y-3 text-sm">
-                    <div class="flex items-center justify-between text-neutral-600">
+                    <div class="flex items-center justify-between text-neutral-600 dark:text-zinc-300">
                         <span>Total Harga (<span id="summary-items-count">3</span> Barang)</span>
-                        <span id="summary-subtotal" class="font-semibold text-neutral-800">Rp 155.000</span>
+                        <span id="summary-subtotal" class="font-semibold text-neutral-800 dark:text-white">Rp 155.000</span>
                     </div>
-                    <div class="flex items-center justify-between text-neutral-600">
+                    <div class="flex items-center justify-between text-neutral-600 dark:text-zinc-300">
                         <span id="summary-courier-label">Biaya Ongkir (JNE)</span>
-                        <span id="summary-shipping" class="font-semibold text-neutral-800">Rp 15.000</span>
+                        <span id="summary-shipping" class="font-semibold text-neutral-800 dark:text-white">Rp 15.000</span>
                     </div>
-                    <div class="flex items-center justify-between text-emerald-600">
+                    <div class="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
                         <span>Diskon Pembayaran QRIS</span>
                         <span class="font-semibold">-Rp 10.000</span>
                     </div>
-                    <div class="pt-3 border-t border-neutral-200 flex items-center justify-between">
+                    <div class="pt-3 border-t border-neutral-200 dark:border-zinc-800 flex items-center justify-between">
                         <div>
-                            <div class="text-xs text-neutral-400">Total Tagihan Akhir</div>
+                            <div class="text-xs text-neutral-400 dark:text-zinc-400">Total Tagihan Akhir</div>
                             <div id="summary-total" class="text-2xl font-black text-[#C8102E] font-heading">Rp 160.000</div>
                         </div>
-                        <span class="px-2 py-0.5 rounded bg-red-100 text-[#C8102E] text-[10px] font-bold">Hemat Rp 10.000</span>
+                        <span class="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-[#C8102E] text-[10px] font-bold">Hemat Rp 10.000</span>
                     </div>
                 </div>
 
@@ -231,13 +231,13 @@
                         <span>Konfirmasi Pembayaran QRIS</span>
                     </button>
                     
-                    <a href="{{ route('products.index') }}" class="w-full py-2.5 rounded-xl border border-neutral-300 hover:border-neutral-400 text-neutral-700 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                    <a href="{{ route('products.index') }}" class="w-full py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 hover:border-neutral-400 dark:hover:border-zinc-600 text-neutral-700 dark:text-zinc-300 font-semibold text-xs transition flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>Kembali Belanja di Katalog</span>
                     </a>
                 </div>
 
-                <div class="pt-2 text-[11px] text-neutral-400 text-center leading-relaxed">
+                <div class="pt-2 text-[11px] text-neutral-400 dark:text-zinc-400 text-center leading-relaxed">
                     <i class="fa-solid fa-lock text-emerald-500"></i> Transaksi dijamin aman dengan enkripsi SSL 256-bit dan diverifikasi langsung oleh Admin Gaspro.
                 </div>
             </div>
@@ -279,20 +279,20 @@
                             <i class="fa-solid ${item.image_icon || 'fa-bottle-droplet'}"></i>
                         </div>
                         <div>
-                            <h4 class="font-bold text-sm text-neutral-900">${item.name}</h4>
-                            <div class="text-xs text-neutral-400">Ukuran: ${item.size || '1 Liter'} • Rp ${(item.price || 45000).toLocaleString('id-ID')} / unit</div>
+                            <h4 class="font-bold text-sm text-neutral-900 dark:text-white">${item.name}</h4>
+                            <div class="text-xs text-neutral-400 dark:text-zinc-400">Ukuran: ${item.size || '1 Liter'} • Rp ${(item.price || 45000).toLocaleString('id-ID')} / unit</div>
                         </div>
                     </div>
                     <div class="flex items-center justify-between w-full sm:w-auto gap-6">
                         <!-- Qty +/- Controls (Requirement 5.1) -->
-                        <div class="flex items-center border border-neutral-300 rounded-lg overflow-hidden bg-white text-xs shadow-sm">
-                            <button type="button" onclick="updateCartItemQty(${index}, -1)" class="px-2.5 py-1 text-neutral-600 hover:bg-neutral-100 font-bold transition select-none">-</button>
-                            <span class="w-8 text-center font-bold text-neutral-800">${item.qty}</span>
-                            <button type="button" onclick="updateCartItemQty(${index}, 1)" class="px-2.5 py-1 text-neutral-600 hover:bg-neutral-100 font-bold transition select-none">+</button>
+                        <div class="flex items-center border border-neutral-300 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-800 text-xs shadow-sm">
+                            <button type="button" onclick="updateCartItemQty(${index}, -1)" class="px-2.5 py-1 text-neutral-600 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-700 font-bold transition select-none">-</button>
+                            <span class="w-8 text-center font-bold text-neutral-800 dark:text-white">${item.qty}</span>
+                            <button type="button" onclick="updateCartItemQty(${index}, 1)" class="px-2.5 py-1 text-neutral-600 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-700 font-bold transition select-none">+</button>
                         </div>
                         <div class="text-right min-w-[90px]">
-                            <div class="text-xs text-neutral-400">Subtotal</div>
-                            <div class="font-bold text-sm text-[#111111]">Rp ${subtotal.toLocaleString('id-ID')}</div>
+                            <div class="text-xs text-neutral-400 dark:text-zinc-400">Subtotal</div>
+                            <div class="font-bold text-sm text-[#111111] dark:text-white">Rp ${subtotal.toLocaleString('id-ID')}</div>
                         </div>
                         <!-- Trash Button (Requirement 5.1) -->
                         <button type="button" onclick="handleRemoveCartItem(${index})" class="text-neutral-400 hover:text-red-600 text-sm transition p-1.5" title="Hapus Item">
@@ -331,13 +331,13 @@
 
         // Reset all courier cards
         document.querySelectorAll('.courier-card').forEach(card => {
-            card.className = 'courier-card flex items-center justify-between p-3.5 rounded-xl border border-neutral-200 hover:border-neutral-300 bg-white cursor-pointer transition';
+            card.className = 'courier-card flex items-center justify-between p-3.5 rounded-xl border border-neutral-200 dark:border-zinc-700 hover:border-neutral-300 dark:hover:border-zinc-600 bg-white dark:bg-zinc-900/40 cursor-pointer transition';
         });
 
         // Set active card with Red Outline (Requirement 5.2)
         const activeCard = document.getElementById('courier-' + type);
         if (activeCard) {
-            activeCard.className = 'courier-card flex items-center justify-between p-3.5 rounded-xl border-2 border-[#C8102E] bg-red-50/50 cursor-pointer transition shadow-sm';
+            activeCard.className = 'courier-card flex items-center justify-between p-3.5 rounded-xl border-2 border-[#C8102E] bg-red-50/50 dark:bg-red-950/30 cursor-pointer transition shadow-sm';
         }
 
         // Recalculate
