@@ -83,7 +83,9 @@
                     <i class="fa-solid fa-receipt w-5 text-center"></i>
                     <span>Pesanan Masuk</span>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">3 Baru</span>
+                @if(isset($pendingOrdersBadge) && $pendingOrdersBadge > 0)
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">{{ $pendingOrdersBadge }} Baru</span>
+                @endif
             </a>
 
             <!-- Data Pelanggan -->

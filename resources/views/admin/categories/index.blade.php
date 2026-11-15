@@ -55,16 +55,19 @@
                             @forelse ($categories as $cat)
                                 <tr class="hover:bg-neutral-50/80 transition">
                                     <td class="py-4 px-6 font-bold text-neutral-400">
-                                        #{{ $cat['id'] }}
+                                        #{{ $cat->id_kategori }}
                                     </td>
                                     <td class="py-4 px-6 font-bold text-neutral-900 text-sm">
-                                        {{ $cat['name'] }}
+                                        {{ $cat->nama_kategori }}
+                                        @if($cat->products_count > 0)
+                                            <span class="ml-1 text-[10px] text-neutral-400 font-normal">({{ $cat->products_count }} produk)</span>
+                                        @endif
                                     </td>
                                     <td class="py-4 px-6 text-neutral-500 font-mono text-[11px]">
-                                        /products?category={{ $cat['slug'] }}
+                                        /products?category={{ $cat->slug }}
                                     </td>
                                     <td class="py-4 px-6 text-center">
-                                        <form action="{{ route('admin.categories.destroy', $cat['id']) }}" method="POST" onsubmit="return confirm('Hapus kategori {{ $cat['name'] }}?')">
+                                        <form action="{{ route('admin.categories.destroy', $cat->id_kategori) }}" method="POST" onsubmit="return confirm('Hapus kategori {{ addslashes($cat->nama_kategori) }}?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition" title="Hapus Kategori">

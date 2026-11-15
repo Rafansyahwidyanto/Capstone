@@ -64,31 +64,34 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
 // 9. Area Panel Admin Gaspro (Layar Admin & Fitur CRUD Lengkap)
 Route::prefix('admin')->name('admin.')->group(function () {
-    // Autentikasi Admin
+    // Autentikasi Admin (tidak perlu middleware)
     Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.post');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
-    // Dashboard Overview
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    // Route yang dilindungi middleware admin.auth
+    Route::middleware('admin.auth')->group(function () {
+        // Dashboard Overview
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Manajemen Produk (CRUD Katalog & Stok)
-    Route::resource('products', AdminProductController::class);
+        // Manajemen Produk (CRUD Katalog & Stok)
+        Route::resource('products', AdminProductController::class);
 
-    // Manajemen Kategori (CRUD)
-    Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
-    Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
-    Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+        // Manajemen Kategori (CRUD)
+        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
 
-    // Manajemen Pesanan Masuk
-    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
-    Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
-    Route::post('/orders/{id}/verify', [AdminOrderController::class, 'verify'])->name('orders.verify');
-    Route::post('/orders/{id}/reject', [AdminOrderController::class, 'reject'])->name('orders.reject');
+        // Manajemen Pesanan Masuk
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
+        Route::post('/orders/{id}/verify', [AdminOrderController::class, 'verify'])->name('orders.verify');
+        Route::post('/orders/{id}/reject', [AdminOrderController::class, 'reject'])->name('orders.reject');
 
-    // Data Pelanggan / Akun Customer
-    Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+        // Data Pelanggan / Akun Customer
+        Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
 
-    // Laporan Penjualan & Pendapatan
-    Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        // Laporan Penjualan & Pendapatan
+        Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+    });
 });
