@@ -108,31 +108,37 @@
             @php
                 $icons = [
                     'radiator-coolant' => 'fa-bottle-droplet',
+                    'coolant-fluids'   => 'fa-bottle-droplet',
                     'engine-cleaner'   => 'fa-spray-can',
                     'car-care-polish'  => 'fa-pump-soap',
                     'fuel-treatment'   => 'fa-gas-pump',
+                    'brake-lubricant'  => 'fa-oil-can',
                 ];
-                $catSlug   = $p->category?->slug ?? 'radiator-coolant';
-                $icon      = $icons[$catSlug] ?? 'fa-box';
-                $catName   = $p->category?->nama_kategori ?? 'Produk';
+                $catSlug   = $p->category?->slug ?? 'coolant-fluids';
+                $icon      = $icons[$catSlug] ?? 'fa-bottle-droplet';
+                $catName   = $p->category?->nama_kategori ?? 'Perawatan Otomotif';
                 $harga     = number_format($p->harga, 0, ',', '.');
-                $hargaDisc = number_format($p->harga * 1.15, 0, ',', '.');
+                $hargaDisc = number_format($p->harga * 1.18, 0, ',', '.');
             @endphp
                 <div onclick="window.location='{{ route('products.show', $p->slug) }}'"
                      class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-xl transition flex flex-col justify-between overflow-hidden group cursor-pointer">
-                    <div class="relative bg-neutral-50 dark:bg-zinc-900 p-6 flex items-center justify-center aspect-square">
+                    <div class="relative bg-neutral-50 dark:bg-zinc-900 p-6 flex items-center justify-center aspect-square overflow-hidden">
                         @if ($loop->first)
-                            <span class="absolute top-3 left-3 bg-[#C8102E] text-white text-[10px] font-black px-2 py-0.5 rounded">TERLARIS</span>
+                            <span class="absolute top-3 left-3 z-10 bg-[#C8102E] text-white text-[10px] font-black px-2 py-0.5 rounded">TERLARIS</span>
                         @endif
                         <button type="button"
-                            onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, category: '{{ addslashes($catName) }}', slug: '{{ $p->slug }}', image_icon: '{{ $icon }}' })"
+                            onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, category: '{{ addslashes($catName) }}', slug: '{{ $p->slug }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' })"
                             title="Simpan ke Favorit"
-                            class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white dark:bg-zinc-800 text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
+                            class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-zinc-800 text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
                             <i class="fa-regular fa-heart"></i>
                         </button>
-                        <div class="text-[#C8102E] text-5xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid {{ $icon }}"></i>
-                        </div>
+                        @if ($p->image)
+                            <img src="{{ asset('storage/' . $p->image) }}" alt="{{ $p->nama_produk }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform">
+                        @else
+                            <div class="text-[#C8102E] text-5xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid {{ $icon }}"></i>
+                            </div>
+                        @endif
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between">
                         <div>
@@ -151,7 +157,7 @@
                                 <div class="text-base font-black text-[#111111] dark:text-white">Rp {{ $harga }}</div>
                             </div>
                             <button type="button"
-                                onclick="event.stopPropagation(); GasproStore.addToCart({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, qty: 1, size: '{{ $p->ukuran ?? '1 Liter' }}', category: '{{ addslashes($catName) }}', image_icon: '{{ $icon }}' })"
+                                onclick="event.stopPropagation(); GasproStore.addToCart({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, qty: 1, size: '{{ $p->ukuran ?? '1 Liter' }}', category: '{{ addslashes($catName) }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' })"
                                 class="px-4 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                                 <i class="fa-solid fa-cart-shopping"></i>
                                 <span>Beli</span>

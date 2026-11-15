@@ -6,95 +6,235 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use App\Models\Product;
 
 class AdminOrderController extends Controller
 {
     /**
-     * Menampilkan pesanan dari database MySQL.
+     * Menampilkan daftar pesanan pelanggan dari database MySQL.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Menggabungkan nama produk dan jumlah barang per pesanan.
-        $itemsSummary = DB::table('order_details as od')
-            ->join('products as p', 'p.id_produk', '=', 'od.id_produk')
-            ->select('od.id_order')
-            ->selectRaw("
-                GROUP_CONCAT(
-                    CONCAT(p.nama_produk, ' (x', od.qty, ')')
-                    ORDER BY od.id_detail SEPARATOR ', '
-                ) AS items_summary
-            ")
-            ->groupBy('od.id_order');
+        $statusFilter = $request->input('status');
 
-        $orders = DB::table('orders as o')
+        $query = DB::table('orders as o')
             ->leftJoin('customers as c', 'c.id_customer', '=', 'o.id_customer')
-            ->leftJoinSub($itemsSummary, 'items', function ($join) {
-                $join->on('items.id_order', '=', 'o.id_order');
-            })
+            ->leftJoin('payments as pay', 'pay.id_order', '=', 'o.id_order')
             ->select(
-                'o.id_order',
-                'o.id_customer',
-                'o.tgl_order',
-                'o.kurir_pengiriman',
-                'o.biaya_pengiriman',
-                'o.total_harga',
-                'o.status_pesanan',
-                'o.no_resi',
+                'o.*',
                 'c.nama as customer_name',
+                'c.email as customer_email',
                 'c.no_telp as customer_phone',
-                'items.items_summary'
-            )
-            ->orderByDesc('o.tgl_order')
+                'c.alamat as customer_address',
+                'pay.status_pembayaran',
+                'pay.catatan_verifikasi as payment_note'
+            );
+
+        if (!empty($statusFilter)) {
+            $query->where('o.status_pesanan', $statusFilter);
+        }
+
+        $rawOrders = $query->orderByDesc('o.tgl_order')->get();
+
+        // Kumpulkan ID order untuk eager load order_details
+        $orderIds = $rawOrders->pluck('id_order')->toArray();
+
+        $orderDetails = DB::table('order_details as od')
+            ->join('products as p', 'p.id_produk', '=', 'od.id_produk')
+            ->whereIn('od.id_order', $orderIds)
+            ->select('od.*', 'p.nama_produk', 'p.gambar', 'p.image', 'p.ukuran')
             ->get()
-            ->map(function ($order) {
-                $date = Carbon::parse($order->tgl_order);
+            ->groupBy('id_order');
 
-                return [
-                    'id' => $order->id_order,
-                    'order_number' => '#GSP-' . $date->format('Ymd') . '-' .
-                        str_pad($order->id_order, 3, '0', STR_PAD_LEFT),
+        $orders = $rawOrders->map(function ($order) use ($orderDetails) {
+            $date = Carbon::parse($order->tgl_order);
+            $payDate = $order->tgl_bayar ? Carbon::parse($order->tgl_bayar) : $date;
 
-                    'date' => $date->format('d M Y, H:i'),
-                    'customer_name' => $order->customer_name ?? 'Pelanggan',
-                    'customer_phone' => $order->customer_phone ?? '-',
-                    'items_summary' => $order->items_summary ?? '-',
-                    'courier' => $order->kurir_pengiriman,
-                    'total_amount' => $order->total_harga,
-                    'status' => $order->status_pesanan,
-                ];
-            });
+            $items = $orderDetails->get($order->id_order, collect());
 
-        return view('admin.orders.index', compact('orders'));
+            $summary = $items->map(function ($it) {
+                return $it->nama_produk . ' (x' . $it->qty . ')';
+            })->implode(', ');
+
+            // Path bukti bayar dengan fallback
+            $rawProof = $order->payment_proof ?: ($order->bukti_pembayaran ?: 'payment_proofs/sample-qris-receipt.svg');
+            $cleanProofPath = ltrim(str_replace('storage/', '', $rawProof), '/');
+            $proofUrl = asset('storage/' . $cleanProofPath);
+
+            $orderNumber = '#GSP-' . $date->format('Ymd') . '-' . str_pad($order->id_order, 3, '0', STR_PAD_LEFT);
+            $grandTotal = (float) ($order->grand_total ?? $order->total_harga);
+
+            return [
+                'id' => $order->id_order,
+                'id_order' => $order->id_order,
+                'order_number' => $orderNumber,
+                'date' => $date->format('d M Y, H:i'),
+                'payment_time' => $payDate->format('d M Y, H:i') . ' WIB',
+                'customer_name' => $order->customer_name ?? 'Pelanggan Gaspro',
+                'customer_email' => $order->customer_email ?? '-',
+                'customer_phone' => $order->customer_phone ?? '-',
+                'customer_address' => $order->alamat_pengiriman ?: ($order->customer_address ?: '-'),
+                'courier' => $order->kurir_pengiriman,
+                'shipping_cost' => (float) $order->biaya_pengiriman,
+                'total_amount' => $grandTotal,
+                'grand_total' => $grandTotal,
+                'nominal_transfer' => (float) ($order->nominal_transfer ?: $grandTotal),
+                'status' => $order->status_pesanan,
+                'status_pesanan' => $order->status_pesanan,
+                'status_pembayaran' => $order->status_pembayaran ?? 'Menunggu Verifikasi',
+                'payment_proof' => $cleanProofPath,
+                'payment_proof_url' => $proofUrl,
+                'rejection_note' => $order->catatan_penolakan,
+                'no_resi' => $order->no_resi,
+                'items_summary' => $summary ?: 'Detail pesanan belum tersedia',
+                'items' => $items->map(function ($it) {
+                    $rawImg = $it->image ?: ($it->gambar ?: 'products/01_Carburator-Cleaner.jpg');
+                    return [
+                        'id_produk' => $it->id_produk,
+                        'name' => $it->nama_produk,
+                        'qty' => $it->qty,
+                        'unit_price' => (float) $it->harga_satuan,
+                        'subtotal' => (float) $it->subtotal,
+                        'image_url' => asset('storage/' . ltrim(str_replace('storage/', '', $rawImg), '/')),
+                    ];
+                })->toArray(),
+            ];
+        });
+
+        // Hitung count status untuk badge tab filter
+        $totalCount = DB::table('orders')->count();
+        $pendingCount = DB::table('orders')->whereIn('status_pesanan', ['Menunggu Pembayaran', 'Menunggu Verifikasi', 'Menunggu Verifikasi QRIS Manual'])->count();
+        $processedCount = DB::table('orders')->where('status_pesanan', 'Diproses')->count();
+        $shippedCount = DB::table('orders')->where('status_pesanan', 'Dikirim')->count();
+        $completedCount = DB::table('orders')->where('status_pesanan', 'Selesai')->count();
+        $cancelledCount = DB::table('orders')->where('status_pesanan', 'Dibatalkan')->count();
+
+        return view('admin.orders.index', compact(
+            'orders',
+            'statusFilter',
+            'totalCount',
+            'pendingCount',
+            'processedCount',
+            'shippedCount',
+            'completedCount',
+            'cancelledCount'
+        ));
     }
 
     /**
-     * Menyimpan perubahan status ke MySQL.
+     * Verifikasi Pembayaran (Terima / Setujui):
+     * Ubah status pesanan menjadi 'Diproses', kurangi stok produk di MySQL.
+     */
+    public function verify(Request $request, $id)
+    {
+        $order = DB::table('orders')->where('id_order', $id)->first();
+        if (!$order) {
+            return back()->with('error', 'Pesanan tidak ditemukan.');
+        }
+
+        DB::transaction(function () use ($order, $id) {
+            $prevStatus = $order->status_pesanan;
+
+            // Update status di orders
+            DB::table('orders')->where('id_order', $id)->update([
+                'status_pesanan' => 'Diproses',
+                'catatan_penolakan' => null,
+            ]);
+
+            // Update status di payments
+            DB::table('payments')->where('id_order', $id)->update([
+                'status_pembayaran' => 'Terverifikasi',
+                'tgl_verifikasi' => Carbon::now(),
+            ]);
+
+            // Kurangi stok produk jika belum pernah diproses
+            if (in_array($prevStatus, ['Menunggu Pembayaran', 'Menunggu Verifikasi', 'Menunggu Verifikasi QRIS Manual', 'Dibatalkan'])) {
+                $details = DB::table('order_details')->where('id_order', $id)->get();
+                foreach ($details as $item) {
+                    Product::where('id_produk', $item->id_produk)->decrement('stok', $item->qty);
+                }
+            }
+        });
+
+        return redirect()->route('admin.orders.index')->with('success', "Pesanan #GSP-" . str_pad($id, 3, '0', STR_PAD_LEFT) . " berhasil diverifikasi! Stok produk telah disesuaikan dan status diubah ke 'Diproses'.");
+    }
+
+    /**
+     * Tolak Pembayaran:
+     * Ubah status menjadi 'Dibatalkan', simpan alasan penolakan, kembalikan stok jika perlu.
+     */
+    public function reject(Request $request, $id)
+    {
+        $request->validate([
+            'catatan_penolakan' => 'nullable|string|max:500',
+        ]);
+
+        $order = DB::table('orders')->where('id_order', $id)->first();
+        if (!$order) {
+            return back()->with('error', 'Pesanan tidak ditemukan.');
+        }
+
+        $reason = $request->input('catatan_penolakan', 'Bukti transfer QRIS tidak valid atau dana belum masuk ke rekening Gaspro.');
+
+        DB::transaction(function () use ($order, $id, $reason) {
+            $prevStatus = $order->status_pesanan;
+
+            // Update status di orders
+            DB::table('orders')->where('id_order', $id)->update([
+                'status_pesanan' => 'Dibatalkan',
+                'catatan_penolakan' => $reason,
+            ]);
+
+            // Update status di payments
+            DB::table('payments')->where('id_order', $id)->update([
+                'status_pembayaran' => 'Ditolak',
+                'catatan_verifikasi' => $reason,
+                'tgl_verifikasi' => Carbon::now(),
+            ]);
+
+            // Jika sebelumnya sudah diproses dan stok terpotong, kembalikan stok
+            if (in_array($prevStatus, ['Diproses', 'Dikirim'])) {
+                $details = DB::table('order_details')->where('id_order', $id)->get();
+                foreach ($details as $item) {
+                    Product::where('id_produk', $item->id_produk)->increment('stok', $item->qty);
+                }
+            }
+        });
+
+        return redirect()->route('admin.orders.index')->with('success', "Pembayaran pesanan #GSP-" . str_pad($id, 3, '0', STR_PAD_LEFT) . " telah ditolak. Alasan penolakan tersimpan dan tampil di riwayat akun pelanggan.");
+    }
+
+    /**
+     * Memperbarui status pesanan secara umum (Diproses, Dikirim, Selesai, Dibatalkan)
      */
     public function updateStatus(Request $request, $id)
     {
-        $request->validate([
-            'status' => [
-                'required',
-                'in:Menunggu Pembayaran,Menunggu Verifikasi,Diproses,Dikirim,Selesai,Dibatalkan'
-            ],
-        ]);
-
-        $orderExists = DB::table('orders')
-            ->where('id_order', $id)
-            ->exists();
-
-        if (!$orderExists) {
+        $order = DB::table('orders')->where('id_order', $id)->first();
+        if (!$order) {
             abort(404, 'Pesanan tidak ditemukan.');
         }
 
-        DB::table('orders')
-            ->where('id_order', $id)
-            ->update([
-                'status_pesanan' => $request->status,
-            ]);
+        $newStatus = $request->input('status');
+        $noResi = $request->input('no_resi', $order->no_resi);
+        $rejectionNote = $request->input('catatan_penolakan');
 
-        return redirect()
-            ->route('admin.orders.index')
-            ->with('success', 'Status pesanan berhasil diperbarui!');
+        // Jika status yang dipilih adalah 'Diproses' dan sebelumnya status menunggu verifikasi
+        if ($newStatus === 'Diproses' && in_array($order->status_pesanan, ['Menunggu Pembayaran', 'Menunggu Verifikasi', 'Menunggu Verifikasi QRIS Manual'])) {
+            return $this->verify($request, $id);
+        }
+
+        // Jika status yang dipilih adalah 'Dibatalkan'
+        if ($newStatus === 'Dibatalkan') {
+            return $this->reject($request, $id);
+        }
+
+        $updateData = ['status_pesanan' => $newStatus];
+        if ($noResi) {
+            $updateData['no_resi'] = $noResi;
+        }
+
+        DB::table('orders')->where('id_order', $id)->update($updateData);
+
+        return redirect()->route('admin.orders.index')->with('success', "Status pesanan berhasil diperbarui menjadi {$newStatus}!");
     }
 }

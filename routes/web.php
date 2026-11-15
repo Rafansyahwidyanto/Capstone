@@ -6,6 +6,8 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\B2BController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\AdminAuthController;
@@ -42,6 +44,9 @@ Route::get('/favorit', [WishlistController::class, 'index']); // Alias Indonesia
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
 Route::get('/keranjang', [CartController::class, 'index']); // Alias
 Route::get('/checkout', [CartController::class, 'index'])->name('checkout'); // Alias checkout
+Route::post('/checkout/calculate', [CheckoutController::class, 'calculate'])->name('checkout.calculate');
+Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
+Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
 
 // 6. Halaman User / Akun Pelanggan (Layar user)
 Route::get('/user/profile', [UserController::class, 'profile'])->name('user.profile');
@@ -78,6 +83,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Manajemen Pesanan Masuk
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
+    Route::post('/orders/{id}/verify', [AdminOrderController::class, 'verify'])->name('orders.verify');
+    Route::post('/orders/{id}/reject', [AdminOrderController::class, 'reject'])->name('orders.reject');
 
     // Data Pelanggan / Akun Customer
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');

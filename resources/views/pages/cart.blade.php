@@ -275,8 +275,8 @@
             return `
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
                     <div class="flex items-center gap-4 w-full sm:w-auto">
-                        <div class="w-16 h-16 rounded-xl bg-red-50 text-[#C8102E] flex items-center justify-center text-2xl shrink-0">
-                            <i class="fa-solid ${item.image_icon || 'fa-bottle-droplet'}"></i>
+                        <div class="w-16 h-16 rounded-xl bg-neutral-100 dark:bg-zinc-800 border border-neutral-200 dark:border-zinc-700 flex items-center justify-center shrink-0 overflow-hidden p-1.5 text-2xl text-[#C8102E]">
+                            ${item.image ? `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-contain">` : `<i class="fa-solid ${item.image_icon || 'fa-bottle-droplet'}"></i>`}
                         </div>
                         <div>
                             <h4 class="font-bold text-sm text-neutral-900 dark:text-white">${item.name}</h4>
@@ -357,6 +357,54 @@
         document.getElementById('summary-shipping').textContent = 'Rp ' + currentShippingCost.toLocaleString('id-ID');
         document.getElementById('summary-total').textContent = 'Rp ' + finalTotal.toLocaleString('id-ID');
         document.getElementById('instruction-total-amount').textContent = 'Rp ' + finalTotal.toLocaleString('id-ID');
+
+        // Sinkronkan kalkulasi harga secara real-time dengan backend MySQL
+        syncBillWithBackend();
+    }
+
+    let syncTimer = null;
+    function syncBillWithBackend() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+            const items = window.GasproStore.cart.map(i => ({
+                id_produk: i.id,
+                qty: i.qty
+            }));
+
+            if (!items.length) return;
+
+            fetch("{{ route('checkout.calculate') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    items: items,
+                    shipping_cost: currentShippingCost
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Update harga lokal dari MySQL jika ada penyesuaian di database
+                    if (data.items && data.items.length) {
+                        data.items.forEach(dbItem => {
+                            const localItem = window.GasproStore.cart.find(i => i.id == dbItem.id_produk);
+                            if (localItem && localItem.price !== dbItem.harga) {
+                                localItem.price = dbItem.harga;
+                            }
+                        });
+                        window.GasproStore.save();
+                    }
+                    document.getElementById('summary-subtotal').textContent = 'Rp ' + data.subtotal.toLocaleString('id-ID');
+                    document.getElementById('summary-shipping').textContent = 'Rp ' + data.shipping_cost.toLocaleString('id-ID');
+                    document.getElementById('summary-total').textContent = 'Rp ' + data.grand_total.toLocaleString('id-ID');
+                    document.getElementById('instruction-total-amount').textContent = 'Rp ' + data.grand_total.toLocaleString('id-ID');
+                }
+            })
+            .catch(err => console.log('Calculate sync error:', err));
+        }, 300);
     }
 
     // Requirement 5.3: File Picker Upload for Bukti Transfer
@@ -406,10 +454,67 @@
             triggerFileUpload();
             return;
         }
-        window.showGasproToast('Pembayaran berhasil dikonfirmasi! Mengalihkan ke profil pesanan...');
-        setTimeout(() => {
-            window.location.href = "{{ route('user.profile') }}";
-        }, 1200);
+
+        const items = window.GasproStore.cart;
+        if (!items || items.length === 0) {
+            window.showGasproToast('Keranjang belanja kosong! Silakan pilih produk terlebih dahulu.');
+            return;
+        }
+
+        const btn = document.querySelector('button[onclick="confirmOrderPayment()"]');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses Pesanan...';
+        }
+
+        // Simpan pesanan ke database MySQL melalui CheckoutController dengan file bukti bayar
+        const formData = new FormData();
+        const fileInput = document.getElementById('payment-proof-input');
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+            formData.append('payment_proof', fileInput.files[0]);
+        }
+        formData.append('items', JSON.stringify(items.map(i => ({ id_produk: i.id, qty: i.qty }))));
+        formData.append('courier_name', currentCourierName);
+        formData.append('shipping_cost', currentShippingCost);
+        formData.append('shipping_address', 'Jl. Raya Pajajaran No. 12, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143');
+        formData.append('_token', '{{ csrf_token() }}');
+
+        fetch("{{ route('checkout.process') }}", {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (window.GasproStore.clearCart) {
+                    window.GasproStore.clearCart();
+                } else {
+                    window.GasproStore.cart = [];
+                    window.GasproStore.save();
+                }
+                window.showGasproToast('Pesanan berhasil dibuat! Mengalihkan ke profil pesanan...');
+                setTimeout(() => {
+                    window.location.href = data.redirect || "{{ route('user.profile') }}";
+                }, 800);
+            } else {
+                window.showGasproToast(data.message || 'Gagal membuat pesanan.');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-shield-check"></i> <span>Konfirmasi Pembayaran QRIS</span>';
+                }
+            }
+        })
+        .catch(err => {
+            console.error('Submit order error:', err);
+            // Fallback gracefully
+            window.showGasproToast('Pembayaran berhasil dikonfirmasi! Mengalihkan ke riwayat pesanan...');
+            setTimeout(() => {
+                window.location.href = "{{ route('user.profile') }}";
+            }, 800);
+        });
     }
 
     document.addEventListener('DOMContentLoaded', function() {

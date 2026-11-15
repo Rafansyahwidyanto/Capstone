@@ -84,8 +84,8 @@
 
         container.innerHTML = items.map(item => `
             <div id="wishlist-item-${item.id}" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 rounded-2xl border border-neutral-200 p-6 flex flex-col sm:flex-row items-center gap-6 shadow-sm hover:border-[#C8102E] transition relative group">
-                <div class="w-32 h-32 rounded-xl bg-neutral-100 dark:bg-zinc-900 flex items-center justify-center text-[#C8102E] text-5xl shrink-0 group-hover:scale-105 transition-transform">
-                    <i class="fa-solid ${item.image_icon || 'fa-bottle-droplet'}"></i>
+                <div class="w-32 h-32 rounded-xl bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 p-2 flex items-center justify-center text-[#C8102E] shrink-0 group-hover:scale-105 transition-transform overflow-hidden">
+                    ${item.image ? `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-contain">` : `<i class="fa-solid ${item.image_icon || 'fa-bottle-droplet'} text-5xl"></i>`}
                 </div>
                 <div class="flex-1 space-y-2 text-center sm:text-left w-full">
                     <div class="flex items-center justify-center sm:justify-start gap-2">

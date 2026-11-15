@@ -351,13 +351,18 @@
             isLoggedIn: localStorage.getItem('gaspro_logged_in') === 'true',
 
             cart: JSON.parse(localStorage.getItem('gaspro_cart')) || [
-                { id: 1, name: 'Gaspro Super Coolant 1L', price: 45000, qty: 2, size: '1 Liter', category: 'Radiator Coolant', image_icon: 'fa-bottle-droplet' },
-                { id: 3, name: 'Gaspro Engine Degreaser Pro 1L', price: 65000, qty: 1, size: '1 Liter', category: 'Engine Cleaner', image_icon: 'fa-spray-can' }
+                { id: 21, name: 'Radiator Coolant 1 Liter (1 Liter)', price: 45000, qty: 2, size: '1 Liter', category: 'Coolant & Fluids', image: '{{ asset('storage/products/21_Radiator-Coolant-1L.jpg') }}', image_icon: 'fa-bottle-droplet' },
+                { id: 1, name: 'Carburattor Cleaner (500 ml)', price: 42000, qty: 1, size: '500 ml', category: 'Engine Cleaner', image: '{{ asset('storage/products/01_Carburator-Cleaner.jpg') }}', image_icon: 'fa-spray-can' }
             ],
             wishlist: JSON.parse(localStorage.getItem('gaspro_wishlist')) || [
-                { id: 1, name: 'Gaspro Super Coolant 1L Red Formula', price: 45000, category: 'Radiator Coolant', slug: 'super-coolant', image_icon: 'fa-bottle-droplet' },
-                { id: 3, name: 'Gaspro Engine Degreaser Pro 1L', price: 65000, category: 'Engine Cleaner', slug: 'engine-degreaser', image_icon: 'fa-spray-can' }
+                { id: 21, name: 'Radiator Coolant 1 Liter (1 Liter)', price: 45000, category: 'Coolant & Fluids', slug: 'radiator-coolant-1-liter', image: '{{ asset('storage/products/21_Radiator-Coolant-1L.jpg') }}', image_icon: 'fa-bottle-droplet' },
+                { id: 1, name: 'Carburattor Cleaner (500 ml)', price: 42000, category: 'Engine Cleaner', slug: 'carburattor-cleaner-500ml', image: '{{ asset('storage/products/01_Carburator-Cleaner.jpg') }}', image_icon: 'fa-spray-can' }
             ],
+
+            clearCart() {
+                this.cart = [];
+                this.save();
+            },
 
             setLoggedIn(status) {
                 this.isLoggedIn = !!status;
@@ -500,6 +505,7 @@
                         qty: 1,
                         size: '1 Liter',
                         category: item.category || 'Automotive Care',
+                        image: item.image || '',
                         image_icon: item.image_icon || 'fa-bottle-droplet'
                     });
                 }

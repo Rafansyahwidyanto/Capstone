@@ -13,25 +13,44 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::query()->where('status_aktif', 1);
+        $query = Product::with('category')->where('status_aktif', true);
 
-        // Search keyword → kolom: nama_produk
+        // Search keyword
         $search = $request->input('search');
-        $query->when($search, fn($q) => $q->where('nama_produk', 'like', "%{$search}%"));
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_produk', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
+        }
 
-        // Category filter → kolom: id_kategori (via relasi slug di tabel categories)
-        $categorySlug = $request->input('category');
-        $query->when($categorySlug, function ($q) use ($categorySlug) {
-            $q->whereHas('category', fn($c) => $c->where('slug', $categorySlug));
-        });
+        // Category filter
+        $category = $request->input('category');
+        if (!empty($category)) {
+            if (is_array($category)) {
+                $query->whereHas('category', fn($q) => $q->whereIn('slug', $category));
+            } else {
+                $query->whereHas('category', fn($q) => $q->where('slug', $category));
+            }
+        }
 
-        // Price range → kolom: harga
-        $min = $request->input('min_price');
-        $max = $request->input('max_price');
-        $query->when($min, fn($q) => $q->where('harga', '>=', (float) str_replace('.', '', $min)));
-        $query->when($max, fn($q) => $q->where('harga', '<=', (float) str_replace('.', '', $max)));
+        // Price range
+        $minPrice = $request->input('min_price');
+        $maxPrice = $request->input('max_price');
+        if (!empty($minPrice)) {
+            $cleanMin = (float) str_replace(['.', ',', ' '], '', $minPrice);
+            if ($cleanMin > 0) {
+                $query->where('harga', '>=', $cleanMin);
+            }
+        }
+        if (!empty($maxPrice)) {
+            $cleanMax = (float) str_replace(['.', ',', ' '], '', $maxPrice);
+            if ($cleanMax > 0) {
+                $query->where('harga', '<=', $cleanMax);
+            }
+        }
 
-        // Sorting → kolom: nama_produk, harga, id_produk (sebagai pengganti popularity/created_at)
+        // Sorting
         $sort = $request->input('sort');
         switch ($sort) {
             case 'price_asc':
@@ -44,34 +63,35 @@ class ProductController extends Controller
                 $query->orderBy('id_produk', 'desc');
                 break;
             default:
-                $query->orderBy('stok', 'desc'); // produk stok terbanyak = terpopuler
+                $query->orderBy('id_produk', 'asc');
+                break;
         }
 
-        $products = $query->with('category')->paginate(12)->withQueryString();
-        try {
-            $categories = Category::all();
-        } catch (\Throwable $e) {
-            $categories = collect();
-        }
+        $products = $query->paginate(12)->withQueryString();
+        $categories = Category::all();
 
         return view('pages.products', compact('products', 'categories'));
     }
 
     /**
-     * Menampilkan Detail Produk dari database.
+     * Menampilkan Detail Produk.
      */
-    public function show($slug = 'super-coolant')
+    public function show($slug = 'radiator-coolant-1-liter')
     {
-        // Ambil dari database dulu
-        $product = Product::where('slug', $slug)
-                          ->where('status_aktif', 1)
-                          ->with('category')
-                          ->first();
+        // Support alias 'super-coolant' to 'radiator-coolant-1-liter'
+        if ($slug === 'super-coolant') {
+            $product = Product::with('category')->whereIn('slug', ['super-coolant', 'radiator-coolant-1-liter'])->first();
+        } else {
+            $product = Product::with('category')->where('slug', $slug)->first();
+        }
 
-        // Fallback: produk pertama jika slug tidak ditemukan
+        // Fallback to first product if slug not found
         if (!$product) {
-            $product = Product::where('status_aktif', 1)->with('category')->first();
-            $slug    = $product?->slug ?? $slug;
+            $product = Product::with('category')->first();
+        }
+
+        if (!$product) {
+            abort(404, 'Produk tidak ditemukan');
         }
 
         return view('pages.product-detail', compact('slug', 'product'));

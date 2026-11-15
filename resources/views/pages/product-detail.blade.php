@@ -1,12 +1,14 @@
 @extends('layouts.app')
 
 @php
-    $catSlug = $product->category?->slug ?? 'radiator-coolant';
+    $catSlug = $product->category?->slug ?? 'coolant-fluids';
     $icons = [
         'radiator-coolant' => 'fa-bottle-droplet',
+        'coolant-fluids'   => 'fa-bottle-droplet',
         'engine-cleaner'   => 'fa-spray-can',
         'car-care-polish'  => 'fa-pump-soap',
         'fuel-treatment'   => 'fa-gas-pump',
+        'brake-lubricant'  => 'fa-oil-can',
     ];
     $mainIcon = $icons[$catSlug] ?? 'fa-bottle-droplet';
     $prodPrice = (int)$product->harga;
@@ -34,23 +36,33 @@
             
             <!-- Gallery Visual (Left) -->
             <div class="lg:col-span-5 space-y-4">
-                <div class="relative bg-neutral-100 dark:bg-zinc-900 rounded-2xl p-12 aspect-square flex items-center justify-center border border-neutral-200 dark:border-zinc-800">
-                    <span class="absolute top-4 left-4 bg-[#C8102E] text-white text-xs font-black px-2.5 py-1 rounded">PRODUK RESMI GASPRO</span>
-                    <div id="main-product-icon" class="text-[#C8102E] text-8xl transition-all duration-300">
-                        <i class="fa-solid {{ $mainIcon }}"></i>
+                <div class="relative bg-neutral-100 dark:bg-zinc-900 rounded-2xl p-8 aspect-square flex items-center justify-center border border-neutral-200 dark:border-zinc-800 overflow-hidden">
+                    <span class="absolute top-4 left-4 z-10 bg-[#C8102E] text-white text-xs font-black px-2.5 py-1 rounded">PRODUK RESMI GASPRO</span>
+                    <div id="main-product-container" class="w-full h-full flex items-center justify-center">
+                        @if ($product->image)
+                            <img id="main-product-image" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->nama_produk }}" class="w-full h-full object-contain transition-all duration-300">
+                        @else
+                            <div id="main-product-icon" class="text-[#C8102E] text-8xl transition-all duration-300">
+                                <i class="fa-solid {{ $mainIcon }}"></i>
+                            </div>
+                        @endif
                     </div>
                 </div>
                 <div class="grid grid-cols-4 gap-3">
-                    <button type="button" onclick="selectGalleryAngle('{{ $mainIcon }}')" class="gallery-angle-btn bg-red-50 dark:bg-red-950/40 border-2 border-[#C8102E] rounded-xl p-3 aspect-square flex items-center justify-center text-[#C8102E] text-2xl transition">
-                        <i class="fa-solid {{ $mainIcon }}"></i>
+                    <button type="button" onclick="selectGalleryAngle('{{ $product->image ? asset('storage/' . $product->image) : '' }}', '{{ $mainIcon }}', this)" class="gallery-angle-btn bg-red-50 dark:bg-red-950/40 border-2 border-[#C8102E] rounded-xl p-2 aspect-square flex items-center justify-center overflow-hidden transition">
+                        @if ($product->image)
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->nama_produk }}" class="w-full h-full object-contain">
+                        @else
+                            <i class="fa-solid {{ $mainIcon }} text-xl text-[#C8102E]"></i>
+                        @endif
                     </button>
-                    <button type="button" onclick="selectGalleryAngle('shield-halved')" class="gallery-angle-btn bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-3 aspect-square flex items-center justify-center text-neutral-500 dark:text-zinc-400 hover:border-[#C8102E] text-2xl transition">
+                    <button type="button" onclick="selectGalleryAngle('', 'shield-halved', this)" class="gallery-angle-btn bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-3 aspect-square flex items-center justify-center text-neutral-500 dark:text-zinc-400 hover:border-[#C8102E] text-2xl transition">
                         <i class="fa-solid fa-shield-halved"></i>
                     </button>
-                    <button type="button" onclick="selectGalleryAngle('temperature-low')" class="gallery-angle-btn bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-3 aspect-square flex items-center justify-center text-neutral-500 dark:text-zinc-400 hover:border-[#C8102E] text-2xl transition">
+                    <button type="button" onclick="selectGalleryAngle('', 'temperature-low', this)" class="gallery-angle-btn bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-3 aspect-square flex items-center justify-center text-neutral-500 dark:text-zinc-400 hover:border-[#C8102E] text-2xl transition">
                         <i class="fa-solid fa-temperature-low"></i>
                     </button>
-                    <button type="button" onclick="selectGalleryAngle('vial-circle-check')" class="gallery-angle-btn bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-3 aspect-square flex items-center justify-center text-neutral-500 dark:text-zinc-400 hover:border-[#C8102E] text-2xl transition">
+                    <button type="button" onclick="selectGalleryAngle('', 'vial-circle-check', this)" class="gallery-angle-btn bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-3 aspect-square flex items-center justify-center text-neutral-500 dark:text-zinc-400 hover:border-[#C8102E] text-2xl transition">
                         <i class="fa-solid fa-vial-circle-check"></i>
                     </button>
                 </div>
@@ -241,6 +253,7 @@
     let currentProductCategory = "{{ addslashes($product->category?->nama_kategori ?? 'Otomotif') }}";
     let currentProductSlug = "{{ $product->slug }}";
     let currentProductIcon = "{{ $mainIcon }}";
+    let currentProductImage = "{{ $product->image ? asset('storage/' . $product->image) : '' }}";
     let currentSelectedSize = "{{ $product->ukuran ?? '1 Liter' }}";
     let currentUnitPrice = {{ $prodPrice }};
     let currentQty = 1;
@@ -287,6 +300,7 @@
             qty: currentQty,
             size: currentSelectedSize,
             category: currentProductCategory,
+            image: currentProductImage,
             image_icon: currentProductIcon
         };
         window.GasproStore.addToCart(item);
@@ -304,6 +318,7 @@
             price: currentUnitPrice,
             category: currentProductCategory,
             slug: currentProductSlug,
+            image: currentProductImage,
             image_icon: currentProductIcon
         };
         window.GasproStore.addToWishlist(item);
@@ -321,12 +336,20 @@
         if (activePane) activePane.classList.remove('hidden');
     }
 
-    function selectGalleryAngle(iconName) {
-        document.getElementById('main-product-icon').innerHTML = `<i class="fa-solid fa-${iconName}"></i>`;
+    function selectGalleryAngle(imgUrl, iconName, btnElement) {
+        const container = document.getElementById('main-product-container');
+        if (imgUrl) {
+            container.innerHTML = `<img id="main-product-image" src="${imgUrl}" alt="${currentProductName}" class="w-full h-full object-contain transition-all duration-300">`;
+        } else {
+            container.innerHTML = `<div id="main-product-icon" class="text-[#C8102E] text-8xl transition-all duration-300"><i class="fa-solid fa-${iconName}"></i></div>`;
+        }
+
         document.querySelectorAll('.gallery-angle-btn').forEach(btn => {
             btn.className = 'gallery-angle-btn bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-3 aspect-square flex items-center justify-center text-neutral-500 dark:text-zinc-400 hover:border-[#C8102E] text-2xl transition';
         });
-        event.currentTarget.className = 'gallery-angle-btn bg-red-50 dark:bg-red-950/40 border-2 border-[#C8102E] rounded-xl p-3 aspect-square flex items-center justify-center text-[#C8102E] text-2xl transition';
+        if (btnElement) {
+            btnElement.className = 'gallery-angle-btn bg-red-50 dark:bg-red-950/40 border-2 border-[#C8102E] rounded-xl p-2 aspect-square flex items-center justify-center overflow-hidden transition';
+        }
     }
 </script>
 @endpush

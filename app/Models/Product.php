@@ -21,6 +21,7 @@ class Product extends Model
         'harga',
         'stok',
         'gambar',
+        'image',
         'deskripsi',
         'spesifikasi',
         'panduan_penggunaan',
@@ -47,5 +48,37 @@ class Product extends Model
     public function orderDetails()
     {
         return $this->hasMany(OrderDetail::class, 'id_produk', 'id_produk');
+    }
+
+    // Accessor & Mutator untuk kompatibilitas properti $product->image
+    public function getImageAttribute($value)
+    {
+        return $value ?? $this->gambar;
+    }
+
+    public function setImageAttribute($value)
+    {
+        $this->attributes['image'] = $value;
+        $this->attributes['gambar'] = $value;
+    }
+
+    public function setGambarAttribute($value)
+    {
+        $this->attributes['gambar'] = $value;
+        if (!isset($this->attributes['image'])) {
+            $this->attributes['image'] = $value;
+        }
+    }
+
+    // Accessor untuk nama produk sebagai $product->name
+    public function getNameAttribute()
+    {
+        return $this->nama_produk;
+    }
+
+    // Accessor untuk harga sebagai $product->price
+    public function getPriceAttribute()
+    {
+        return $this->harga;
     }
 }

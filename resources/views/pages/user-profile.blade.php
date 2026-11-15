@@ -253,27 +253,46 @@
                     <!-- Informasi Produk -->
                     <div class="space-y-3 text-xs text-neutral-600 dark:text-zinc-300">
 
-                        <div class="flex items-start gap-3">
-
-                            <div class="w-10 h-10 shrink-0 rounded-lg bg-red-50 dark:bg-red-950/40 text-[#C8102E] flex items-center justify-center text-lg">
-
-                                <i class="fa-solid fa-box"></i>
-
+                        @if (isset($order->items) && count($order->items) > 0)
+                            <div class="space-y-2 border-b border-neutral-100 dark:border-zinc-800 pb-3">
+                                @foreach ($order->items as $item)
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-zinc-800 border border-neutral-200 dark:border-zinc-700 p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                                                @if (!empty($item->image ?? $item->gambar))
+                                                    <img src="{{ asset('storage/' . ($item->image ?? $item->gambar)) }}" alt="{{ $item->nama_produk }}" class="w-full h-full object-contain">
+                                                @else
+                                                    <i class="fa-solid fa-bottle-droplet text-[#C8102E] text-base"></i>
+                                                @endif
+                                            </div>
+                                            <div class="min-w-0">
+                                                <h5 class="font-bold text-xs text-neutral-900 dark:text-white truncate">{{ $item->nama_produk }}</h5>
+                                                <div class="text-[11px] text-neutral-400 dark:text-zinc-400">
+                                                    {{ $item->qty }} unit x Rp {{ number_format($item->harga_satuan, 0, ',', '.') }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="text-xs font-bold text-neutral-900 dark:text-white shrink-0">
+                                            Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
-
-                            <div class="flex-1">
-
-                                <div class="font-bold text-neutral-900 dark:text-white mb-1">
-                                    Ringkasan Produk
+                        @else
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 shrink-0 rounded-lg bg-red-50 dark:bg-red-950/40 text-[#C8102E] flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-box"></i>
                                 </div>
-
-                                <div class="text-neutral-500 dark:text-zinc-400">
-                                    {{ $order->items_summary ?? 'Detail produk belum tersedia.' }}
+                                <div class="flex-1">
+                                    <div class="font-bold text-neutral-900 dark:text-white mb-1">
+                                        Ringkasan Produk
+                                    </div>
+                                    <div class="text-neutral-500 dark:text-zinc-400">
+                                        {{ $order->items_summary ?? 'Detail produk belum tersedia.' }}
+                                    </div>
                                 </div>
-
                             </div>
-
-                        </div>
+                        @endif
 
                         <div class="space-y-2">
 
@@ -306,24 +325,45 @@
                         <div>
 
                             <div class="text-[11px] text-neutral-400 dark:text-zinc-500">
-                                Total Pembayaran
+                                Total Pembayaran (Grand Total)
                             </div>
 
                             <div class="text-lg font-black text-[#C8102E]">
-                                Rp {{ number_format($order->total_harga, 0, ',', '.') }}
+                                Rp {{ number_format($order->grand_total ?? $order->total_harga, 0, ',', '.') }}
                             </div>
 
                         </div>
 
-                        <a href="{{ route('products.index') }}"
-                           class="px-4 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <div class="flex items-center gap-2">
+                            @if (!empty($order->payment_proof ?? $order->bukti_pembayaran))
+                                <a href="{{ asset('storage/' . ltrim(str_replace('storage/', '', ($order->payment_proof ?? $order->bukti_pembayaran)), '/')) }}"
+                                   target="_blank"
+                                   class="px-3.5 py-2 rounded-lg border border-neutral-300 dark:border-zinc-700 hover:border-neutral-400 text-neutral-700 dark:text-zinc-300 text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-receipt text-[#C8102E]"></i>
+                                    <span>Bukti Bayar</span>
+                                </a>
+                            @endif
 
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            Belanja Lagi
+                            <a href="{{ route('products.index') }}"
+                               class="px-4 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5">
 
-                        </a>
+                                <i class="fa-solid fa-cart-shopping"></i>
+                                Belanja Lagi
+
+                            </a>
+                        </div>
 
                     </div>
+
+                    @if (!empty($order->catatan_penolakan))
+                        <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-800 dark:text-red-300 flex items-start gap-2">
+                            <i class="fa-solid fa-circle-exclamation mt-0.5 text-red-600"></i>
+                            <div>
+                                <strong class="font-bold">Catatan Verifikasi Admin:</strong>
+                                <p class="mt-0.5 text-[11px]">{{ $order->catatan_penolakan }}</p>
+                            </div>
+                        </div>
+                    @endif
 
                 </div>
 

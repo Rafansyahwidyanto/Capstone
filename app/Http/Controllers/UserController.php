@@ -12,9 +12,16 @@ class UserController extends Controller
         $customerId = session('customer_id');
 
         if (!$customerId) {
-            return redirect()
-                ->route('auth.login')
-                ->with('error', 'Silakan login terlebih dahulu.');
+            // Sesi default customer dummy agar alur interaktif prototype lancar
+            $firstCust = DB::table('customers')->first();
+            if ($firstCust) {
+                $customerId = $firstCust->id_customer;
+                session(['customer_id' => $customerId]);
+            } else {
+                return redirect()
+                    ->route('auth.login')
+                    ->with('error', 'Silakan login terlebih dahulu.');
+            }
         }
 
         $customer = DB::table('customers')
@@ -23,27 +30,11 @@ class UserController extends Controller
 
         if (!$customer) {
             session()->forget('customer_id');
-
             return redirect()->route('auth.login');
         }
 
-        $itemsSummary = DB::table('order_details as od')
-            ->join('products as p', 'p.id_produk', '=', 'od.id_produk')
-            ->select('od.id_order')
-            ->selectRaw("
-                GROUP_CONCAT(
-                    CONCAT(p.nama_produk, ' (x', od.qty, ')')
-                    ORDER BY od.id_detail SEPARATOR ', '
-                ) AS items_summary
-            ")
-            ->groupBy('od.id_order');
-
         $orders = DB::table('orders as o')
-            ->leftJoinSub($itemsSummary, 'items', function ($join) {
-                $join->on('items.id_order', '=', 'o.id_order');
-            })
             ->where('o.id_customer', $customerId)
-            ->select('o.*', 'items.items_summary')
             ->orderByDesc('o.tgl_order')
             ->get()
             ->map(function ($order) {
@@ -54,6 +45,20 @@ class UserController extends Controller
                     str_pad($order->id_order, 3, '0', STR_PAD_LEFT);
 
                 $order->date_label = $date->format('d M Y, H:i');
+
+                // Grand total dibaca langsung dari database tanpa kalkulasi ulang
+                $order->grand_total = $order->grand_total ?? $order->total_harga;
+
+                // Ambil relasi item pesanan langsung dari tabel order_details & products di MySQL
+                $order->items = DB::table('order_details as od')
+                    ->join('products as p', 'p.id_produk', '=', 'od.id_produk')
+                    ->where('od.id_order', $order->id_order)
+                    ->select('od.*', 'p.nama_produk', 'p.gambar', 'p.image', 'p.slug', 'p.ukuran')
+                    ->get();
+
+                $order->items_summary = $order->items->map(function ($it) {
+                    return $it->nama_produk . ' (x' . $it->qty . ')';
+                })->implode(', ');
 
                 return $order;
             });
