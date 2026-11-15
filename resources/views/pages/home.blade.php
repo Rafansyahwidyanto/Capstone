@@ -236,20 +236,20 @@
     </section>
 
     <!-- SECTION: Product Knowledge (Figma Node 3:479 - 100% Persis Desain Figma) -->
-    <section id="product-knowledge" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-[#151517] rounded-xl border border-[#2e2e33] p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+    <section id="product-knowledge" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28">
+        <div class="bg-white dark:bg-[#151517] rounded-xl border border-gray-200 dark:border-[#2e2e33] p-8 sm:p-10 shadow-sm dark:shadow-2xl relative overflow-hidden">
             
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#2e2e33]">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-gray-200 dark:border-[#2e2e33]">
                 <div class="space-y-2 max-w-2xl">
                     <span class="text-sm font-semibold text-[#c8102e] tracking-wide block">
                         Product Knowledge
                     </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#f4f4f5] tracking-tight font-heading">
-                        Panduan aplikasi aman untuk mobil & motor
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-[#f4f4f5] tracking-tight font-heading">
+                        Panduan aplikasi aman untuk mobil &amp; motor
                     </h2>
                 </div>
                 <div class="max-w-md">
-                    <p class="text-sm text-[#f4f4f5]/70 leading-relaxed">
+                    <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 leading-relaxed">
                         Langkah sederhana bagi pemilik mobil dan motor agar perawatan di rumah tetap aman dan hasilnya maksimal.
                     </p>
                 </div>
@@ -259,72 +259,72 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-8">
                 
                 <!-- Step 01 -->
-                <div class="bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
+                <div class="bg-gray-50 dark:bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-gray-200 dark:border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
                     <div>
                         <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-lg bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
+                            <div class="w-11 h-11 rounded-lg bg-gray-100 dark:bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
                                 <i class="fa-solid fa-car-side"></i>
                             </div>
-                            <span class="text-2xl font-extrabold text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">01</span>
+                            <span class="text-2xl font-extrabold text-gray-200 dark:text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">01</span>
                         </div>
-                        <h3 class="text-base font-bold text-[#f4f4f5] mt-5 tracking-tight font-heading">
+                        <h3 class="text-base font-bold text-gray-900 dark:text-[#f4f4f5] mt-5 tracking-tight font-heading">
                             Pilih produk yang sesuai
                         </h3>
-                        <p class="text-sm text-[#f4f4f5]/70 mt-2 leading-relaxed">
+                        <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 mt-2 leading-relaxed">
                             Cocokkan jenis produk dengan kendaraan dan kebutuhan: bensin, diesel, atau motor. Periksa kompatibilitas pada label.
                         </p>
                     </div>
                 </div>
 
                 <!-- Step 02 -->
-                <div class="bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
+                <div class="bg-gray-50 dark:bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-gray-200 dark:border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
                     <div>
                         <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-lg bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
+                            <div class="w-11 h-11 rounded-lg bg-gray-100 dark:bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
                                 <i class="fa-solid fa-book-open"></i>
                             </div>
-                            <span class="text-2xl font-extrabold text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">02</span>
+                            <span class="text-2xl font-extrabold text-gray-200 dark:text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">02</span>
                         </div>
-                        <h3 class="text-base font-bold text-[#f4f4f5] mt-5 tracking-tight font-heading">
+                        <h3 class="text-base font-bold text-gray-900 dark:text-[#f4f4f5] mt-5 tracking-tight font-heading">
                             Baca petunjuk kemasan
                         </h3>
-                        <p class="text-sm text-[#f4f4f5]/70 mt-2 leading-relaxed">
+                        <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 mt-2 leading-relaxed">
                             Kocok botol, perhatikan takaran, dan baca peringatan sebelum membuka segel produk.
                         </p>
                     </div>
                 </div>
 
                 <!-- Step 03 -->
-                <div class="bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
+                <div class="bg-gray-50 dark:bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-gray-200 dark:border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
                     <div>
                         <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-lg bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
+                            <div class="w-11 h-11 rounded-lg bg-gray-100 dark:bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
                                 <i class="fa-solid fa-wind"></i>
                             </div>
-                            <span class="text-2xl font-extrabold text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">03</span>
+                            <span class="text-2xl font-extrabold text-gray-200 dark:text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">03</span>
                         </div>
-                        <h3 class="text-base font-bold text-[#f4f4f5] mt-5 tracking-tight font-heading">
+                        <h3 class="text-base font-bold text-gray-900 dark:text-[#f4f4f5] mt-5 tracking-tight font-heading">
                             Gunakan di area berventilasi
                         </h3>
-                        <p class="text-sm text-[#f4f4f5]/70 mt-2 leading-relaxed">
+                        <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 mt-2 leading-relaxed">
                             Kenakan sarung tangan, hindari api terbuka, dan pastikan mesin dalam kondisi dingin saat aplikasi.
                         </p>
                     </div>
                 </div>
 
                 <!-- Step 04 -->
-                <div class="bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
+                <div class="bg-gray-50 dark:bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-gray-200 dark:border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
                     <div>
                         <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-lg bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
+                            <div class="w-11 h-11 rounded-lg bg-gray-100 dark:bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
                                 <i class="fa-solid fa-lock"></i>
                             </div>
-                            <span class="text-2xl font-extrabold text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">04</span>
+                            <span class="text-2xl font-extrabold text-gray-200 dark:text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">04</span>
                         </div>
-                        <h3 class="text-base font-bold text-[#f4f4f5] mt-5 tracking-tight font-heading">
+                        <h3 class="text-base font-bold text-gray-900 dark:text-[#f4f4f5] mt-5 tracking-tight font-heading">
                             Simpan dengan aman
                         </h3>
-                        <p class="text-sm text-[#f4f4f5]/70 mt-2 leading-relaxed">
+                        <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 mt-2 leading-relaxed">
                             Tutup rapat, simpan di tempat sejuk dan kering, jauh dari jangkauan anak-anak.
                         </p>
                     </div>
@@ -333,8 +333,8 @@
             </div>
 
             <!-- Footer Link of Section -->
-            <div class="pt-6 mt-6 border-t border-[#2e2e33] flex items-center">
-                <a href="{{ route('products.index') }}" class="text-sm font-semibold text-[#c8102e] hover:underline inline-flex items-center gap-1.5">
+            <div class="pt-6 mt-6 border-t border-gray-200 dark:border-[#2e2e33] flex items-center">
+                <a href="{{ route('product-knowledge.index') }}" class="text-sm font-semibold text-[#c8102e] hover:underline inline-flex items-center gap-1.5">
                     <span>Baca panduan lengkap</span>
                     <i class="fa-solid fa-arrow-right text-xs"></i>
                 </a>

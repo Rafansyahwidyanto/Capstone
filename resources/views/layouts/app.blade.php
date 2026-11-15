@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full">
+<html lang="id" class="h-full scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -109,17 +109,42 @@
                     </div>
                 </a>
 
-                <!-- Search Bar (Fixed layout and dimensions so search button is never truncated) -->
-                <div class="hidden md:flex flex-1 max-w-md lg:max-w-lg mx-3 sm:mx-6">
-                    <form action="{{ route('products.index') }}" method="GET" class="w-full flex items-center h-10 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 focus-within:border-[#C8102E] focus-within:ring-1 focus-within:ring-[#C8102E] overflow-hidden transition">
-                        <div class="px-2.5 sm:px-3 text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700/60 border-r border-neutral-300 dark:border-neutral-700 shrink-0 select-none">
-                            Kategori
-                        </div>
-                        <input type="text" name="search" placeholder="Cari Coolant, Degreaser, Polish..." class="w-full px-3 py-1.5 text-xs bg-transparent outline-none text-neutral-800 dark:text-neutral-100 placeholder-neutral-400">
-                        <button type="submit" class="h-full px-3.5 bg-[#C8102E] hover:bg-[#9B0B22] text-white transition text-xs shrink-0 flex items-center justify-center cursor-pointer">
+                <!-- Search Bar — tanpa label "Kategori", dengan dropdown rekomendasi -->
+                <div class="hidden md:flex flex-1 max-w-md lg:max-w-lg mx-3 sm:mx-6 relative" id="navbar-search-wrapper">
+                    <form action="{{ route('products.index') }}" method="GET" class="w-full flex items-center h-10 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 focus-within:border-[#C8102E] focus-within:ring-1 focus-within:ring-[#C8102E] overflow-visible transition" autocomplete="off">
+                        <input
+                            type="text"
+                            id="navbar-search-input"
+                            name="search"
+                            placeholder="Cari Coolant, Degreaser, Polish..."
+                            class="w-full px-4 py-1.5 text-xs bg-transparent outline-none text-neutral-800 dark:text-neutral-100 placeholder-neutral-400 rounded-l-lg"
+                            onfocus="showSearchDropdown()"
+                            oninput="onSearchInput(this.value)"
+                            onkeydown="if(event.key==='Escape')hideSearchDropdown()"
+                            autocomplete="off"
+                        >
+                        <button type="submit" class="h-full px-3.5 bg-[#C8102E] hover:bg-[#9B0B22] text-white transition text-xs shrink-0 flex items-center justify-center cursor-pointer rounded-r-lg">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                     </form>
+                    <!-- Search Dropdown -->
+                    <div id="search-dropdown" class="hidden absolute top-11 left-0 right-0 bg-white dark:bg-[#1a1a1c] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl z-50 overflow-hidden max-h-80 overflow-y-auto">
+                        <!-- Popular Suggestions (shown when input is empty) -->
+                        <div id="search-popular" class="p-3">
+                            <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider px-2 pb-2">Pencarian Populer</p>
+                            <div class="space-y-0.5">
+                                @foreach(['Radiator Coolant','Injector Cleaner','Brake Part Cleaner','Carbon Cleaner','Anti Tikus'] as $q)
+                                <button type="button" onclick="fillSearch('{{ $q }}')"
+                                    class="w-full text-left px-3 py-2 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2 transition">
+                                    <i class="fa-solid fa-magnifying-glass text-[10px] text-neutral-400"></i>
+                                    {{ $q }}
+                                </button>
+                                @endforeach
+                            </div>
+                        </div>
+                        <!-- Live Results (shown while typing) -->
+                        <div id="search-live-results" class="hidden"></div>
+                    </div>
                 </div>
 
                 <!-- Navigation Links & User Actions -->
@@ -129,7 +154,7 @@
                     <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-neutral-700 dark:text-neutral-300 mr-2">
                         <a href="{{ route('home') }}" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition {{ request()->routeIs('home') ? 'text-[#C8102E] dark:text-[#C8102E] font-bold' : '' }}">Beranda</a>
                         <a href="{{ route('products.index') }}" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition {{ request()->routeIs('products.*') ? 'text-[#C8102E] dark:text-[#C8102E] font-bold' : '' }}">Katalog Produk</a>
-                        <a href="{{ route('home') }}#product-knowledge" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition">Product Knowledge</a>
+                        <a href="{{ route('home') }}#product-knowledge" onclick="smoothScrollToProductKnowledge(event)" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition">Product Knowledge</a>
                         <a href="{{ route('b2b') }}" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition {{ request()->routeIs('b2b') ? 'text-[#C8102E] dark:text-[#C8102E] font-bold' : '' }}">B2B / OEM</a>
                     </nav>
 
@@ -156,13 +181,42 @@
                     <div id="auth-buttons-container" class="flex items-center gap-2">
                         <!-- Logged In UI (Hidden by default, shown via JS if gaspro_logged_in is true) -->
                         <div id="user-logged-in-box" class="hidden items-center gap-2">
-                            <a href="{{ route('user.profile') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:border-[#C8102E] text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition">
-                                <div class="w-5 h-5 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-[10px] font-bold">R</div>
-                                <span class="hidden md:inline">Rizky P.</span>
-                            </a>
-                            <button type="button" onclick="GasproStore.setLoggedIn(false)" class="px-2.5 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 text-xs font-semibold transition" title="Logout">
-                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                            </button>
+                            <!-- User dropdown -->
+                            <div class="relative" id="user-dropdown-wrapper">
+                                <button type="button" onclick="toggleUserDropdown()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:border-[#C8102E] text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition">
+                                    <div class="w-5 h-5 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-[10px] font-bold">R</div>
+                                    <span class="hidden md:inline">Rizky P.</span>
+                                    <i class="fa-solid fa-chevron-down text-[9px] text-neutral-400"></i>
+                                </button>
+                                <!-- Dropdown menu -->
+                                <div id="user-dropdown-menu" class="hidden absolute right-0 top-10 w-52 bg-white dark:bg-[#1a1a1c] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl z-50 overflow-hidden py-1">
+                                    <a href="{{ route('user.profile') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
+                                        <i class="fa-solid fa-user w-3.5 text-center text-[#C8102E]"></i>
+                                        Profil Saya
+                                    </a>
+                                    <a href="{{ route('wishlist') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
+                                        <i class="fa-regular fa-heart w-3.5 text-center text-[#C8102E]"></i>
+                                        Wishlist Favorit
+                                    </a>
+                                    <a href="{{ route('cart') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
+                                        <i class="fa-solid fa-cart-shopping w-3.5 text-center text-[#C8102E]"></i>
+                                        Keranjang Belanja
+                                    </a>
+                                    <!-- Admin panel link (shown when user is admin) -->
+                                    <div id="admin-nav-link" class="hidden">
+                                        <div class="border-t border-neutral-100 dark:border-neutral-800 my-1"></div>
+                                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-[#C8102E] hover:bg-red-50 dark:hover:bg-red-950/30 transition">
+                                            <i class="fa-solid fa-shield-halved w-3.5 text-center"></i>
+                                            Dashboard Admin ↗
+                                        </a>
+                                    </div>
+                                    <div class="border-t border-neutral-100 dark:border-neutral-800 my-1"></div>
+                                    <button type="button" onclick="GasproStore.setLoggedIn(false); document.getElementById('user-dropdown-menu').classList.add('hidden')" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-neutral-500 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
+                                        <i class="fa-solid fa-arrow-right-from-bracket w-3.5 text-center"></i>
+                                        Keluar / Logout
+                                    </button>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Logged Out UI (Shown by default) -->
@@ -397,6 +451,7 @@
                 const loggedOutBox = document.getElementById('user-logged-out-box');
                 const ind = document.getElementById('auth-status-indicator');
                 const text = document.getElementById('auth-status-text');
+                const adminLink = document.getElementById('admin-nav-link');
 
                 if (this.isLoggedIn) {
                     if (loggedInBox) loggedInBox.classList.remove('hidden');
@@ -404,12 +459,18 @@
                     if (loggedOutBox) loggedOutBox.classList.add('hidden');
                     if (ind) ind.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
                     if (text) text.textContent = 'Simulasi: Sudah Login (Rizky)';
+                    // Simulasi: tampilkan link admin jika role admin aktif di localStorage
+                    if (adminLink) {
+                        const isAdmin = localStorage.getItem('gaspro_is_admin') === 'true';
+                        adminLink.classList.toggle('hidden', !isAdmin);
+                    }
                 } else {
                     if (loggedInBox) loggedInBox.classList.add('hidden');
                     if (loggedInBox) loggedInBox.classList.remove('flex');
                     if (loggedOutBox) loggedOutBox.classList.remove('hidden');
                     if (ind) ind.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
                     if (text) text.textContent = 'Simulasi: Belum Login';
+                    if (adminLink) adminLink.classList.add('hidden');
                 }
             },
 
@@ -528,6 +589,115 @@
                 }, 3000);
             }
         };
+
+        // ── User Dropdown toggle ──
+        function toggleUserDropdown() {
+            const menu = document.getElementById('user-dropdown-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+        document.addEventListener('click', function(e) {
+            const wrapper = document.getElementById('user-dropdown-wrapper');
+            const menu = document.getElementById('user-dropdown-menu');
+            if (menu && wrapper && !wrapper.contains(e.target)) menu.classList.add('hidden');
+        });
+
+        // ── Smooth scroll to #product-knowledge (cross-page aware) ──
+        function smoothScrollToProductKnowledge(event) {
+            const homeUrl = '{{ route('home') }}';
+            const isOnHome = window.location.pathname === new URL(homeUrl).pathname;
+            const section = document.getElementById('product-knowledge');
+            if (isOnHome && section) {
+                event.preventDefault();
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                history.pushState(null, '', '#product-knowledge');
+            }
+            // Else: browser navigates to home#product-knowledge naturally (scroll-smooth on <html> handles it)
+        }
+
+        // ── Navbar Search Dropdown ──
+        let searchDebounceTimer = null;
+
+        function showSearchDropdown() {
+            const dropdown = document.getElementById('search-dropdown');
+            const popular  = document.getElementById('search-popular');
+            const liveRes  = document.getElementById('search-live-results');
+            const input    = document.getElementById('navbar-search-input');
+            if (!dropdown) return;
+            if (!input.value.trim()) {
+                popular.classList.remove('hidden');
+                liveRes.classList.add('hidden');
+            }
+            dropdown.classList.remove('hidden');
+        }
+
+        function hideSearchDropdown() {
+            setTimeout(() => {
+                const dropdown = document.getElementById('search-dropdown');
+                if (dropdown) dropdown.classList.add('hidden');
+            }, 180);
+        }
+
+        function fillSearch(query) {
+            const input = document.getElementById('navbar-search-input');
+            if (input) {
+                input.value = query;
+                input.closest('form').submit();
+            }
+        }
+
+        function onSearchInput(val) {
+            const popular = document.getElementById('search-popular');
+            const liveRes = document.getElementById('search-live-results');
+            if (!val.trim()) {
+                if (popular) popular.classList.remove('hidden');
+                if (liveRes) { liveRes.classList.add('hidden'); liveRes.innerHTML = ''; }
+                return;
+            }
+            if (popular) popular.classList.add('hidden');
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => fetchSearchSuggestions(val.trim()), 250);
+        }
+
+        function fetchSearchSuggestions(query) {
+            const liveRes = document.getElementById('search-live-results');
+            if (!liveRes) return;
+            liveRes.classList.remove('hidden');
+            liveRes.innerHTML = '<p class="text-xs text-neutral-400 p-4 text-center"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Mencari...</p>';
+            fetch(`/api/search-suggestions?q=${encodeURIComponent(query)}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.products || data.products.length === 0) {
+                        liveRes.innerHTML = `<p class="text-xs text-neutral-400 p-4 text-center">Tidak ada produk untuk "<strong>${query}</strong>"</p>`;
+                        return;
+                    }
+                    let html = '<div class="p-2">';
+                    html += `<p class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider px-2 pb-1.5">Hasil untuk "${query}"</p>`;
+                    data.products.forEach(p => {
+                        const img = p.image
+                            ? `<img src="${p.image_url}" alt="${p.name}" class="w-9 h-9 object-contain rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 shrink-0">`
+                            : `<div class="w-9 h-9 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center shrink-0"><i class="fa-solid fa-bottle-droplet text-[#C8102E] text-sm"></i></div>`;
+                        html += `<a href="${p.url}" class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">
+                            ${img}
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-semibold text-neutral-800 dark:text-neutral-100 truncate">${p.name}</div>
+                                <div class="text-[11px] text-[#C8102E] font-bold">${p.price_formatted}</div>
+                            </div>
+                            <i class="fa-solid fa-arrow-right text-[10px] text-neutral-400 shrink-0"></i>
+                        </a>`;
+                    });
+                    html += '</div>';
+                    liveRes.innerHTML = html;
+                })
+                .catch(() => {
+                    liveRes.innerHTML = '<p class="text-xs text-neutral-400 p-4 text-center">Gagal memuat rekomendasi.</p>';
+                });
+        }
+
+        // Close dropdown on click outside
+        document.addEventListener('click', function(e) {
+            const wrapper = document.getElementById('navbar-search-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) hideSearchDropdown();
+        });
 
         // Init on DOMContentLoaded
         document.addEventListener('DOMContentLoaded', function() {

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductKnowledgeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\B2BController;
@@ -26,6 +27,42 @@ use App\Http\Controllers\Admin\AdminReportController;
 
 // 1. Halaman Beranda (HomePage)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// 1b. Halaman Product Knowledge (Panduan Lengkap Penggunaan Produk)
+Route::get('/product-knowledge', [ProductKnowledgeController::class, 'index'])->name('product-knowledge.index');
+
+// API endpoint untuk live search suggestions navbar
+Route::get('/api/search-suggestions', function (\Illuminate\Http\Request $request) {
+    $q = trim($request->input('q', ''));
+    if (strlen($q) < 2) return response()->json(['products' => []]);
+
+    $products = \Illuminate\Support\Facades\DB::table('products as p')
+        ->leftJoin('categories as c', 'c.id_kategori', '=', 'p.id_kategori')
+        ->where('p.status_aktif', 1)
+        ->where(function ($query) use ($q) {
+            $query->where('p.nama_produk', 'LIKE', "%{$q}%")
+                  ->orWhere('c.nama_kategori', 'LIKE', "%{$q}%")
+                  ->orWhere('p.deskripsi', 'LIKE', "%{$q}%");
+        })
+        ->select('p.id_produk', 'p.nama_produk', 'p.slug', 'p.harga', 'p.image', 'p.gambar')
+        ->orderBy('p.nama_produk')
+        ->limit(6)
+        ->get()
+        ->map(function ($p) {
+            $rawImg = $p->image ?: ($p->gambar ?: null);
+            $cleanImg = $rawImg ? ltrim(str_replace('storage/', '', $rawImg), '/') : null;
+            return [
+                'name'            => $p->nama_produk,
+                'slug'            => $p->slug,
+                'price_formatted' => 'Rp ' . number_format($p->harga, 0, ',', '.'),
+                'image'           => $rawImg,
+                'image_url'       => $cleanImg ? asset('storage/' . $cleanImg) : null,
+                'url'             => route('products.show', $p->slug),
+            ];
+        });
+
+    return response()->json(['products' => $products]);
+});
 
 // 2. Halaman Katalog Produk & Detail Produk (Product)
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
@@ -63,6 +100,11 @@ Route::post('/register', [AuthController::class, 'register'])->name('auth.regist
 Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
 // 9. Area Panel Admin Gaspro (Layar Admin & Fitur CRUD Lengkap)
+// Redirect /admin → /admin/login jika mengakses root admin tanpa path
+Route::get('/admin', function () {
+    return redirect()->route('admin.login');
+});
+
 Route::prefix('admin')->name('admin.')->group(function () {
     // Autentikasi Admin (tidak perlu middleware)
     Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
