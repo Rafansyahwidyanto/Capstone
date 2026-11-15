@@ -274,7 +274,7 @@
                 <a href="{{ route('auth.register') }}" class="w-full py-2.5 rounded-xl bg-neutral-900 hover:bg-black text-white text-xs font-bold text-center transition">
                     Daftar Akun Baru (/register)
                 </a>
-                <button type="button" onclick="document.getElementById('login-prompt-modal').classList.add('hidden')" class="w-full py-2 text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 text-xs font-semibold transition">
+                <button type="button" onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('login-prompt-modal').classList.add('hidden');" class="w-full py-2 text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 text-xs font-semibold transition">
                     Batal
                 </button>
             </div>
@@ -513,6 +513,22 @@
                         image_icon: item.image_icon || 'fa-bottle-droplet'
                     });
                 }
+            },
+
+            /**
+             * Tambah ke keranjang + redirect ke /cart.
+             * Jika belum login, cukup tampilkan modal & hentikan redirect.
+             */
+            buyNow(item, event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                if (this.addToCart(item)) {
+                    window.location.href = "{{ route('cart') }}";
+                    return true;
+                }
+                return false;
             }
         };
 

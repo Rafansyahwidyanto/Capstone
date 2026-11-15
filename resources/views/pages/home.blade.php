@@ -76,7 +76,7 @@
                                 Lihat Detail <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </span>
                             <span class="text-neutral-600">•</span>
-                            <button type="button" onclick="event.stopPropagation(); GasproStore.addToCart({ id: {{ $flagshipProduct->id_produk ?? 21 }}, name: '{{ addslashes($flagshipProduct->nama_produk ?? 'Radiator Coolant 1 Liter') }}', price: {{ (int)($flagshipProduct->harga ?? 45000) }}, qty: 1, size: '{{ $flagshipProduct->ukuran ?? '1 Liter' }}', category: 'Coolant & Fluids', image: '{{ asset('storage/' . ($flagshipProduct->image ?? 'products/21_Radiator-Coolant-1L.jpg')) }}', image_icon: 'fa-bottle-droplet' })" class="text-xs font-bold text-white hover:text-[#C8102E] flex items-center gap-1">
+                            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); GasproStore.addToCart({ id: {{ $flagshipProduct->id_produk ?? 21 }}, name: '{{ addslashes($flagshipProduct->nama_produk ?? 'Radiator Coolant 1 Liter') }}', price: {{ (int)($flagshipProduct->harga ?? 45000) }}, qty: 1, size: '{{ $flagshipProduct->ukuran ?? '1 Liter' }}', category: 'Coolant & Fluids', image: '{{ asset('storage/' . ($flagshipProduct->image ?? 'products/21_Radiator-Coolant-1L.jpg')) }}', image_icon: 'fa-bottle-droplet' })" class="text-xs font-bold text-white hover:text-[#C8102E] flex items-center gap-1">
                                 <i class="fa-solid fa-cart-plus"></i> Tambah Keranjang
                             </button>
                         </div>
@@ -220,7 +220,7 @@
                             <div class="text-xs text-neutral-400 dark:text-zinc-500 line-through">Rp {{ $hargaDisc }}</div>
                             <div class="text-lg font-black text-[#111111] dark:text-white">Rp {{ $harga }}</div>
                         </div>
-                        <button type="button" onclick="event.stopPropagation(); GasproStore.addToCart({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, qty: 1, size: '{{ $p->ukuran ?? 'Standar' }}', category: '{{ addslashes($catName) }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' })" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); GasproStore.buyNow({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, qty: 1, size: '{{ $p->ukuran ?? 'Standar' }}', category: '{{ addslashes($catName) }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' }, event)" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-cart-shopping"></i>
                             <span>Beli</span>
                         </button>

@@ -160,7 +160,7 @@
                                 <div class="text-base font-black text-gray-900 dark:text-white">Rp {{ $harga }}</div>
                             </div>
                             <button type="button"
-                                onclick="event.stopPropagation(); GasproStore.addToCart({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, qty: 1, size: '{{ $p->ukuran ?? '1 Liter' }}', category: '{{ addslashes($catName) }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' })"
+                                onclick="event.preventDefault(); event.stopPropagation(); GasproStore.buyNow({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, qty: 1, size: '{{ $p->ukuran ?? '1 Liter' }}', category: '{{ addslashes($catName) }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' }, event)"
                                 class="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95">
                                 <i class="fa-solid fa-cart-shopping"></i>
                                 <span>Beli</span>

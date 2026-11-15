@@ -138,13 +138,13 @@
                 <!-- Action CTA Buttons (Requirement 3.3) -->
                 <div class="pt-6 border-t border-neutral-200 dark:border-zinc-800 flex flex-wrap items-center gap-4">
                     <!-- Tombol Tambah ke Keranjang (Toast Popup Notification, No Redirect) -->
-                    <button type="button" onclick="handleAddToCartClick()" class="flex-1 min-w-[200px] py-4 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+                    <button type="button" onclick="handleAddToCartClick(event)" class="flex-1 min-w-[200px] py-4 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95">
                         <i class="fa-solid fa-cart-plus text-base"></i>
                         <span>Tambah ke Keranjang</span>
                     </button>
 
                     <!-- Tombol Beli Sekarang (Direct to Cart) -->
-                    <button type="button" onclick="handleBuyNowClick()" class="flex-1 min-w-[200px] py-4 rounded-xl bg-[#111111] dark:bg-zinc-800 hover:bg-black dark:hover:bg-zinc-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+                    <button type="button" onclick="handleBuyNowClick(event)" class="flex-1 min-w-[200px] py-4 rounded-xl bg-[#111111] dark:bg-zinc-800 hover:bg-black dark:hover:bg-zinc-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
                         <i class="fa-solid fa-bolt text-base"></i>
                         <span>Beli Sekarang</span>
                     </button>
@@ -292,7 +292,8 @@
     }
 
     // Add To Cart without redirect + Toast Notification (Requirement 3.3)
-    function handleAddToCartClick() {
+    function handleAddToCartClick(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
         const item = {
             id: currentProductId,
             name: currentProductName,
@@ -303,12 +304,16 @@
             image: currentProductImage,
             image_icon: currentProductIcon
         };
-        window.GasproStore.addToCart(item);
+        return window.GasproStore.addToCart(item);
     }
 
-    function handleBuyNowClick() {
-        handleAddToCartClick();
-        window.location.href = "{{ route('cart') }}";
+    function handleBuyNowClick(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        const added = handleAddToCartClick(e);
+        if (added) {
+            window.location.href = "{{ route('cart') }}";
+        }
+        return false;
     }
 
     function handleAddToWishlistClick() {
