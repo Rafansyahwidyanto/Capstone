@@ -31,9 +31,9 @@
     @endif
 
     <!-- Products Table Card -->
-    <div class="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-neutral-100 flex flex-wrap items-center justify-between gap-3 bg-neutral-50/50">
-            <div class="text-xs font-bold text-neutral-600">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+            <div class="text-xs font-bold text-slate-700">
                 Total: <span class="text-[#C8102E] font-black">{{ count($products) }}</span> Varian Produk Terdaftar di MySQL
             </div>
             <a href="{{ route('products.index') }}" target="_blank" class="text-xs font-bold text-[#C8102E] hover:underline flex items-center gap-1">
@@ -43,8 +43,8 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-neutral-700">
-                <thead class="bg-neutral-50 text-neutral-500 uppercase tracking-wider border-b border-neutral-200 font-bold">
+            <table class="w-full text-left text-xs text-slate-800">
+                <thead class="bg-slate-100 text-slate-700 uppercase tracking-wider border-b border-slate-200 font-bold">
                     <tr>
                         <th class="py-3.5 px-6">ID & Produk</th>
                         <th class="py-3.5 px-6">Kategori</th>
@@ -55,7 +55,7 @@
                         <th class="py-3.5 px-6 text-center">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-neutral-100">
+                <tbody class="divide-y divide-slate-100">
                     @forelse ($products as $p)
                         @php
                             $id = $p->id_produk ?? $p['id_produk'] ?? $p['id'];
@@ -70,53 +70,53 @@
                             $img = $p->image ?: ($p->gambar ?: 'products/01_Carburator-Cleaner.jpg');
                             $cleanImg = ltrim(str_replace('storage/', '', $img), '/');
                         @endphp
-                        <tr class="hover:bg-neutral-50/80 transition">
+                        <tr class="bg-white even:bg-slate-50/60 hover:bg-slate-100 transition">
                             <td class="py-4 px-6">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-12 h-12 rounded-xl bg-neutral-100 border border-neutral-200 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                                    <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
                                         <img src="{{ asset('storage/' . $cleanImg) }}" alt="{{ $name }}" class="w-full h-full object-contain">
                                     </div>
                                     <div>
-                                        <div class="font-bold text-neutral-900 text-sm">{{ $name }}</div>
-                                        <div class="text-[10px] text-neutral-400">ID: #{{ $id }} • Slug: {{ $slug }}</div>
+                                        <div class="font-bold text-slate-900 text-sm">{{ $name }}</div>
+                                        <div class="text-[10px] text-slate-400">ID: #{{ $id }} • Slug: {{ $slug }}</div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-4 px-6 font-medium text-neutral-700">
-                                <span class="px-2.5 py-0.5 rounded-full bg-neutral-100 text-[11px] font-semibold">
+                            <td class="py-4 px-6 font-semibold text-slate-700">
+                                <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-800">
                                     {{ $categoryName }}
                                 </span>
                             </td>
-                            <td class="py-4 px-6 text-neutral-500">
+                            <td class="py-4 px-6 text-slate-600 font-medium">
                                 {{ $size }}
                             </td>
                             <td class="py-4 px-6">
-                                <div class="font-black text-sm text-[#111111]">Rp {{ number_format($price, 0, ',', '.') }}</div>
-                                <div class="text-[10px] text-neutral-400 line-through">Rp {{ number_format($originalPrice, 0, ',', '.') }}</div>
+                                <div class="font-black text-sm text-slate-900">Rp {{ number_format($price, 0, ',', '.') }}</div>
+                                <div class="text-[10px] text-slate-400 line-through font-medium">Rp {{ number_format($originalPrice, 0, ',', '.') }}</div>
                             </td>
                             <td class="py-4 px-6">
                                 @if ($stock > 30)
-                                    <span class="font-bold text-emerald-600">{{ number_format($stock, 0, ',', '.') }} unit</span>
+                                    <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">{{ number_format($stock, 0, ',', '.') }} unit</span>
                                 @elseif ($stock > 0)
-                                    <span class="font-bold text-amber-600">{{ $stock }} unit (Menipis)</span>
+                                    <span class="font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">{{ $stock }} unit (Menipis)</span>
                                 @else
-                                    <span class="font-bold text-red-600">Habis</span>
+                                    <span class="font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">Habis</span>
                                 @endif
                             </td>
                             <td class="py-4 px-6">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $isAktif ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-200 text-neutral-700' }}">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $isAktif ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-slate-200 text-slate-700 border border-slate-300' }}">
                                     {{ $isAktif ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
                             <td class="py-4 px-6 text-center">
                                 <div class="flex items-center justify-center gap-2">
-                                    <a href="{{ route('admin.products.edit', $id) }}" class="p-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 transition" title="Edit Data">
+                                    <a href="{{ route('admin.products.edit', $id) }}" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200" title="Edit Data">
                                         <i class="fa-regular fa-pen-to-square"></i>
                                     </a>
                                     <form action="{{ route('admin.products.destroy', $id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus produk {{ addslashes($name) }}?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition" title="Hapus Produk">
+                                        <button type="submit" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition border border-red-200" title="Hapus Produk">
                                             <i class="fa-regular fa-trash-can"></i>
                                         </button>
                                     </form>
@@ -125,7 +125,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-neutral-400">
+                            <td colspan="7" class="py-12 text-center text-slate-400">
                                 <i class="fa-solid fa-boxes-stacked text-3xl mb-2 block"></i>
                                 Belum ada data produk di database MySQL.
                             </td>

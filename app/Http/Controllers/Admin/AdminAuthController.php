@@ -15,17 +15,27 @@ class AdminAuthController extends Controller
      */
     public function showLoginForm()
     {
-        // Jika sudah login, langsung ke dashboard
+        // Jika sudah login via guard admin atau web dengan role admin, langsung ke dashboard
         if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.dashboard');
         }
+
+        if (Auth::guard('web')->check()) {
+            $webUser = Auth::guard('web')->user();
+            if (isset($webUser->role) && in_array(strtolower($webUser->role), ['admin', 'administrator', 'superadmin'])) {
+                return redirect()->route('admin.dashboard');
+            }
+        }
+
         return view('admin.login');
     }
 
     /**
-     * Proses autentikasi admin menggunakan guard 'admin' (tabel admins).
-     * Credential: username & password (bcrypt).
-     * Fallback: jika password belum ter-hash di DB (plain text admin123), cek manual.
+     * Proses autentikasi admin.
+     * Mendukung:
+     * 1. Akun admin dari tabel `admins` (username & password bcrypt)
+     * 2. Fallback plain-text password pada tabel `admins` (otomatis di-upgrade ke bcrypt)
+     * 3. Akun admin dari tabel `users` (email & password dengan role admin)
      */
     public function login(Request $request)
     {
@@ -34,46 +44,57 @@ class AdminAuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $credentials = [
-            'username' => $request->input('username'),
-            'password' => $request->input('password'),
-        ];
+        $loginInput = trim($request->input('username'));
+        $password   = $request->input('password');
 
-        // Coba login via guard 'admin' (Eloquent + bcrypt)
-        if (Auth::guard('admin')->attempt($credentials, $request->boolean('remember'))) {
+        // 1. Coba login via guard 'admin' (Eloquent + bcrypt)
+        if (Auth::guard('admin')->attempt(['username' => $loginInput, 'password' => $password], $request->boolean('remember'))) {
             $request->session()->regenerate();
             return redirect()->intended(route('admin.dashboard'))
-                ->with('success', 'Selamat datang kembali, ' . Auth::guard('admin')->user()->nama . '!');
+                ->with('success', 'Selamat datang kembali, ' . (Auth::guard('admin')->user()->nama ?? 'Admin') . '!');
         }
 
-        // Fallback: periksa plain text password lama (migrasi database lama)
-        $admin = DB::table('admins')->where('username', $request->input('username'))->first();
-        if ($admin && $admin->password === $request->input('password')) {
-            // Password masih plain text — hash dan simpan ke DB, lalu login via session manual
-            DB::table('admins')->where('id_admin', $admin->id_admin)->update([
-                'password' => Hash::make($request->input('password')),
-            ]);
-            // Login ulang setelah update
-            if (Auth::guard('admin')->attempt($credentials)) {
+        // 2. Fallback: periksa tabel `admins` langsung (plain text atau hash)
+        $admin = DB::table('admins')->where('username', $loginInput)->first();
+        if ($admin && ($admin->password === $password || Hash::check($password, $admin->password))) {
+            if ($admin->password === $password) {
+                DB::table('admins')->where('id_admin', $admin->id_admin)->update([
+                    'password' => Hash::make($password),
+                ]);
+            }
+            Auth::guard('admin')->loginUsingId($admin->id_admin, $request->boolean('remember'));
+            $request->session()->regenerate();
+            return redirect()->intended(route('admin.dashboard'))
+                ->with('success', 'Selamat datang kembali, ' . ($admin->nama ?? 'Admin') . '!');
+        }
+
+        // 3. Fallback: jika login menggunakan email user dari tabel `users` yang memiliki role admin
+        if (Auth::guard('web')->attempt(['email' => $loginInput, 'password' => $password], $request->boolean('remember'))) {
+            $webUser = Auth::guard('web')->user();
+            if (isset($webUser->role) && in_array(strtolower($webUser->role), ['admin', 'administrator', 'superadmin'])) {
                 $request->session()->regenerate();
-                return redirect()->route('admin.dashboard')
-                    ->with('success', 'Login berhasil! Password admin telah diamankan dengan enkripsi.');
+                return redirect()->intended(route('admin.dashboard'))
+                    ->with('success', 'Selamat datang kembali, ' . $webUser->name . ' (Admin Gaspro)!');
             }
         }
 
         return back()->withErrors([
-            'username' => 'Username atau password admin tidak valid.',
+            'username' => 'Username atau kata sandi administrator tidak sesuai.',
         ])->onlyInput('username');
     }
 
     /**
-     * Logout admin — hapus sesi guard 'admin'.
+     * Logout admin — hapus sesi guard 'admin' dan 'web'.
      */
     public function logout(Request $request)
     {
         Auth::guard('admin')->logout();
+        if (Auth::guard('web')->check() && isset(Auth::guard('web')->user()->role) && in_array(strtolower(Auth::guard('web')->user()->role), ['admin', 'administrator'])) {
+            Auth::guard('web')->logout();
+        }
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('admin.login')->with('info', 'Anda telah berhasil logout dari panel admin.');
+        return redirect()->route('admin.login')->with('info', 'Anda telah berhasil keluar dari panel admin.');
     }
 }

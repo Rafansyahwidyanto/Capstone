@@ -36,9 +36,9 @@
         }
     </script>
 </head>
-<body class="bg-neutral-900 text-white min-h-screen flex items-center justify-center p-4 antialiased">
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4 antialiased">
 
-    <div class="max-w-md w-full space-y-8 bg-[#161616] p-8 sm:p-10 rounded-3xl border border-neutral-800 shadow-2xl relative overflow-hidden">
+    <div class="max-w-md w-full space-y-8 bg-slate-950 p-8 sm:p-10 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden">
         
         <!-- Decorative Red Glow -->
         <div class="absolute -top-12 -right-12 w-48 h-48 bg-[#C8102E]/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -52,38 +52,78 @@
                 <h1 class="text-2xl font-black tracking-tight text-white font-heading">
                     GASPRO ADMIN
                 </h1>
-                <p class="text-xs text-neutral-400 mt-1">
+                <p class="text-xs text-slate-400 mt-1">
                     Panel Manajemen Verifikasi Pembayaran & Toko
                 </p>
             </div>
         </div>
 
-        <!-- Form Login Admin -->
-        <form action="{{ route('admin.login.post') }}" method="POST" class="space-y-4 relative z-10">
+        <!-- Session Flash Alerts -->
+        @if (session('error'))
+            <div class="p-3.5 rounded-xl bg-red-950/60 border border-red-800/80 text-red-200 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-red-400 text-sm shrink-0"></i>
+                <span>{{ session('error') }}</span>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="p-3.5 rounded-xl bg-red-950/60 border border-red-800/80 text-red-200 text-xs font-semibold space-y-1">
+                @foreach ($errors->all() as $err)
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-red-400 text-xs shrink-0"></i>
+                        <span>{{ $err }}</span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        @if (session('info'))
+            <div class="p-3.5 rounded-xl bg-blue-950/60 border border-blue-800/80 text-blue-200 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-blue-400 text-sm shrink-0"></i>
+                <span>{{ session('info') }}</span>
+            </div>
+        @endif
+
+        <!-- Form Login Admin (Input Kosong saat pertama dibuka) -->
+        <form action="{{ route('admin.login.post') }}" method="POST" autocomplete="off" class="space-y-4 relative z-10">
             @csrf
             
             <div class="space-y-1">
-                <label for="username" class="text-xs font-bold text-neutral-300">Username Admin</label>
+                <label for="username" class="text-xs font-bold text-slate-300">Username Admin</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-neutral-500 text-sm">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm">
                         <i class="fa-solid fa-user-shield"></i>
                     </span>
-                    <input type="text" id="username" name="username" value="admin_gaspro" required placeholder="Username Administrator" class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-neutral-700 bg-neutral-800/80 text-white text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E]">
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           value="{{ old('username') }}"
+                           required
+                           autocomplete="off"
+                           placeholder="Masukkan username admin"
+                           class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E]">
                 </div>
             </div>
 
             <div class="space-y-1">
-                <label for="password" class="text-xs font-bold text-neutral-300">Kata Sandi</label>
+                <label for="password" class="text-xs font-bold text-slate-300">Kata Sandi</label>
                 <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-neutral-500 text-sm">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm">
                         <i class="fa-solid fa-key"></i>
                     </span>
-                    <input type="password" id="password" name="password" value="admin123" required placeholder="••••••••" class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-neutral-700 bg-neutral-800/80 text-white text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E]">
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           value=""
+                           required
+                           autocomplete="new-password"
+                           placeholder="Masukkan kata sandi admin"
+                           class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E]">
                 </div>
             </div>
 
             <div class="pt-2">
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/50 flex items-center justify-center gap-2">
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/50 flex items-center justify-center gap-2 cursor-pointer active:scale-95">
                     <i class="fa-solid fa-shield-halved"></i>
                     <span>Masuk ke Panel Dashboard</span>
                 </button>
@@ -91,8 +131,8 @@
         </form>
 
         <!-- Back to Public Link -->
-        <div class="pt-4 border-t border-neutral-800 text-center text-xs relative z-10">
-            <a href="{{ route('home') }}" class="text-neutral-400 hover:text-white transition flex items-center justify-center gap-1.5 font-medium">
+        <div class="pt-4 border-t border-slate-800 text-center text-xs relative z-10">
+            <a href="{{ route('home') }}" class="text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5 font-medium">
                 <i class="fa-solid fa-arrow-left text-[10px]"></i>
                 <span>Kembali ke Website Publik Gaspro</span>
             </a>

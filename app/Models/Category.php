@@ -11,6 +11,7 @@ class Category extends Model
 
     protected $table = 'categories';
     protected $primaryKey = 'id_kategori';
+    public $timestamps = false;
 
     protected $fillable = [
         'nama_kategori',

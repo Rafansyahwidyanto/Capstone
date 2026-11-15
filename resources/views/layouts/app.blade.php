@@ -203,7 +203,7 @@
                                         Keranjang Belanja
                                     </a>
                                     <!-- Admin panel link (shown when user is admin) -->
-                                    <div id="admin-nav-link" class="hidden">
+                                    <div id="admin-nav-link" class="{{ (Auth::guard('admin')->check() || (Auth::guard('web')->check() && in_array(strtolower(Auth::guard('web')->user()->role ?? ''), ['admin', 'administrator']))) ? '' : 'hidden' }}">
                                         <div class="border-t border-neutral-100 dark:border-neutral-800 my-1"></div>
                                         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-[#C8102E] hover:bg-red-50 dark:hover:bg-red-950/30 transition">
                                             <i class="fa-solid fa-shield-halved w-3.5 text-center"></i>
@@ -461,7 +461,7 @@
                     if (text) text.textContent = 'Simulasi: Sudah Login (Rizky)';
                     // Simulasi: tampilkan link admin jika role admin aktif di localStorage
                     if (adminLink) {
-                        const isAdmin = localStorage.getItem('gaspro_is_admin') === 'true';
+                        const isAdmin = (localStorage.getItem('gaspro_is_admin') === 'true') || {{ (Auth::guard('admin')->check() || (Auth::guard('web')->check() && in_array(strtolower(Auth::guard('web')->user()->role ?? ''), ['admin', 'administrator']))) ? 'true' : 'false' }};
                         adminLink.classList.toggle('hidden', !isAdmin);
                     }
                 } else {

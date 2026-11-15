@@ -53,17 +53,17 @@
     @endif
 
     <!-- Orders Table Card -->
-    <div class="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-neutral-100 flex flex-wrap items-center justify-between gap-3 bg-neutral-50/50">
-            <div class="text-xs font-bold text-neutral-600">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+            <div class="text-xs font-bold text-slate-700">
                 Total Transaksi: <span class="text-[#C8102E] font-black">{{ count($orders) }}</span> Pesanan Ditampilkan
             </div>
-            <span class="text-[11px] text-neutral-400">Klik "Lihat Bukti" untuk memeriksa foto transfer QRIS dan data tagihan pembanding</span>
+            <span class="text-[11px] text-slate-500 font-medium">Klik "Lihat Bukti" untuk memeriksa foto transfer QRIS dan data tagihan pembanding</span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-neutral-700">
-                <thead class="bg-neutral-50 text-neutral-500 uppercase tracking-wider border-b border-neutral-200 font-bold">
+            <table class="w-full text-left text-xs text-slate-800">
+                <thead class="bg-slate-100 text-slate-700 uppercase tracking-wider border-b border-slate-200 font-bold">
                     <tr>
                         <th class="py-3.5 px-6">No. Pesanan & Waktu</th>
                         <th class="py-3.5 px-6">Pelanggan</th>
@@ -75,39 +75,39 @@
                         <th class="py-3.5 px-6 text-center">Kelola Status</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-neutral-100">
+                <tbody class="divide-y divide-slate-100">
                     @forelse ($orders as $order)
                         @php
                             $status = $order['status'];
                             $badgeClass = match($status) {
                                 'Menunggu Pembayaran',
                                 'Menunggu Verifikasi',
-                                'Menunggu Verifikasi QRIS Manual' => 'bg-amber-100 text-amber-800 border-amber-300',
-                                'Diproses' => 'bg-blue-100 text-blue-800 border-blue-300',
-                                'Dikirim' => 'bg-purple-100 text-purple-800 border-purple-300',
-                                'Selesai' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
-                                'Dibatalkan' => 'bg-red-100 text-red-800 border-red-300',
-                                default => 'bg-neutral-100 text-neutral-800 border-neutral-300'
+                                'Menunggu Verifikasi QRIS Manual' => 'bg-amber-100 text-amber-900 border-amber-300',
+                                'Diproses' => 'bg-blue-100 text-blue-900 border-blue-300',
+                                'Dikirim' => 'bg-purple-100 text-purple-900 border-purple-300',
+                                'Selesai' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+                                'Dibatalkan' => 'bg-red-100 text-red-900 border-red-300',
+                                default => 'bg-slate-100 text-slate-800 border-slate-300'
                             };
                             $isPending = in_array($status, ['Menunggu Pembayaran', 'Menunggu Verifikasi', 'Menunggu Verifikasi QRIS Manual']);
                         @endphp
-                        <tr class="hover:bg-neutral-50/80 transition {{ $isPending ? 'bg-amber-50/20' : '' }}">
-                            <td class="py-4 px-6 font-bold text-neutral-900">
+                        <tr class="bg-white even:bg-slate-50/60 hover:bg-slate-100 transition {{ $isPending ? 'bg-amber-50/20' : '' }}">
+                            <td class="py-4 px-6 font-bold text-slate-900">
                                 <div>{{ $order['order_number'] }}</div>
-                                <div class="text-[10px] text-neutral-400 font-normal mt-0.5">{{ $order['date'] }}</div>
+                                <div class="text-[10px] text-slate-500 font-normal mt-0.5">{{ $order['date'] }}</div>
                             </td>
                             <td class="py-4 px-6">
-                                <div class="font-bold text-neutral-900">{{ $order['customer_name'] }}</div>
-                                <div class="text-[10px] text-neutral-400">{{ $order['customer_phone'] }}</div>
+                                <div class="font-bold text-slate-900">{{ $order['customer_name'] }}</div>
+                                <div class="text-[10px] text-slate-500">{{ $order['customer_phone'] }}</div>
                             </td>
-                            <td class="py-4 px-6 text-neutral-600 max-w-[220px]">
+                            <td class="py-4 px-6 text-slate-700 max-w-[220px]">
                                 <span class="line-clamp-2" title="{{ $order['items_summary'] }}">
                                     {{ $order['items_summary'] }}
                                 </span>
                             </td>
                             <td class="py-4 px-6">
-                                <div class="font-semibold text-neutral-800">{{ $order['courier'] }}</div>
-                                <div class="text-[10px] text-neutral-400">Rp {{ number_format($order['shipping_cost'], 0, ',', '.') }}</div>
+                                <div class="font-bold text-slate-900 uppercase">{{ $order['courier'] }}</div>
+                                <div class="text-[10px] text-slate-500">Rp {{ number_format($order['shipping_cost'], 0, ',', '.') }}</div>
                             </td>
                             <td class="py-4 px-6">
                                 <span class="font-black text-sm text-[#C8102E]">
@@ -128,7 +128,7 @@
                                 <!-- Tombol Buka Modal Bukti Pembayaran -->
                                 <button type="button"
                                         onclick="openProofModal({{ json_encode($order) }})"
-                                        class="px-3 py-1.5 rounded-lg border text-xs font-bold transition flex items-center justify-center gap-1.5 mx-auto {{ $isPending ? 'bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100 shadow-sm' : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-300' }}">
+                                        class="px-3 py-1.5 rounded-lg border text-xs font-bold transition flex items-center justify-center gap-1.5 mx-auto {{ $isPending ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400' }}">
                                     <i class="fa-solid fa-receipt text-[#C8102E]"></i>
                                     <span>Lihat Bukti</span>
                                 </button>
@@ -136,14 +136,14 @@
                             <td class="py-4 px-6 text-center">
                                 <form action="{{ route('admin.orders.updateStatus', $order['id']) }}" method="POST" class="flex items-center justify-center gap-1.5">
                                     @csrf
-                                    <select name="status" class="text-xs bg-neutral-50 border border-neutral-300 rounded-lg px-2 py-1 outline-none focus:border-[#C8102E]">
+                                    <select name="status" class="text-xs bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 outline-none focus:border-[#C8102E]">
                                         <option value="Menunggu Verifikasi QRIS Manual" {{ $order['status'] === 'Menunggu Verifikasi QRIS Manual' ? 'selected' : '' }}>Menunggu Verifikasi</option>
                                         <option value="Diproses" {{ $order['status'] === 'Diproses' ? 'selected' : '' }}>Diproses</option>
                                         <option value="Dikirim" {{ $order['status'] === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
                                         <option value="Selesai" {{ $order['status'] === 'Selesai' ? 'selected' : '' }}>Selesai</option>
                                         <option value="Dibatalkan" {{ $order['status'] === 'Dibatalkan' ? 'selected' : '' }}>Dibatalkan</option>
                                     </select>
-                                    <button type="submit" class="px-2.5 py-1 bg-[#111111] hover:bg-[#C8102E] text-white rounded-lg text-xs font-bold transition" title="Simpan Status">
+                                    <button type="submit" class="px-2.5 py-1 bg-slate-900 hover:bg-[#C8102E] text-white rounded-lg text-xs font-bold transition cursor-pointer" title="Simpan Status">
                                         Update
                                     </button>
                                 </form>
@@ -151,7 +151,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-neutral-400">
+                            <td colspan="8" class="py-12 text-center text-slate-400">
                                 <i class="fa-solid fa-inbox text-3xl mb-2 block"></i>
                                 Belum ada data pesanan pada filter ini.
                             </td>

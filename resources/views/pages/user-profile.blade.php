@@ -67,6 +67,14 @@
 
             <div class="flex items-center gap-3">
 
+                @if (Auth::guard('admin')->check() || (Auth::guard('web')->check() && in_array(strtolower(Auth::guard('web')->user()->role ?? ''), ['admin', 'administrator'])))
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Dashboard Admin</span>
+                    </a>
+                @endif
+
                 <a href="{{ route('wishlist') }}"
                    class="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold transition border border-neutral-700 flex items-center gap-1.5">
 
