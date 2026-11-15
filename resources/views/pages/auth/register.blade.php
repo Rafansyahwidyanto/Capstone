@@ -94,6 +94,18 @@
             </div>
 
             <div class="space-y-1">
+                <label for="alamat" class="text-xs font-bold text-gray-700 dark:text-zinc-300">Alamat Pengiriman (Opsional)</label>
+                <div class="relative">
+                    <textarea id="alamat"
+                              name="alamat"
+                              rows="2"
+                              autocomplete="off"
+                              placeholder="Nama jalan, nomor rumah, RT/RW, kota, kode pos"
+                              class="w-full px-3.5 py-2 rounded-xl border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] bg-gray-50/50 dark:bg-zinc-900 text-gray-900 dark:text-white placeholder-gray-400 leading-relaxed">{{ old('alamat') }}</textarea>
+                </div>
+            </div>
+
+            <div class="space-y-1">
                 <label for="password" class="text-xs font-bold text-gray-700 dark:text-zinc-300">Kata Sandi</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 text-sm">

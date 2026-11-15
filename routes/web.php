@@ -72,6 +72,7 @@ Route::get('/produk/super-coolant', [ProductController::class, 'show']); // Alia
 
 // 3. Halaman B2B / Private Label Maklon (B2B)
 Route::get('/b2b', [B2BController::class, 'index'])->name('b2b');
+Route::post('/b2b', [B2BController::class, 'store'])->name('b2b.store');
 
 // 4. Halaman Favorit Item / Wishlist (Layar Favorit item)
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
@@ -87,7 +88,9 @@ Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show'
 
 // 6. Halaman User / Akun Pelanggan (Layar user)
 Route::get('/user/profile', [UserController::class, 'profile'])->name('user.profile');
+Route::put('/user/profile', [UserController::class, 'updateProfile'])->name('user.profile.update');
 Route::get('/profile', [UserController::class, 'profile']); // Alias
+Route::put('/profile', [UserController::class, 'updateProfile']); // Alias
 Route::get('/akun', [UserController::class, 'profile']); // Alias
 
 // 7. Halaman Sign In Pelanggan (Layar Sign in)

@@ -87,18 +87,19 @@ class CheckoutController extends Controller
     {
         $customerId = session('customer_id');
 
-        // Pastikan customer valid, jika belum login gunakan customer pertama sebagai fallback
         if (!$customerId) {
-            $firstCust = DB::table('customers')->first();
-            $customerId = $firstCust ? $firstCust->id_customer : 1;
-            session(['customer_id' => $customerId]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan masuk ke akun Anda terlebih dahulu untuk menyelesaikan pesanan.'
+            ], 401);
         }
 
         $customer = DB::table('customers')->where('id_customer', $customerId)->first();
         if (!$customer) {
+            session()->forget('customer_id');
             return response()->json([
                 'success' => false,
-                'message' => 'Data akun pelanggan tidak ditemukan.'
+                'message' => 'Data akun pelanggan tidak ditemukan. Silakan login kembali.'
             ], 404);
         }
 
@@ -136,7 +137,7 @@ class CheckoutController extends Controller
 
         $courierName = $request->input('courier_name', 'JNE Express (1-2 Hari)');
         $shippingCost = (float) $request->input('shipping_cost', 15000);
-        $shippingAddress = $request->input('shipping_address', $customer->alamat ?? 'Jl. Raya Pajajaran No. 12, Baranangsiang, Kota Bogor, Jawa Barat 16143');
+        $shippingAddress = $request->input('shipping_address') ?: ($customer->alamat ?: 'Alamat pengiriman belum diatur');
 
         $subtotal = 0;
         $orderItemsData = [];

@@ -61,6 +61,10 @@
     @stack('styles')
 </head>
 <body class="bg-[#F8F9FA] dark:bg-[#0D0D0E] text-[#111111] dark:text-neutral-100 min-h-screen flex flex-col antialiased">
+@php
+    $navCustomerId = session('customer_id');
+    $navCustomer = $navCustomerId ? \Illuminate\Support\Facades\DB::table('customers')->where('id_customer', $navCustomerId)->first() : null;
+@endphp
 
     <!-- Top Mini Announcement Bar -->
     <div class="bg-[#111111] text-neutral-300 text-xs py-2 px-4 border-b border-neutral-800">
@@ -71,23 +75,9 @@
             </div>
             
             <div class="flex items-center gap-3 sm:gap-4">
-                <!-- Simulasi Status Login Toggle -->
-                <button type="button" onclick="GasproStore.toggleAuthSimulation()" class="hover:text-white transition flex items-center gap-1.5 text-[11px] bg-neutral-800/80 hover:bg-neutral-800 px-2 py-0.5 rounded border border-neutral-700" title="Klik untuk simulasi status login">
-                    <span id="auth-status-indicator" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    <span id="auth-status-text">Simulasi: Belum Login</span>
-                </button>
-
-                <a href="{{ route('b2b') }}" class="hover:text-white transition hidden sm:flex items-center gap-1.5">
+                <a href="{{ route('b2b') }}" class="hover:text-white transition flex items-center gap-1.5 text-xs">
                     <i class="fa-solid fa-industry text-[11px] text-[#C8102E]"></i>
-                    <span>Layanan Maklon B2B</span>
-                </a>
-                
-                <span class="text-neutral-700 hidden sm:inline">|</span>
-                
-                <!-- Admin Panel Link (Direct to Admin Login) -->
-                <a href="{{ route('admin.login') }}" class="text-neutral-400 hover:text-white transition flex items-center gap-1.5 font-medium">
-                    <i class="fa-solid fa-lock text-[10px] text-[#C8102E]"></i>
-                    <span>Admin Panel ↗</span>
+                    <span>Layanan Maklon B2B & OEM</span>
                 </a>
             </div>
         </div>
@@ -179,17 +169,22 @@
 
                     <!-- User Account / Auth Dynamic UI -->
                     <div id="auth-buttons-container" class="flex items-center gap-2">
-                        <!-- Logged In UI (Hidden by default, shown via JS if gaspro_logged_in is true) -->
-                        <div id="user-logged-in-box" class="hidden items-center gap-2">
-                            <!-- User dropdown -->
+                        @if ($navCustomer)
+                            <!-- User Dropdown (Sudah Login) -->
                             <div class="relative" id="user-dropdown-wrapper">
                                 <button type="button" onclick="toggleUserDropdown()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:border-[#C8102E] text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition">
-                                    <div class="w-5 h-5 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-[10px] font-bold">R</div>
-                                    <span class="hidden md:inline">Rizky P.</span>
+                                    <div class="w-6 h-6 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-[10px] font-bold">
+                                        {{ strtoupper(substr($navCustomer->nama ?? 'U', 0, 1)) }}
+                                    </div>
+                                    <span class="hidden md:inline">{{ Str::limit($navCustomer->nama, 15) }}</span>
                                     <i class="fa-solid fa-chevron-down text-[9px] text-neutral-400"></i>
                                 </button>
                                 <!-- Dropdown menu -->
                                 <div id="user-dropdown-menu" class="hidden absolute right-0 top-10 w-52 bg-white dark:bg-[#1a1a1c] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl z-50 overflow-hidden py-1">
+                                    <div class="px-4 py-2.5 border-b border-neutral-100 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50">
+                                        <p class="text-xs font-bold text-neutral-900 dark:text-white truncate">{{ $navCustomer->nama }}</p>
+                                        <p class="text-[10px] text-neutral-400 truncate">{{ $navCustomer->email }}</p>
+                                    </div>
                                     <a href="{{ route('user.profile') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
                                         <i class="fa-solid fa-user w-3.5 text-center text-[#C8102E]"></i>
                                         Profil Saya
@@ -202,32 +197,25 @@
                                         <i class="fa-solid fa-cart-shopping w-3.5 text-center text-[#C8102E]"></i>
                                         Keranjang Belanja
                                     </a>
-                                    <!-- Admin panel link (shown when user is admin) -->
-                                    <div id="admin-nav-link" class="{{ (Auth::guard('admin')->check() || (Auth::guard('web')->check() && in_array(strtolower(Auth::guard('web')->user()->role ?? ''), ['admin', 'administrator']))) ? '' : 'hidden' }}">
-                                        <div class="border-t border-neutral-100 dark:border-neutral-800 my-1"></div>
-                                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-[#C8102E] hover:bg-red-50 dark:hover:bg-red-950/30 transition">
-                                            <i class="fa-solid fa-shield-halved w-3.5 text-center"></i>
-                                            Dashboard Admin ↗
-                                        </a>
-                                    </div>
                                     <div class="border-t border-neutral-100 dark:border-neutral-800 my-1"></div>
-                                    <button type="button" onclick="GasproStore.setLoggedIn(false); document.getElementById('user-dropdown-menu').classList.add('hidden')" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-neutral-500 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">
-                                        <i class="fa-solid fa-arrow-right-from-bracket w-3.5 text-center"></i>
-                                        Keluar / Logout
-                                    </button>
+                                    <form action="{{ route('auth.logout') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition">
+                                            <i class="fa-solid fa-arrow-right-from-bracket w-3.5 text-center"></i>
+                                            Keluar / Logout
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- Logged Out UI (Shown by default) -->
-                        <div id="user-logged-out-box" class="flex items-center gap-2">
-                            <a href="{{ route('auth.login') }}" onclick="GasproStore.setLoggedIn(true)" class="px-3.5 py-1.5 rounded-lg bg-[#111111] hover:bg-black text-white text-xs font-semibold transition">
+                        @else
+                            <!-- Belum Login -->
+                            <a href="{{ route('auth.login') }}" class="px-3.5 py-1.5 rounded-lg bg-[#111111] hover:bg-black text-white text-xs font-semibold transition">
                                 Masuk
                             </a>
                             <a href="{{ route('auth.register') }}" class="hidden md:inline-flex px-3.5 py-1.5 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-semibold transition shadow-sm">
                                 Daftar
                             </a>
-                        </div>
+                        @endif
                     </div>
 
                 </div>
@@ -266,7 +254,7 @@
         </div>
     </div>
 
-    <!-- Modal Simulasi Perlindungan Login (Auth Guard Popup) -->
+    <!-- Modal Perlindungan Login (Auth Guard Popup) -->
     <div id="login-prompt-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
         <div class="bg-white dark:bg-[#1A1A1C] border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200">
             <div class="w-12 h-12 rounded-xl bg-red-100 dark:bg-red-950/40 text-[#C8102E] flex items-center justify-center text-2xl mx-auto">
@@ -279,12 +267,12 @@
                 </p>
             </div>
             <div class="flex flex-col gap-2 pt-2">
-                <button type="button" onclick="GasproStore.simulateQuickLogin()" class="w-full py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    <span>Masuk Otomatis (Simulasi Demo)</span>
-                </button>
-                <a href="{{ route('auth.login') }}" class="w-full py-2.5 rounded-xl bg-neutral-900 hover:bg-black text-white text-xs font-bold text-center transition">
-                    Buka Halaman Login (/login)
+                <a href="{{ route('auth.login') }}" class="w-full py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold text-center transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    <span>Masuk ke Akun Sekarang</span>
+                </a>
+                <a href="{{ route('auth.register') }}" class="w-full py-2.5 rounded-xl bg-neutral-900 hover:bg-black text-white text-xs font-bold text-center transition">
+                    Daftar Akun Baru (/register)
                 </a>
                 <button type="button" onclick="document.getElementById('login-prompt-modal').classList.add('hidden')" class="w-full py-2 text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 text-xs font-semibold transition">
                     Batal
@@ -401,8 +389,8 @@
 
         // Global Gaspro Store
         window.GasproStore = {
-            // Default: check if user simulated logged in; default to true or saved state
-            isLoggedIn: localStorage.getItem('gaspro_logged_in') === 'true',
+            isLoggedIn: {{ $navCustomer ? 'true' : 'false' }},
+            customerId: {{ $navCustomer ? $navCustomer->id_customer : 'null' }},
 
             cart: JSON.parse(localStorage.getItem('gaspro_cart')) || [
                 { id: 21, name: 'Radiator Coolant 1 Liter (1 Liter)', price: 45000, qty: 2, size: '1 Liter', category: 'Coolant & Fluids', image: '{{ asset('storage/products/21_Radiator-Coolant-1L.jpg') }}', image_icon: 'fa-bottle-droplet' },
@@ -418,23 +406,6 @@
                 this.save();
             },
 
-            setLoggedIn(status) {
-                this.isLoggedIn = !!status;
-                localStorage.setItem('gaspro_logged_in', this.isLoggedIn ? 'true' : 'false');
-                this.updateAuthUI();
-            },
-
-            toggleAuthSimulation() {
-                this.setLoggedIn(!this.isLoggedIn);
-                window.showGasproToast(this.isLoggedIn ? 'Simulasi: Status Login Aktif (Rizky Pratama)' : 'Simulasi: Status Belum Login (Guest Mode)');
-            },
-
-            simulateQuickLogin() {
-                this.setLoggedIn(true);
-                document.getElementById('login-prompt-modal').classList.add('hidden');
-                window.showGasproToast('Berhasil login sebagai Rizky Pratama!');
-            },
-
             checkAuth(actionCallback) {
                 if (!this.isLoggedIn) {
                     window.showGasproToast('⚠️ Harap login terlebih dahulu!');
@@ -444,34 +415,6 @@
                 }
                 if (actionCallback) actionCallback();
                 return true;
-            },
-
-            updateAuthUI() {
-                const loggedInBox = document.getElementById('user-logged-in-box');
-                const loggedOutBox = document.getElementById('user-logged-out-box');
-                const ind = document.getElementById('auth-status-indicator');
-                const text = document.getElementById('auth-status-text');
-                const adminLink = document.getElementById('admin-nav-link');
-
-                if (this.isLoggedIn) {
-                    if (loggedInBox) loggedInBox.classList.remove('hidden');
-                    if (loggedInBox) loggedInBox.classList.add('flex');
-                    if (loggedOutBox) loggedOutBox.classList.add('hidden');
-                    if (ind) ind.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-                    if (text) text.textContent = 'Simulasi: Sudah Login (Rizky)';
-                    // Simulasi: tampilkan link admin jika role admin aktif di localStorage
-                    if (adminLink) {
-                        const isAdmin = (localStorage.getItem('gaspro_is_admin') === 'true') || {{ (Auth::guard('admin')->check() || (Auth::guard('web')->check() && in_array(strtolower(Auth::guard('web')->user()->role ?? ''), ['admin', 'administrator']))) ? 'true' : 'false' }};
-                        adminLink.classList.toggle('hidden', !isAdmin);
-                    }
-                } else {
-                    if (loggedInBox) loggedInBox.classList.add('hidden');
-                    if (loggedInBox) loggedInBox.classList.remove('flex');
-                    if (loggedOutBox) loggedOutBox.classList.remove('hidden');
-                    if (ind) ind.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-                    if (text) text.textContent = 'Simulasi: Belum Login';
-                    if (adminLink) adminLink.classList.add('hidden');
-                }
             },
 
             save() {
@@ -703,7 +646,6 @@
         document.addEventListener('DOMContentLoaded', function() {
             updateThemeIcon();
             window.GasproStore.updateBadges();
-            window.GasproStore.updateAuthUI();
         });
     </script>
     @stack('scripts')

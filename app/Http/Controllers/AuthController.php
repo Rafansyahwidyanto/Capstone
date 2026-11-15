@@ -9,8 +9,15 @@ use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
+    /**
+     * Tampilkan form login pelanggan.
+     */
     public function showLogin()
     {
+        if (session('customer_id')) {
+            return redirect()->route('user.profile');
+        }
+
         return view('pages.auth.login');
     }
 
@@ -22,32 +29,60 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
         $customer = DB::table('customers')
             ->where('email', $credentials['email'])
             ->first();
 
-        if (!$customer || !Hash::check($credentials['password'], $customer->password)) {
+        $passwordValid = false;
+        if ($customer) {
+            if (Hash::check($credentials['password'], $customer->password)) {
+                $passwordValid = true;
+            } elseif ($customer->password === $credentials['password']) {
+                // Auto-upgrade password plaintext lama ke format Hash Bcrypt
+                DB::table('customers')
+                    ->where('id_customer', $customer->id_customer)
+                    ->update([
+                        'password' => Hash::make($credentials['password']),
+                    ]);
+                $passwordValid = true;
+            }
+        }
+
+        if (!$passwordValid) {
             return back()
-                ->withErrors(['email' => 'Email atau password salah.'])
+                ->withErrors(['email' => 'Email atau kata sandi yang Anda masukkan salah.'])
                 ->withInput($request->only('email'));
         }
 
         $request->session()->regenerate();
-
         $request->session()->put('customer_id', $customer->id_customer);
+        $request->session()->put('customer_name', $customer->nama);
 
-        return redirect()->route('user.profile');
+        return redirect()
+            ->intended(route('user.profile'))
+            ->with('success', 'Selamat datang kembali, ' . $customer->nama . '!');
     }
 
+    /**
+     * Tampilkan form registrasi pelanggan.
+     */
     public function showRegister()
     {
+        if (session('customer_id')) {
+            return redirect()->route('user.profile');
+        }
+
         return view('pages.auth.register');
     }
 
     /**
-     * Registrasi customer baru.
+     * Registrasi customer baru ke tabel customers di MySQL.
      */
     public function register(Request $request)
     {
@@ -55,16 +90,34 @@ class AuthController extends Controller
             'nama' => $request->input('nama') ?? $request->input('name'),
             'email' => $request->input('email'),
             'password' => $request->input('password'),
+            'password_confirmation' => $request->input('password_confirmation'),
             'no_telp' => $request->input('no_telp') ?? $request->input('phone'),
             'alamat' => $request->input('alamat') ?? $request->input('address'),
         ];
 
-        $validated = Validator::make($data, [
+        $rules = [
             'nama' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:customers,email',
-            'password' => 'required|string|min:8',
-            'no_telp' => 'nullable|string|max:255',
-            'alamat' => 'nullable|string',
+            'password' => 'required|string|min:6',
+            'no_telp' => 'nullable|string|max:30',
+            'alamat' => 'nullable|string|max:1000',
+        ];
+
+        if ($request->filled('password_confirmation')) {
+            $rules['password'] .= '|confirmed';
+        }
+
+        $validated = Validator::make($data, $rules, [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'nama.max' => 'Nama lengkap maksimal 255 karakter.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Alamat email ini sudah terdaftar. Silakan login.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'no_telp.max' => 'Nomor handphone maksimal 30 karakter.',
+            'alamat.max' => 'Alamat pengiriman maksimal 1000 karakter.',
         ])->validate();
 
         $customerId = DB::table('customers')->insertGetId([
@@ -77,20 +130,24 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
         $request->session()->put('customer_id', $customerId);
+        $request->session()->put('customer_name', $validated['nama']);
 
-        return redirect()->route('user.profile');
+        return redirect()
+            ->route('user.profile')
+            ->with('success', 'Akun Anda berhasil didaftarkan dan Anda telah masuk!');
     }
 
     /**
-     * Logout customer.
+     * Logout customer dan hapus sesi secara menyeluruh.
      */
     public function logout(Request $request)
     {
-        $request->session()->forget('customer_id');
+        $request->session()->forget(['customer_id', 'customer_name']);
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home');
+        return redirect()
+            ->route('home')
+            ->with('success', 'Anda telah berhasil keluar dari akun.');
     }
 }
-
-   

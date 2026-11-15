@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -11,6 +12,13 @@ class CartController extends Controller
      */
     public function index()
     {
-        return view('pages.cart');
+        $customer = null;
+        if (session('customer_id')) {
+            $customer = DB::table('customers')
+                ->where('id_customer', session('customer_id'))
+                ->first();
+        }
+
+        return view('pages.cart', compact('customer'));
     }
 }

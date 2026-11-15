@@ -28,6 +28,32 @@
         </span>
     </nav>
 
+    <!-- Flash Messages -->
+    @if (session('success'))
+        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-3 shadow-sm">
+            <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-base shrink-0"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-700/60 text-red-800 dark:text-red-300 text-xs font-semibold flex items-center gap-3 shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation text-[#C8102E] text-base shrink-0"></i>
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-700/60 text-red-800 dark:text-red-300 text-xs font-semibold space-y-1 shadow-sm">
+            @foreach ($errors->all() as $err)
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-[#C8102E] text-xs shrink-0"></i>
+                    <span>{{ $err }}</span>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     <!-- User Header Card -->
     <div class="bg-gradient-to-r from-[#111111] to-[#252525] rounded-2xl p-6 sm:p-8 text-white border border-neutral-800 shadow-lg">
 
@@ -65,15 +91,14 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
 
-                @if (Auth::guard('admin')->check() || (Auth::guard('web')->check() && in_array(strtolower(Auth::guard('web')->user()->role ?? ''), ['admin', 'administrator'])))
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <span>Dashboard Admin</span>
-                    </a>
-                @endif
+                <button type="button"
+                        onclick="openEditProfileModal()"
+                        class="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-user-pen"></i>
+                    <span>Edit Profil</span>
+                </button>
 
                 <a href="{{ route('wishlist') }}"
                    class="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-semibold transition border border-neutral-700 flex items-center gap-1.5">
@@ -87,7 +112,7 @@
                     @csrf
 
                     <button type="submit"
-                            class="px-4 py-2 rounded-xl bg-red-900/40 hover:bg-red-900/70 text-red-200 text-xs font-semibold transition border border-red-700/50 flex items-center gap-1.5">
+                            class="px-4 py-2 rounded-xl bg-red-900/40 hover:bg-red-900/70 text-red-200 text-xs font-semibold transition border border-red-700/50 flex items-center gap-1.5 cursor-pointer">
 
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
                         <span>Logout</span>
@@ -123,6 +148,15 @@
 
                 </a>
 
+                <button type="button"
+                        onclick="openEditProfileModal()"
+                        class="w-full text-left flex items-center p-3 rounded-xl text-neutral-700 dark:text-zinc-300 hover:bg-neutral-50 dark:hover:bg-zinc-800 font-semibold text-xs transition cursor-pointer">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-user-pen text-sm text-[#C8102E]"></i>
+                        Edit Detail Profil
+                    </span>
+                </button>
+
                 <a href="{{ route('wishlist') }}"
                    class="flex items-center p-3 rounded-xl text-neutral-700 dark:text-zinc-300 hover:bg-neutral-50 dark:hover:bg-zinc-800 font-semibold text-xs transition">
 
@@ -148,11 +182,19 @@
             <!-- Address Card -->
             <div class="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-neutral-200 dark:border-zinc-800 p-6 space-y-3 shadow-sm">
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between pb-2 border-b border-neutral-100 dark:border-zinc-800">
 
-                    <h4 class="font-bold text-sm text-[#111111] dark:text-white">
+                    <h4 class="font-bold text-sm text-[#111111] dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-location-dot text-[#C8102E]"></i>
                         Alamat Pengiriman Utama
                     </h4>
+
+                    <button type="button"
+                            onclick="openEditProfileModal()"
+                            class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-950/40 text-[#C8102E] hover:bg-red-100 dark:hover:bg-red-900/60 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+                        <span>Ubah</span>
+                    </button>
 
                 </div>
 
@@ -406,5 +448,121 @@
     </div>
 
 </div>
+
+<!-- Modal Edit Profil & Alamat Pengiriman -->
+<div id="edit-profile-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="bg-white dark:bg-[#1A1A1A] border border-neutral-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6 animate-in fade-in zoom-in duration-200">
+        
+        <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-950/40 text-[#C8102E] flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-user-pen"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-neutral-900 dark:text-white">Edit Detail Profil</h3>
+                    <p class="text-xs text-neutral-500 dark:text-zinc-400">Perbarui informasi kontak & alamat pengiriman Anda</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditProfileModal()" class="w-8 h-8 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-zinc-800 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <form action="{{ route('user.profile.update') }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
+
+            <div class="space-y-1">
+                <label for="edit_nama" class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Nama Lengkap <span class="text-[#C8102E]">*</span></label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-neutral-400 text-sm">
+                        <i class="fa-regular fa-user"></i>
+                    </span>
+                    <input type="text"
+                           id="edit_nama"
+                           name="nama"
+                           value="{{ old('nama', $customer->nama) }}"
+                           required
+                           placeholder="Nama Lengkap Anda"
+                           class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] bg-neutral-50/50 dark:bg-zinc-900 text-neutral-900 dark:text-white">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Alamat Email (Akun)</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-neutral-400 text-sm">
+                        <i class="fa-regular fa-envelope"></i>
+                    </span>
+                    <input type="email"
+                           value="{{ $customer->email }}"
+                           disabled
+                           class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-zinc-800 text-sm bg-neutral-100 dark:bg-zinc-800/60 text-neutral-500 dark:text-zinc-400 cursor-not-allowed">
+                </div>
+                <p class="text-[10px] text-neutral-400">Email terikat secara permanen sebagai identitas akun Anda.</p>
+            </div>
+
+            <div class="space-y-1">
+                <label for="edit_no_telp" class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Nomor Handphone / WhatsApp</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-neutral-400 text-sm">
+                        <i class="fa-solid fa-phone"></i>
+                    </span>
+                    <input type="tel"
+                           id="edit_no_telp"
+                           name="no_telp"
+                           value="{{ old('no_telp', $customer->no_telp) }}"
+                           placeholder="0812-xxxx-xxxx"
+                           class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] bg-neutral-50/50 dark:bg-zinc-900 text-neutral-900 dark:text-white">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label for="edit_alamat" class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Alamat Pengiriman Lengkap</label>
+                <textarea id="edit_alamat"
+                          name="alamat"
+                          rows="3"
+                          placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, provinsi, dan kode pos"
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] bg-neutral-50/50 dark:bg-zinc-900 text-neutral-900 dark:text-white leading-relaxed">{{ old('alamat', $customer->alamat) }}</textarea>
+                <p class="text-[10px] text-neutral-400">Alamat ini akan otomatis digunakan saat Anda menyelesaikan pesanan di checkout.</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-neutral-100 dark:border-zinc-800">
+                <button type="button"
+                        onclick="closeEditProfileModal()"
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold text-neutral-600 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-2 shadow-md shadow-red-900/30 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Simpan Perubahan</span>
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    function openEditProfileModal() {
+        const modal = document.getElementById('edit-profile-modal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() {
+        const modal = document.getElementById('edit-profile-modal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    // Auto-open modal jika ada error validasi update profil
+    @if ($errors->any())
+        document.addEventListener('DOMContentLoaded', function() {
+            openEditProfileModal();
+        });
+    @endif
+</script>
+@endpush
 
 @endsection

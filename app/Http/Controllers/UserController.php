@@ -2,26 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 
 class UserController extends Controller
 {
+    /**
+     * Tampilkan profil akun customer yang sedang login beserta riwayat pesanan.
+     */
     public function profile()
     {
         $customerId = session('customer_id');
 
         if (!$customerId) {
-            // Sesi default customer dummy agar alur interaktif prototype lancar
-            $firstCust = DB::table('customers')->first();
-            if ($firstCust) {
-                $customerId = $firstCust->id_customer;
-                session(['customer_id' => $customerId]);
-            } else {
-                return redirect()
-                    ->route('auth.login')
-                    ->with('error', 'Silakan login terlebih dahulu.');
-            }
+            return redirect()
+                ->route('auth.login')
+                ->with('error', 'Silakan masuk ke akun Anda terlebih dahulu.');
         }
 
         $customer = DB::table('customers')
@@ -30,7 +27,9 @@ class UserController extends Controller
 
         if (!$customer) {
             session()->forget('customer_id');
-            return redirect()->route('auth.login');
+            return redirect()
+                ->route('auth.login')
+                ->with('error', 'Akun tidak ditemukan. Silakan login kembali.');
         }
 
         $orders = DB::table('orders as o')
@@ -64,5 +63,44 @@ class UserController extends Controller
             });
 
         return view('pages.user-profile', compact('customer', 'orders'));
+    }
+
+    /**
+     * Update detail profil pelanggan (nama, nomor handphone, alamat pengiriman) ke MySQL.
+     */
+    public function updateProfile(Request $request)
+    {
+        $customerId = session('customer_id');
+
+        if (!$customerId) {
+            return redirect()
+                ->route('auth.login')
+                ->with('error', 'Sesi Anda telah berakhir. Silakan login kembali.');
+        }
+
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'no_telp' => 'nullable|string|max:30',
+            'alamat' => 'nullable|string|max:1000',
+        ], [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'nama.max' => 'Nama lengkap maksimal 255 karakter.',
+            'no_telp.max' => 'Nomor handphone maksimal 30 karakter.',
+            'alamat.max' => 'Alamat pengiriman maksimal 1000 karakter.',
+        ]);
+
+        DB::table('customers')
+            ->where('id_customer', $customerId)
+            ->update([
+                'nama' => $validated['nama'],
+                'no_telp' => $validated['no_telp'] ?? null,
+                'alamat' => $validated['alamat'] ?? null,
+            ]);
+
+        session(['customer_name' => $validated['nama']]);
+
+        return redirect()
+            ->route('user.profile')
+            ->with('success', 'Profil dan alamat pengiriman Anda berhasil diperbarui!');
     }
 }

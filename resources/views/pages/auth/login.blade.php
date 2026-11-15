@@ -20,6 +20,13 @@
         </div>
 
         <!-- Session Flash Alerts -->
+        @if (session('success'))
+            <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-sm shrink-0"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
         @if (session('error'))
             <div class="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 text-xs font-semibold flex items-center gap-2">
                 <i class="fa-solid fa-triangle-exclamation text-[#C8102E] text-sm shrink-0"></i>

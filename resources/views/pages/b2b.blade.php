@@ -101,59 +101,151 @@
     </div>
 
     <!-- Form Konsultasi B2B -->
-    <div id="form-b2b" class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-8 sm:p-12 shadow-sm">
+    <div id="form-b2b" class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-8 sm:p-12 shadow-sm scroll-mt-24">
         <div class="max-w-2xl mx-auto space-y-6">
             <div class="text-center space-y-2">
                 <h3 class="text-2xl font-black text-[#111111] dark:text-white font-heading">Formulir Konsultasi Maklon B2B</h3>
                 <p class="text-xs sm:text-sm text-neutral-500 dark:text-zinc-400">Isi data di bawah ini, tim account executive kami akan menghubungi Anda dalam waktu 1x24 jam kerja.</p>
             </div>
 
-            <form action="{{ route('home') }}" method="GET" class="space-y-4">
+            <!-- Flash Alerts -->
+            @if (session('success'))
+                <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-3 shadow-sm">
+                    <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-base shrink-0"></i>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-700/60 text-red-800 dark:text-red-300 text-xs font-semibold flex items-center gap-3 shadow-sm">
+                    <i class="fa-solid fa-triangle-exclamation text-[#C8102E] text-base shrink-0"></i>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-700/60 text-red-800 dark:text-red-300 text-xs font-semibold space-y-1 shadow-sm">
+                    @foreach ($errors->all() as $err)
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-circle-exclamation text-[#C8102E] text-xs shrink-0"></i>
+                            <span>{{ $err }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            <!-- Proteksi Status Autentikasi Pelanggan -->
+            @if (!$customer)
+                <div class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-300 dark:border-amber-700/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-amber-900 dark:text-amber-200">Perhatian: Login Akun Diperlukan</h4>
+                            <p class="text-xs text-amber-800 dark:text-amber-300 mt-0.5">Silakan login ke akun Anda terlebih dahulu sebelum mengirim form B2B / OEM agar pengajuan tercatat atas nama akun Anda.</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('auth.login') }}" class="px-5 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-xs shrink-0 transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        <span>Masuk Sekarang</span>
+                    </a>
+                </div>
+            @else
+                <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/60 flex items-center gap-3 text-xs text-emerald-800 dark:text-emerald-300">
+                    <i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 text-base shrink-0"></i>
+                    <div>
+                        Terautentikasi sebagai <strong>{{ $customer->nama }}</strong> ({{ $customer->email }}). Pengajuan konsultasi ini akan otomatis terhubung ke riwayat akun Anda.
+                    </div>
+                </div>
+            @endif
+
+            <form action="{{ route('b2b.store') }}" method="POST" class="space-y-4">
+                @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1">
-                        <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Nama Perusahaan / Brand</label>
-                        <input type="text" placeholder="PT. / CV. / Toko Anda" class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E]">
+                        <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Nama Perusahaan / Brand <span class="text-[#C8102E]">*</span></label>
+                        <input type="text"
+                               name="nama_perusahaan"
+                               value="{{ old('nama_perusahaan') }}"
+                               placeholder="PT. / CV. / Toko Anda"
+                               {{ !$customer ? 'disabled' : 'required' }}
+                               class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E] {{ !$customer ? 'opacity-60 cursor-not-allowed bg-neutral-100' : '' }}">
                     </div>
                     <div class="space-y-1">
-                        <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Nama Penanggung Jawab (PIC)</label>
-                        <input type="text" placeholder="Nama Lengkap Anda" class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E]">
+                        <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Nama Penanggung Jawab (PIC) <span class="text-[#C8102E]">*</span></label>
+                        <input type="text"
+                               name="nama_pic"
+                               value="{{ old('nama_pic', $customer->nama ?? '') }}"
+                               placeholder="Nama Lengkap Anda"
+                               {{ !$customer ? 'disabled' : 'required' }}
+                               class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E] {{ !$customer ? 'opacity-60 cursor-not-allowed bg-neutral-100' : '' }}">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1">
-                        <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Nomor WhatsApp Aktif</label>
-                        <input type="tel" placeholder="0812-xxxx-xxxx" class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E]">
+                        <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Nomor WhatsApp Aktif <span class="text-[#C8102E]">*</span></label>
+                        <input type="tel"
+                               name="no_wa"
+                               value="{{ old('no_wa', $customer->no_telp ?? '') }}"
+                               placeholder="0812-xxxx-xxxx"
+                               {{ !$customer ? 'disabled' : 'required' }}
+                               class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E] {{ !$customer ? 'opacity-60 cursor-not-allowed bg-neutral-100' : '' }}">
                     </div>
                     <div class="space-y-1">
-                        <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Kategori Produk yang Diinginkan</label>
-                        <select class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E]">
-                            <option>Radiator Coolant (Merah / Hijau / Biru)</option>
-                            <option>Engine Cleaner & Degreaser</option>
-                            <option>Car Wash & Wax Shampoo</option>
-                            <option>Nano Ceramic Coating / Paint Protection</option>
-                            <option>Lainnya / Formula Spesifik</option>
+                        <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Kategori Produk yang Diinginkan <span class="text-[#C8102E]">*</span></label>
+                        <select name="kategori_produk"
+                                {{ !$customer ? 'disabled' : 'required' }}
+                                class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E] {{ !$customer ? 'opacity-60 cursor-not-allowed bg-neutral-100' : '' }}">
+                            <option value="">Pilih Kategori Produk...</option>
+                            <option value="Radiator Coolant (Merah / Hijau / Biru)" {{ old('kategori_produk') == 'Radiator Coolant (Merah / Hijau / Biru)' ? 'selected' : '' }}>Radiator Coolant (Merah / Hijau / Biru)</option>
+                            <option value="Engine Cleaner & Degreaser" {{ old('kategori_produk') == 'Engine Cleaner & Degreaser' ? 'selected' : '' }}>Engine Cleaner & Degreaser</option>
+                            <option value="Car Wash & Wax Shampoo" {{ old('kategori_produk') == 'Car Wash & Wax Shampoo' ? 'selected' : '' }}>Car Wash & Wax Shampoo</option>
+                            <option value="Nano Ceramic Coating / Paint Protection" {{ old('kategori_produk') == 'Nano Ceramic Coating / Paint Protection' ? 'selected' : '' }}>Nano Ceramic Coating / Paint Protection</option>
+                            <option value="Lainnya / Formula Spesifik" {{ old('kategori_produk') == 'Lainnya / Formula Spesifik' ? 'selected' : '' }}>Lainnya / Formula Spesifik</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Estimasi Kebutuhan / Volume Order</label>
-                    <input type="text" placeholder="Contoh: 1.000 botol / bulan atau 10 Drum 200L" class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E]">
+                    <input type="text"
+                           name="estimasi_volume"
+                           value="{{ old('estimasi_volume') }}"
+                           placeholder="Contoh: 1.000 botol / bulan atau 10 Drum 200L"
+                           {{ !$customer ? 'disabled' : '' }}
+                           class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E] {{ !$customer ? 'opacity-60 cursor-not-allowed bg-neutral-100' : '' }}">
                 </div>
 
                 <div class="space-y-1">
                     <label class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Catatan Khusus atau Spesifikasi</label>
-                    <textarea rows="3" placeholder="Jelaskan kebutuhan formula khusus atau kriteria yang Anda cari..." class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E]"></textarea>
+                    <textarea name="catatan"
+                              rows="3"
+                              placeholder="Jelaskan kebutuhan formula khusus atau kriteria yang Anda cari..."
+                              {{ !$customer ? 'disabled' : '' }}
+                              class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white text-sm outline-none focus:border-[#C8102E] {{ !$customer ? 'opacity-60 cursor-not-allowed bg-neutral-100' : '' }}">{{ old('catatan') }}</textarea>
                 </div>
 
                 <div class="pt-2">
-                    <button type="submit" class="w-full py-3.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/30 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        <span>Kirim Permintaan Konsultasi</span>
-                    </button>
+                    @if (!$customer)
+                        <button type="button"
+                                disabled
+                                class="w-full py-3.5 rounded-xl bg-neutral-300 dark:bg-zinc-800 text-neutral-500 dark:text-zinc-500 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Login Diperlukan untuk Mengirim Formulir B2B</span>
+                        </button>
+                    @else
+                        <button type="submit"
+                                class="w-full py-3.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/30 flex items-center justify-center gap-2 cursor-pointer active:scale-98">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Kirim Permintaan Konsultasi</span>
+                        </button>
+                    @endif
                 </div>
             </form>
+        </div>
+    </div>
         </div>
     </div>
 

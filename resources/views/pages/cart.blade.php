@@ -70,12 +70,19 @@
                 </div>
 
                 <div class="p-4 rounded-xl bg-neutral-50 dark:bg-zinc-900/60 border border-neutral-200 dark:border-zinc-800 text-xs space-y-1">
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold text-neutral-900 dark:text-white text-sm">Rizky Pratama</span>
-                        <span class="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-[#C8102E] text-[10px] font-bold">Utama</span>
-                    </div>
-                    <div class="text-neutral-600 dark:text-zinc-400">+62 812-3456-7890</div>
-                    <div class="text-neutral-600 dark:text-zinc-400">Jl. Raya Pajajaran No. 12, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143</div>
+                    @if ($customer)
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-neutral-900 dark:text-white text-sm">{{ $customer->nama }}</span>
+                            <span class="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-[#C8102E] text-[10px] font-bold">Utama</span>
+                        </div>
+                        <div class="text-neutral-600 dark:text-zinc-400">{{ $customer->no_telp ?: 'Nomor telepon belum diatur' }}</div>
+                        <div class="text-neutral-600 dark:text-zinc-400">{{ $customer->alamat ?: 'Alamat pengiriman belum diatur. Klik "Ubah Alamat" untuk melengkapi alamat pengiriman Anda.' }}</div>
+                    @else
+                        <div class="flex items-center justify-between">
+                            <span class="text-neutral-500 dark:text-zinc-400">Anda belum masuk ke akun Gaspro.</span>
+                            <a href="{{ route('auth.login') }}" class="font-bold text-[#C8102E] hover:underline">Masuk Sekarang</a>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Pilihan Kurir Interaktif dengan Outline Merah Berpindah (Requirement 5.2) -->
@@ -476,7 +483,7 @@
         formData.append('items', JSON.stringify(items.map(i => ({ id_produk: i.id, qty: i.qty }))));
         formData.append('courier_name', currentCourierName);
         formData.append('shipping_cost', currentShippingCost);
-        formData.append('shipping_address', 'Jl. Raya Pajajaran No. 12, Baranangsiang, Kec. Bogor Timur, Kota Bogor, Jawa Barat 16143');
+        formData.append('shipping_address', @json($customer->alamat ?? ''));
         formData.append('_token', '{{ csrf_token() }}');
 
         fetch("{{ route('checkout.process') }}", {
