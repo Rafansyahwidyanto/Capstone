@@ -113,12 +113,7 @@
             </div>
 
             <div class="space-y-1">
-                <div class="flex items-center justify-between">
-                    <label for="password" class="text-xs font-bold text-slate-300">Kata Sandi</label>
-                    <a href="{{ route('admin.forgot-password') }}" class="text-xs text-red-400 hover:text-red-300 font-semibold hover:underline">
-                        Lupa password?
-                    </a>
-                </div>
+                <label for="password" class="text-xs font-bold text-slate-300">Kata Sandi</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm">
                         <i class="fa-solid fa-key"></i>
@@ -131,6 +126,11 @@
                            autocomplete="new-password"
                            placeholder="Masukkan kata sandi admin"
                            class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E]">
+                </div>
+                <div class="mt-2 flex justify-end">
+                    <a href="{{ route('admin.forgot-password') }}" class="text-xs text-red-400 hover:text-red-300 font-semibold hover:underline transition">
+                        Lupa Password?
+                    </a>
                 </div>
             </div>
 

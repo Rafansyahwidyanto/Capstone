@@ -67,10 +67,7 @@
             </div>
 
             <div class="space-y-1">
-                <div class="flex items-center justify-between">
-                    <label for="password" class="text-xs font-bold text-gray-700 dark:text-zinc-300">Kata Sandi</label>
-                    <a href="{{ route('auth.forgot-password') }}" class="text-xs text-[#C8102E] hover:underline font-semibold">Lupa sandi?</a>
-                </div>
+                <label for="password" class="text-xs font-bold text-gray-700 dark:text-zinc-300">Kata Sandi</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 text-sm">
                         <i class="fa-solid fa-lock"></i>
@@ -83,6 +80,11 @@
                            autocomplete="new-password"
                            placeholder="Masukkan kata sandi akun"
                            class="w-full pl-10 pr-3.5 py-3 rounded-xl border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] bg-gray-50/50 dark:bg-zinc-900 text-gray-900 dark:text-white placeholder-gray-400">
+                </div>
+                <div class="mt-2 flex justify-end">
+                    <a href="{{ route('auth.forgot-password') }}" class="text-xs text-[#C8102E] hover:text-[#9B0B22] dark:text-red-400 dark:hover:text-red-300 font-semibold hover:underline transition">
+                        Lupa Password?
+                    </a>
                 </div>
             </div>
 
