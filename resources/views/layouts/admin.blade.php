@@ -118,6 +118,12 @@
                 <span>Laporan Pendapatan</span>
             </a>
 
+            <!-- Manajemen Staf Admin -->
+            <a href="{{ route('admin.staff.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.staff.*') ? 'bg-[#C8102E] text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                <i class="fa-solid fa-users-gear w-5 text-center"></i>
+                <span>Manajemen Staf</span>
+            </a>
+
             <div class="pt-6 px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Toko Publik</div>
 
             <a href="{{ route('home') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -129,15 +135,19 @@
         <!-- Bagian Bawah: Kartu Profil Admin & Tombol Logout (mt-auto shrink-0 Pinned to Bottom Left) -->
         <div class="mt-auto shrink-0 p-4 border-t border-slate-800 bg-slate-900">
             <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-full bg-[#C8102E] flex items-center justify-center font-bold text-white text-xs shadow-sm shrink-0">
+                <a href="{{ route('admin.profile') }}" title="Edit Profil"
+                   class="flex items-center gap-3 min-w-0 group flex-1 rounded-xl px-2 py-1.5 hover:bg-slate-800 transition-colors">
+                    <div class="w-9 h-9 rounded-full bg-[#C8102E] flex items-center justify-center font-bold text-white text-xs shadow-sm shrink-0 group-hover:ring-2 group-hover:ring-white/20 transition">
                         {{ $adminInitials ?: 'A1' }}
                     </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold text-white truncate">{{ $adminName }}</div>
-                        <div class="text-[10px] text-slate-400 truncate">Super Administrator</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-white truncate group-hover:text-orange-200 transition">{{ $adminName }}</div>
+                        <div class="text-[10px] text-slate-400 truncate flex items-center gap-1">
+                            Super Administrator
+                            <i class="fas fa-pen-to-square text-[9px] opacity-0 group-hover:opacity-100 transition text-slate-400"></i>
+                        </div>
                     </div>
-                </div>
+                </a>
                 <form action="{{ route('admin.logout') }}" method="POST" class="shrink-0">
                     @csrf
                     <button type="submit" title="Logout" class="p-2 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded-lg transition cursor-pointer">

@@ -142,9 +142,15 @@
             </div>
         </form>
 
-        <!-- Back to Public Link -->
-        <div class="pt-4 border-t border-slate-800 text-center text-xs relative z-10">
-            <a href="{{ route('home') }}" class="text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5 font-medium">
+        <!-- Register & Back Link -->
+        <div class="pt-4 border-t border-slate-800 text-center relative z-10 space-y-3">
+            <p class="text-xs text-slate-500">
+                Belum punya akun admin?
+                <a href="{{ route('admin.register') }}" class="text-[#C8102E] hover:text-red-400 font-semibold transition-colors ml-1">
+                    Daftar Akun Karyawan Gaspro
+                </a>
+            </p>
+            <a href="{{ route('home') }}" class="text-slate-500 hover:text-white transition flex items-center justify-center gap-1.5 text-xs font-medium">
                 <i class="fa-solid fa-arrow-left text-[10px]"></i>
                 <span>Kembali ke Website Publik Gaspro</span>
             </a>

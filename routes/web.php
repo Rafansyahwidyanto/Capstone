@@ -18,6 +18,8 @@ use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminReportController;
+use App\Http\Controllers\Admin\AdminStaffController;
+use App\Http\Controllers\Admin\AdminProfileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -128,6 +130,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Autentikasi Admin (tidak perlu middleware)
     Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.post');
+    Route::get('/register', [AdminAuthController::class, 'showRegisterForm'])->name('register');
+    Route::post('/register', [AdminAuthController::class, 'register'])->name('register.post');
     Route::get('/forgot-password', [AdminAuthController::class, 'showForgotPasswordForm'])->name('forgot-password');
     Route::post('/forgot-password', [AdminAuthController::class, 'resetPassword'])->name('forgot-password.post');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
@@ -156,5 +160,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Laporan Penjualan & Pendapatan
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+
+        // Manajemen Staf Admin
+        Route::get('/staff', [AdminStaffController::class, 'index'])->name('staff.index');
+        Route::post('/staff', [AdminStaffController::class, 'store'])->name('staff.store');
+        Route::delete('/staff/{id}', [AdminStaffController::class, 'destroy'])->name('staff.destroy');
+
+        // Profil Admin
+        Route::get('/profile', [AdminProfileController::class, 'show'])->name('profile');
+        Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
     });
 });

@@ -99,6 +99,59 @@ class AdminAuthController extends Controller
     }
 
     /**
+     * Tampilkan form pendaftaran akun admin karyawan Gaspro.
+     */
+    public function showRegisterForm()
+    {
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('admin.register');
+    }
+
+    /**
+     * Proses pendaftaran akun admin karyawan — wajib verifikasi kode otorisasi internal.
+     */
+    public function register(Request $request)
+    {
+        $request->validate([
+            'nama'                  => 'required|string|max:100',
+            'username'              => 'required|string|max:50|unique:admins,username',
+            'secret_code'           => 'required|string',
+            'password'              => 'required|string|min:6|confirmed',
+        ], [
+            'nama.required'         => 'Nama lengkap wajib diisi.',
+            'username.required'     => 'Username admin wajib diisi.',
+            'username.unique'       => 'Username sudah digunakan oleh akun admin lain.',
+            'secret_code.required'  => 'Kode otorisasi karyawan Gaspro wajib diisi.',
+            'password.required'     => 'Kata sandi wajib diisi.',
+            'password.min'          => 'Kata sandi minimal 6 karakter.',
+            'password.confirmed'    => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+        // Verifikasi kode otorisasi internal perusahaan
+        $configuredSecret = env('GASPRO_ADMIN_SECRET_CODE', 'GASPRO-STAFF-2026');
+        if (trim($request->input('secret_code')) !== $configuredSecret) {
+            return back()
+                ->withErrors([
+                    'secret_code' => 'Kode otorisasi tidak valid. Pendaftaran admin hanya untuk karyawan internal PT. Gaspro Indonesia Sejahtera.',
+                ])
+                ->withInput($request->only('nama', 'username'));
+        }
+
+        // Buat akun admin baru
+        $admin = \App\Models\Admin::create([
+            'nama'     => trim($request->input('nama')),
+            'username' => trim($request->input('username')),
+            'password' => Hash::make($request->input('password')),
+        ]);
+
+        return redirect()->route('admin.login')
+            ->with('success', 'Akun admin karyawan "' . $admin->username . '" berhasil didaftarkan. Silakan login.');
+    }
+
+    /**
      * Tampilkan form lupa password khusus administrator.
      */
     public function showForgotPasswordForm()
