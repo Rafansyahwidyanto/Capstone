@@ -64,6 +64,11 @@ Route::get('/api/search-suggestions', function (\Illuminate\Http\Request $reques
     return response()->json(['products' => $products]);
 });
 
+// 1c. Halaman Syarat & Ketentuan Resmi Gaspro
+Route::get('/syarat-ketentuan', function () {
+    return view('pages.terms');
+})->name('terms');
+
 // 2. Halaman Katalog Produk & Detail Produk (Product)
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/produk', [ProductController::class, 'index']); // Alias Indonesia
@@ -77,11 +82,15 @@ Route::post('/b2b', [B2BController::class, 'store'])->name('b2b.store');
 // 4. Halaman Favorit Item / Wishlist (Layar Favorit item)
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
 Route::get('/favorit', [WishlistController::class, 'index']); // Alias Indonesia
+Route::post('/wishlist/sync', [WishlistController::class, 'sync'])->name('wishlist.sync');
+Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 
 // 5. Halaman Keranjang & Pembayaran (Layar keranjang dan pembayaran)
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
 Route::get('/keranjang', [CartController::class, 'index']); // Alias
 Route::get('/checkout', [CartController::class, 'index'])->name('checkout'); // Alias checkout
+Route::post('/cart/sync', [CartController::class, 'sync'])->name('cart.sync');
+Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::post('/checkout/calculate', [CheckoutController::class, 'calculate'])->name('checkout.calculate');
 Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
 Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');

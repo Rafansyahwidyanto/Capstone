@@ -36,7 +36,7 @@
                 <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
                     <h3 class="font-bold text-base text-[#111111] dark:text-white flex items-center gap-2">
                         <i class="fa-solid fa-bag-shopping text-[#C8102E]"></i>
-                        <span>Produk di Keranjang (<span id="cart-item-count">2</span> Item)</span>
+                        <span>Produk di Keranjang (<span id="cart-item-count">0</span> Item)</span>
                     </h3>
                     <a href="{{ route('products.index') }}" class="text-xs text-[#C8102E] hover:underline font-semibold flex items-center gap-1">
                         <i class="fa-solid fa-plus"></i> Tambah Produk Lain

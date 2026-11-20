@@ -100,7 +100,7 @@ class AuthController extends Controller
             'email' => 'required|email|max:255|unique:customers,email',
             'password' => 'required|string|min:6',
             'no_telp' => 'nullable|string|max:30',
-            'alamat' => 'nullable|string|max:1000',
+            'alamat' => 'required|string|max:1000',
         ];
 
         if ($request->filled('password_confirmation')) {
@@ -117,6 +117,7 @@ class AuthController extends Controller
             'password.min' => 'Kata sandi minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'no_telp.max' => 'Nomor handphone maksimal 30 karakter.',
+            'alamat.required' => 'Alamat lengkap / alamat rumah wajib diisi untuk keperluan pengiriman.',
             'alamat.max' => 'Alamat pengiriman maksimal 1000 karakter.',
         ])->validate();
 

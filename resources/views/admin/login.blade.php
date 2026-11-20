@@ -45,8 +45,8 @@
 
         <!-- Header Brand -->
         <div class="text-center space-y-3 relative z-10">
-            <div class="inline-flex w-14 h-14 rounded-2xl bg-[#C8102E] items-center justify-center text-white text-2xl font-black shadow-lg shadow-red-900/50">
-                <i class="fa-solid fa-bolt"></i>
+            <div class="inline-flex items-center justify-center">
+                <x-gaspro-logo class="w-16 h-16 drop-shadow-xl" />
             </div>
             <div>
                 <h1 class="text-2xl font-black tracking-tight text-white font-heading">

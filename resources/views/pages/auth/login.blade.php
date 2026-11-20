@@ -8,8 +8,8 @@
         
         <!-- Header & Logo -->
         <div class="text-center space-y-3">
-            <div class="inline-flex w-12 h-12 rounded-2xl bg-[#C8102E] items-center justify-center text-white text-2xl font-black shadow-lg shadow-red-900/30">
-                <i class="fa-solid fa-bolt"></i>
+            <div class="inline-flex items-center justify-center">
+                <x-gaspro-logo class="w-16 h-16 drop-shadow-lg" />
             </div>
             <h2 class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white font-heading tracking-tight">
                 Masuk ke Akun Gaspro

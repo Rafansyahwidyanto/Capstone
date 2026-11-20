@@ -204,16 +204,6 @@
                         <h3 class="font-bold text-neutral-900 dark:text-white text-base mt-1 group-hover:text-[#C8102E] transition line-clamp-1">
                             {{ $p->nama_produk }}
                         </h3>
-                        <div class="flex items-center gap-2 mt-2 text-xs text-amber-500">
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                            </div>
-                            <span class="text-neutral-500 dark:text-zinc-400 font-semibold">(5.0 • Ulasan Resmi)</span>
-                        </div>
                     </div>
                     <div class="pt-4 mt-4 border-t border-neutral-100 dark:border-zinc-800 flex items-center justify-between">
                         <div>

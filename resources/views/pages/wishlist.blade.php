@@ -17,7 +17,7 @@
         <div>
             <h1 class="text-2xl sm:text-3xl font-black text-[#111111] dark:text-white font-heading flex items-center gap-3">
                 <span>Daftar Favorit Saya</span>
-                <span id="wishlist-count-badge" class="gaspro-wishlist-badge px-3 py-1 rounded-full text-xs font-bold bg-red-100 dark:bg-red-950/60 text-[#C8102E]">2 Item</span>
+                <span id="wishlist-count-badge" class="gaspro-wishlist-badge px-3 py-1 rounded-full text-xs font-bold bg-red-100 dark:bg-red-950/60 text-[#C8102E]">0 Item</span>
             </h1>
             <p class="text-xs sm:text-sm text-neutral-500 dark:text-zinc-400 mt-1">Simpan produk impian Anda dan masukkan ke keranjang belanja kapan saja</p>
         </div>
@@ -70,7 +70,10 @@
     function renderWishlistItems() {
         const container = document.getElementById('wishlist-items-container');
         const emptyState = document.getElementById('wishlist-empty-state');
-        const items = window.GasproStore.wishlist;
+        const badge = document.getElementById('wishlist-count-badge');
+        const items = window.GasproStore.wishlist || [];
+
+        if (badge) badge.textContent = items.length + ' Item';
 
         if (!items || items.length === 0) {
             container.innerHTML = '';

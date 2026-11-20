@@ -82,21 +82,6 @@
                         {{ $product->nama_produk }}
                     </h1>
 
-                    <div class="flex items-center gap-3 mt-3 text-sm">
-                        <div class="flex items-center text-amber-500 text-xs">
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                        </div>
-                        <span class="font-bold text-neutral-800 dark:text-white">4.9</span>
-                        <span class="text-neutral-400">•</span>
-                        <span class="text-neutral-500 dark:text-zinc-400 underline cursor-pointer">248 Penilaian</span>
-                        <span class="text-neutral-400">•</span>
-                        <span class="text-neutral-500 dark:text-zinc-400">Terjual 1.8 rb+</span>
-                    </div>
-
                     <!-- Price Box with Dynamic Update -->
                     <div class="bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-4 mt-6 flex items-baseline gap-3">
                         <span id="displayed-price" class="text-3xl font-black text-[#C8102E] font-heading">Rp {{ number_format($prodPrice, 0, ',', '.') }}</span>

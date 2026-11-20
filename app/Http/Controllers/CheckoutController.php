@@ -215,6 +215,12 @@ class CheckoutController extends Controller
                 'tgl_verifikasi' => null,
             ]);
 
+            // Bersihkan keranjang belanja customer di database MySQL
+            $userCart = DB::table('carts')->where('id_customer', $customerId)->first();
+            if ($userCart) {
+                DB::table('cart_items')->where('id_cart', $userCart->id_cart)->delete();
+            }
+
             return $id;
         });
 

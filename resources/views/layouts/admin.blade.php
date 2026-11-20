@@ -61,9 +61,7 @@
         <!-- Bagian Atas: Sidebar Brand Logo (shrink-0) -->
         <div class="h-20 flex items-center justify-between px-6 border-b border-slate-800 shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl bg-[#C8102E] flex items-center justify-center text-white font-black text-xl shadow-md shadow-red-900/40 group-hover:scale-105 transition-transform shrink-0">
-                    <i class="fa-solid fa-bolt"></i>
-                </div>
+                <x-gaspro-logo class="w-10 h-10 shrink-0 drop-shadow group-hover:scale-105 transition-transform" />
                 <div>
                     <span class="block font-black text-xl tracking-tight text-white font-heading">GASPRO</span>
                     <span class="block text-[9px] font-bold tracking-widest text-[#C8102E] uppercase -mt-0.5">Admin Management</span>

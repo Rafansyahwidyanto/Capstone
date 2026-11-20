@@ -64,6 +64,72 @@
 @php
     $navCustomerId = session('customer_id');
     $navCustomer = $navCustomerId ? \Illuminate\Support\Facades\DB::table('customers')->where('id_customer', $navCustomerId)->first() : null;
+    $initialCart = [];
+    $initialWishlist = [];
+
+    if ($navCustomer) {
+        $userCart = \Illuminate\Support\Facades\DB::table('carts')->where('id_customer', $navCustomer->id_customer)->first();
+        if ($userCart) {
+            $initialCart = \Illuminate\Support\Facades\DB::table('cart_items as ci')
+                ->join('products as p', 'p.id_produk', '=', 'ci.id_produk')
+                ->leftJoin('categories as c', 'c.id_kategori', '=', 'p.id_kategori')
+                ->where('ci.id_cart', $userCart->id_cart)
+                ->select(
+                    'p.id_produk as id',
+                    'p.nama_produk as name',
+                    'p.harga as price',
+                    'ci.qty',
+                    'ci.size',
+                    'c.nama_kategori as category',
+                    'p.image',
+                    'p.gambar',
+                    'p.slug'
+                )
+                ->get()
+                ->map(function ($item) {
+                    $rawImg = $item->image ?: ($item->gambar ?: '');
+                    $cleanImg = $rawImg ? ltrim(str_replace('storage/', '', $rawImg), '/') : '';
+                    return [
+                        'id' => (int) $item->id,
+                        'name' => $item->name,
+                        'price' => (float) $item->price,
+                        'qty' => (int) $item->qty,
+                        'size' => $item->size ?: '1 Liter',
+                        'category' => $item->category ?: 'Perawatan Otomotif',
+                        'image' => $cleanImg ? asset('storage/' . $cleanImg) : '',
+                        'image_icon' => 'fa-bottle-droplet',
+                    ];
+                })->values()->toArray();
+        }
+
+        $initialWishlist = \Illuminate\Support\Facades\DB::table('wishlists as w')
+            ->join('products as p', 'p.id_produk', '=', 'w.id_produk')
+            ->leftJoin('categories as c', 'c.id_kategori', '=', 'p.id_kategori')
+            ->where('w.id_customer', $navCustomer->id_customer)
+            ->select(
+                'p.id_produk as id',
+                'p.nama_produk as name',
+                'p.harga as price',
+                'p.slug',
+                'c.nama_kategori as category',
+                'p.image',
+                'p.gambar'
+            )
+            ->get()
+            ->map(function ($item) {
+                $rawImg = $item->image ?: ($item->gambar ?: '');
+                $cleanImg = $rawImg ? ltrim(str_replace('storage/', '', $rawImg), '/') : '';
+                return [
+                    'id' => (int) $item->id,
+                    'name' => $item->name,
+                    'price' => (float) $item->price,
+                    'category' => $item->category ?: 'Perawatan Otomotif',
+                    'slug' => $item->slug,
+                    'image' => $cleanImg ? asset('storage/' . $cleanImg) : '',
+                    'image_icon' => 'fa-bottle-droplet',
+                ];
+            })->values()->toArray();
+    }
 @endphp
 
     <!-- Top Mini Announcement Bar -->
@@ -90,9 +156,7 @@
                 
                 <!-- Logo -->
                 <a href="{{ route('home') }}" class="flex items-center gap-3 shrink-0 group">
-                    <div class="w-10 h-10 rounded-lg bg-[#C8102E] flex items-center justify-center text-white font-black text-xl shadow-md shadow-red-900/30 group-hover:scale-105 transition-transform">
-                        <i class="fa-solid fa-bolt"></i>
-                    </div>
+                    <x-gaspro-logo class="w-10 h-10 shrink-0 drop-shadow group-hover:scale-105 transition-transform" />
                     <div>
                         <span class="block font-black text-2xl tracking-tight text-[#111111] dark:text-white font-heading group-hover:text-[#C8102E] transition-colors">GASPRO</span>
                         <span class="block text-[10px] font-bold tracking-widest text-[#C8102E] uppercase -mt-1">Automotive Care</span>
@@ -156,13 +220,13 @@
                     <!-- Wishlist Icon Button with Dynamic Badge -->
                     <a href="{{ route('wishlist') }}" title="Wishlist / Favorit" class="relative p-2.5 rounded-full text-neutral-700 dark:text-neutral-300 hover:text-[#C8102E] dark:hover:text-[#C8102E] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition {{ request()->routeIs('wishlist') ? 'text-[#C8102E] dark:text-[#C8102E] bg-red-50 dark:bg-red-950/30' : '' }}">
                         <i class="fa-regular fa-heart text-xl"></i>
-                        <span class="gaspro-wishlist-badge absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-[#C8102E] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">2</span>
+                        <span class="gaspro-wishlist-badge absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-[#C8102E] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">{{ count($initialWishlist) }}</span>
                     </a>
 
                     <!-- Cart Icon Button with Dynamic Badge -->
                     <a href="{{ route('cart') }}" title="Keranjang Belanja" class="relative p-2.5 rounded-full text-neutral-700 dark:text-neutral-300 hover:text-[#C8102E] dark:hover:text-[#C8102E] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition {{ request()->routeIs('cart') ? 'text-[#C8102E] dark:text-[#C8102E] bg-red-50 dark:bg-red-950/30' : '' }}">
                         <i class="fa-solid fa-cart-shopping text-xl"></i>
-                        <span class="gaspro-cart-badge absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-[#C8102E] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">3</span>
+                        <span class="gaspro-cart-badge absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-[#C8102E] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">{{ array_sum(array_column($initialCart, 'qty')) }}</span>
                     </a>
 
                     <div class="h-6 w-px bg-neutral-300 dark:bg-neutral-700 hidden sm:block"></div>
@@ -198,7 +262,7 @@
                                         Keranjang Belanja
                                     </a>
                                     <div class="border-t border-neutral-100 dark:border-neutral-800 my-1"></div>
-                                    <form action="{{ route('auth.logout') }}" method="POST">
+                                    <form action="{{ route('auth.logout') }}" method="POST" onsubmit="localStorage.removeItem('gaspro_cart'); localStorage.removeItem('gaspro_wishlist');">
                                         @csrf
                                         <button type="submit" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition">
                                             <i class="fa-solid fa-arrow-right-from-bracket w-3.5 text-center"></i>
@@ -230,7 +294,7 @@
             <a href="{{ route('b2b') }}" class="hover:text-[#C8102E] {{ request()->routeIs('b2b') ? 'text-[#C8102E]' : '' }}">B2B</a>
             <a href="{{ route('wishlist') }}" class="hover:text-[#C8102E] flex items-center gap-1 {{ request()->routeIs('wishlist') ? 'text-[#C8102E]' : '' }}">
                 <span>Favorit</span>
-                <span class="gaspro-wishlist-badge text-[10px] bg-[#C8102E] text-white rounded-full px-1.5 py-0.2">2</span>
+                <span class="gaspro-wishlist-badge text-[10px] bg-[#C8102E] text-white rounded-full px-1.5 py-0.2">{{ count($initialWishlist) }}</span>
             </a>
             <a href="{{ route('user.profile') }}" class="hover:text-[#C8102E] {{ request()->routeIs('user.profile') ? 'text-[#C8102E]' : '' }}">Profil</a>
         </div>
@@ -284,86 +348,56 @@
     <!-- Footer -->
     <footer class="bg-[#111111] text-white pt-14 pb-8 border-t-4 border-[#C8102E] mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-neutral-800">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 pb-12 border-b border-neutral-800">
                 
-                <!-- Col 1: Brand Info -->
-                <div class="lg:col-span-2">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="w-9 h-9 rounded-lg bg-[#C8102E] flex items-center justify-center text-white font-black text-lg">
-                            <i class="fa-solid fa-bolt"></i>
-                        </div>
+                <!-- Col 1: Brand Info & Profil Perusahaan -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <x-gaspro-logo class="w-11 h-11 shrink-0 drop-shadow" />
                         <div>
                             <span class="block font-black text-2xl tracking-tight text-white font-heading">GASPRO</span>
                             <span class="block text-[10px] font-bold tracking-widest text-[#C8102E] uppercase -mt-1">Automotive Care</span>
                         </div>
                     </div>
-                    <p class="text-neutral-400 text-sm leading-relaxed mb-4 max-w-sm">
+                    <p class="text-neutral-400 text-sm leading-relaxed max-w-md">
                         Profil perusahaan: PT. Gaspro Indonesia Sejahtera adalah produsen chemical perawatan otomotif terkemuka dengan formula berteknologi tinggi untuk perlindungan mesin dan radiator.
                     </p>
-                    <div class="flex items-center gap-3 text-neutral-400 text-sm">
-                        <a href="#" class="w-8 h-8 rounded-full bg-neutral-800 hover:bg-[#C8102E] hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-neutral-800 hover:bg-[#C8102E] hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-whatsapp"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-neutral-800 hover:bg-[#C8102E] hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="#" class="w-8 h-8 rounded-full bg-neutral-800 hover:bg-[#C8102E] hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-youtube"></i></a>
+                    <div class="pt-2">
+                        <a href="https://wa.me/6281289001234" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>Hubungi Kami via WhatsApp (+62 812-8900-1234)</span>
+                        </a>
                     </div>
                 </div>
 
-                <!-- Col 2: Navigasi Cepat -->
-                <div>
-                    <h4 class="text-white font-bold text-sm tracking-wider uppercase mb-4 text-[#C8102E]">Navigasi</h4>
-                    <ul class="space-y-2.5 text-sm text-neutral-400">
-                        <li><a href="{{ route('home') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> Home</a></li>
-                        <li><a href="{{ route('products.index') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> Products</a></li>
-                        <li><a href="{{ route('home') }}#product-knowledge" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> Product Knowledge</a></li>
-                        <li><a href="{{ route('b2b') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> B2B / Private Label</a></li>
-                        <li><a href="{{ route('wishlist') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> Wishlist</a></li>
-                    </ul>
-                </div>
-
-                <!-- Col 3: Akun & Keanggotaan -->
-                <div>
-                    <h4 class="text-white font-bold text-sm tracking-wider uppercase mb-4 text-[#C8102E]">Area Pengguna</h4>
-                    <ul class="space-y-2.5 text-sm text-neutral-400">
-                        <li><a href="{{ route('user.profile') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> Profil Akun Saya</a></li>
-                        <li><a href="{{ route('cart') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> Keranjang Belanja</a></li>
-                        <li><a href="{{ route('auth.login') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> Masuk / Sign In</a></li>
-                        <li><a href="{{ route('auth.register') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-chevron-right text-[10px] text-[#C8102E]"></i> Daftar / Sign Up</a></li>
-                        <li><a href="{{ route('admin.login') }}" class="hover:text-white transition flex items-center gap-1.5"><i class="fa-solid fa-lock text-[10px] text-[#C8102E]"></i> Login Admin</a></li>
-                    </ul>
-                </div>
-
-                <!-- Col 4: Kontak & Pabrik -->
-                <div>
-                    <h4 class="text-white font-bold text-sm tracking-wider uppercase mb-4 text-[#C8102E]">Kantor & Pabrik</h4>
+                <!-- Col 2: Kontak & Kantor / Pabrik -->
+                <div class="space-y-4">
+                    <h4 class="text-white font-bold text-sm tracking-wider uppercase text-[#C8102E]">Kantor &amp; Pabrik</h4>
                     <div class="space-y-3 text-xs text-neutral-400 leading-relaxed">
-                        <p class="flex items-start gap-2">
-                            <i class="fa-solid fa-location-dot text-[#C8102E] mt-0.5"></i>
+                        <p class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-location-dot text-[#C8102E] text-sm mt-0.5 shrink-0"></i>
                             <span>Kawasan Industri Jababeka, Cikarang, Bekasi, Jawa Barat</span>
                         </p>
-                        <p class="flex items-center gap-2">
-                            <i class="fa-solid fa-phone text-[#C8102E]"></i>
+                        <p class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-phone text-[#C8102E] text-sm shrink-0"></i>
                             <span>+62 21 8900 1234</span>
                         </p>
-                        <p class="flex items-center gap-2">
-                            <i class="fa-solid fa-envelope text-[#C8102E]"></i>
+                        <p class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-envelope text-[#C8102E] text-sm shrink-0"></i>
                             <span>halo@gaspro.co.id</span>
                         </p>
-                        <div class="pt-2">
-                            <span class="inline-block px-2.5 py-1 rounded bg-neutral-800 text-[11px] font-semibold text-emerald-400 border border-neutral-700">
-                                <i class="fa-solid fa-shield-check"></i> QRIS & BCA Verified
-                            </span>
-                        </div>
                     </div>
                 </div>
 
             </div>
 
-            <!-- Bottom Copyright & Prototype Notice -->
+            <!-- Bottom Copyright & Quick Document Links -->
             <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-neutral-500">
                 <p>&copy; {{ date('Y') }} PT. Gaspro Indonesia Sejahtera. Seluruh hak cipta dilindungi undang-undang.</p>
-                <div class="flex items-center gap-2 text-neutral-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>High-Fidelity Clickable Prototype • Gaspro Automotive UI</span>
+                <div class="flex items-center gap-3 text-neutral-400">
+                    <a href="{{ route('terms') }}" class="hover:text-white transition">Syarat &amp; Ketentuan</a>
+                    <span>•</span>
+                    <a href="{{ route('b2b') }}" class="hover:text-white transition">Konsultasi B2B / OEM</a>
                 </div>
             </div>
         </div>
@@ -392,18 +426,21 @@
             isLoggedIn: {{ $navCustomer ? 'true' : 'false' }},
             customerId: {{ $navCustomer ? $navCustomer->id_customer : 'null' }},
 
-            cart: JSON.parse(localStorage.getItem('gaspro_cart')) || [
-                { id: 21, name: 'Radiator Coolant 1 Liter (1 Liter)', price: 45000, qty: 2, size: '1 Liter', category: 'Coolant & Fluids', image: '{{ asset('storage/products/21_Radiator-Coolant-1L.jpg') }}', image_icon: 'fa-bottle-droplet' },
-                { id: 1, name: 'Carburattor Cleaner (500 ml)', price: 42000, qty: 1, size: '500 ml', category: 'Engine Cleaner', image: '{{ asset('storage/products/01_Carburator-Cleaner.jpg') }}', image_icon: 'fa-spray-can' }
-            ],
-            wishlist: JSON.parse(localStorage.getItem('gaspro_wishlist')) || [
-                { id: 21, name: 'Radiator Coolant 1 Liter (1 Liter)', price: 45000, category: 'Coolant & Fluids', slug: 'radiator-coolant-1-liter', image: '{{ asset('storage/products/21_Radiator-Coolant-1L.jpg') }}', image_icon: 'fa-bottle-droplet' },
-                { id: 1, name: 'Carburattor Cleaner (500 ml)', price: 42000, category: 'Engine Cleaner', slug: 'carburattor-cleaner-500ml', image: '{{ asset('storage/products/01_Carburator-Cleaner.jpg') }}', image_icon: 'fa-spray-can' }
-            ],
+            cart: @json($initialCart),
+            wishlist: @json($initialWishlist),
 
             clearCart() {
                 this.cart = [];
                 this.save();
+                if (this.isLoggedIn) {
+                    fetch("{{ route('cart.clear') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        }
+                    }).catch(err => console.error('Cart clear error:', err));
+                }
             },
 
             checkAuth(actionCallback) {
@@ -418,8 +455,34 @@
             },
 
             save() {
-                localStorage.setItem('gaspro_cart', JSON.stringify(this.cart));
-                localStorage.setItem('gaspro_wishlist', JSON.stringify(this.wishlist));
+                if (this.isLoggedIn && this.customerId) {
+                    localStorage.setItem('gaspro_cart_' + this.customerId, JSON.stringify(this.cart));
+                    localStorage.setItem('gaspro_wishlist_' + this.customerId, JSON.stringify(this.wishlist));
+
+                    // Sinkronisasi otomatis ke database MySQL per id_customer
+                    fetch("{{ route('cart.sync') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ items: this.cart })
+                    }).catch(err => console.error('Cart sync error:', err));
+
+                    fetch("{{ route('wishlist.sync') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ items: this.wishlist })
+                    }).catch(err => console.error('Wishlist sync error:', err));
+                } else {
+                    this.cart = [];
+                    this.wishlist = [];
+                    localStorage.removeItem('gaspro_cart');
+                    localStorage.removeItem('gaspro_wishlist');
+                }
                 this.updateBadges();
             },
 
