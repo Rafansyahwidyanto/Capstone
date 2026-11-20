@@ -59,6 +59,13 @@
         </div>
 
         <!-- Session Flash Alerts -->
+        @if (session('success'))
+            <div class="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-800/80 text-emerald-200 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-sm shrink-0"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
         @if (session('error'))
             <div class="p-3.5 rounded-xl bg-red-950/60 border border-red-800/80 text-red-200 text-xs font-semibold flex items-center gap-2">
                 <i class="fa-solid fa-triangle-exclamation text-red-400 text-sm shrink-0"></i>
@@ -106,7 +113,12 @@
             </div>
 
             <div class="space-y-1">
-                <label for="password" class="text-xs font-bold text-slate-300">Kata Sandi</label>
+                <div class="flex items-center justify-between">
+                    <label for="password" class="text-xs font-bold text-slate-300">Kata Sandi</label>
+                    <a href="{{ route('admin.forgot-password') }}" class="text-xs text-red-400 hover:text-red-300 font-semibold hover:underline">
+                        Lupa password?
+                    </a>
+                </div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm">
                         <i class="fa-solid fa-key"></i>

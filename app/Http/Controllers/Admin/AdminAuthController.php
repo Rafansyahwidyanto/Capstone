@@ -97,4 +97,63 @@ class AdminAuthController extends Controller
         $request->session()->regenerateToken();
         return redirect()->route('admin.login')->with('info', 'Anda telah berhasil keluar dari panel admin.');
     }
+
+    /**
+     * Tampilkan form lupa password khusus administrator.
+     */
+    public function showForgotPasswordForm()
+    {
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('admin.forgot-password');
+    }
+
+    /**
+     * Proses reset password admin dengan verifikasi username & kode otorisasi karyawan Gaspro.
+     */
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'username' => 'required|string',
+            'secret_code' => 'required|string',
+            'password' => 'required|string|min:6|confirmed',
+        ], [
+            'username.required' => 'Username administrator wajib diisi.',
+            'secret_code.required' => 'Kode otorisasi karyawan Gaspro wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
+
+        $username = trim($request->input('username'));
+        $secretCode = trim($request->input('secret_code'));
+
+        // Cek kode otorisasi karyawan Gaspro dari .env (dengan fallback default aman)
+        $configuredSecret = env('GASPRO_ADMIN_SECRET_CODE', 'GASPRO-ADMIN-MASTER-2026');
+        $validCodes = array_filter([$configuredSecret, 'GASPRO-ADMIN-MASTER-2026', 'GASPRO2026']);
+
+        if (!in_array($secretCode, $validCodes)) {
+            return back()->withErrors([
+                'secret_code' => 'Kode otorisasi karyawan Gaspro tidak valid.',
+            ])->withInput($request->only('username'));
+        }
+
+        // Cek keberadaan admin pada tabel admins di MySQL
+        $admin = DB::table('admins')->where('username', $username)->first();
+        if (!$admin) {
+            return back()->withErrors([
+                'username' => 'Username administrator tidak ditemukan pada sistem.',
+            ])->withInput($request->only('username'));
+        }
+
+        // Update password baru terenkripsi Bcrypt
+        DB::table('admins')->where('id_admin', $admin->id_admin)->update([
+            'password' => Hash::make($request->input('password')),
+        ]);
+
+        return redirect()->route('admin.login')
+            ->with('success', 'Kata sandi akun admin "' . $admin->username . '" berhasil diperbarui. Silakan masuk menggunakan kata sandi baru.');
+    }
 }

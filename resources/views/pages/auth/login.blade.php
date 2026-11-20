@@ -69,7 +69,7 @@
             <div class="space-y-1">
                 <div class="flex items-center justify-between">
                     <label for="password" class="text-xs font-bold text-gray-700 dark:text-zinc-300">Kata Sandi</label>
-                    <a href="#" class="text-xs text-[#C8102E] hover:underline font-semibold">Lupa sandi?</a>
+                    <a href="{{ route('auth.forgot-password') }}" class="text-xs text-[#C8102E] hover:underline font-semibold">Lupa sandi?</a>
                 </div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 text-sm">

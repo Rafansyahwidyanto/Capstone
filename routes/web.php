@@ -106,6 +106,13 @@ Route::get('/akun', [UserController::class, 'profile']); // Alias
 Route::get('/login', [AuthController::class, 'showLogin'])->name('auth.login');
 Route::post('/login', [AuthController::class, 'login'])->name('auth.login.post');
 
+// 7b. Fitur Lupa & Reset Password Pelanggan
+Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('auth.forgot-password');
+Route::post('/forgot-password', [AuthController::class, 'verifyForgotPassword'])->name('auth.forgot-password.post');
+Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('auth.reset-password');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset-password.post');
+Route::get('/lupa-password', [AuthController::class, 'showForgotPassword']); // Alias
+
 // 8. Halaman Sign Up Pelanggan (Layar Sign up)
 Route::get('/register', [AuthController::class, 'showRegister'])->name('auth.register');
 Route::post('/register', [AuthController::class, 'register'])->name('auth.register.post');
@@ -121,6 +128,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Autentikasi Admin (tidak perlu middleware)
     Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.post');
+    Route::get('/forgot-password', [AdminAuthController::class, 'showForgotPasswordForm'])->name('forgot-password');
+    Route::post('/forgot-password', [AdminAuthController::class, 'resetPassword'])->name('forgot-password.post');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
 
     // Route yang dilindungi middleware admin.auth
