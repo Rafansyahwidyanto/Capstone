@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -93,6 +94,8 @@ class AuthController extends Controller
             'password_confirmation' => $request->input('password_confirmation'),
             'no_telp' => $request->input('no_telp') ?? $request->input('phone'),
             'alamat' => $request->input('alamat') ?? $request->input('address'),
+            'destination_id' => $request->input('destination_id'),
+            'destination_label' => $request->input('destination_label'),
         ];
 
         $rules = [
@@ -101,6 +104,8 @@ class AuthController extends Controller
             'password' => 'required|string|min:6',
             'no_telp' => 'nullable|string|max:30',
             'alamat' => 'required|string|max:1000',
+            'destination_id' => 'nullable|string|max:50',
+            'destination_label' => 'nullable|string|max:255',
         ];
 
         if ($request->filled('password_confirmation')) {
@@ -121,13 +126,22 @@ class AuthController extends Controller
             'alamat.max' => 'Alamat pengiriman maksimal 1000 karakter.',
         ])->validate();
 
-        $customerId = DB::table('customers')->insertGetId([
+        $destinationPair = Customer::normalizeDestinationPair(
+            $validated['destination_id'] ?? null,
+            $validated['destination_label'] ?? null
+        );
+
+        $customer = Customer::create([
             'nama' => $validated['nama'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'no_telp' => $validated['no_telp'] ?? null,
             'alamat' => $validated['alamat'] ?? null,
-        ], 'id_customer');
+            'destination_id' => $destinationPair['destination_id'],
+            'destination_label' => $destinationPair['destination_label'],
+        ]);
+
+        $customerId = $customer->id_customer;
 
         $request->session()->regenerate();
         $request->session()->put('customer_id', $customerId);

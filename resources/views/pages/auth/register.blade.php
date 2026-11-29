@@ -93,6 +93,15 @@
                 </div>
             </div>
 
+            <x-destination-autocomplete
+                prefix="register-dest"
+                label="Kota / Kecamatan Tujuan Pengiriman (Opsional)"
+                :destinationId="old('destination_id', '')"
+                :destinationLabel="old('destination_label', '')"
+                placeholder="Ketik kecamatan, kota, atau kode pos (contoh: Karang Tengah / 15157)..."
+                helperText="Jika dipilih, kota tujuan default Anda akan langsung terisi saat Checkout."
+            />
+
             <div class="space-y-1">
                 <label for="alamat" class="text-xs font-bold text-gray-700 dark:text-zinc-300">
                     Alamat Lengkap / Alamat Rumah <span class="text-red-500">*</span>
@@ -103,7 +112,7 @@
                               rows="2"
                               required
                               autocomplete="street-address"
-                              placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, kode pos"
+                              placeholder="Nama jalan, nomor rumah, RT/RW, patokan rumah..."
                               class="w-full px-3.5 py-2 rounded-xl border border-gray-300 dark:border-zinc-700 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] bg-gray-50/50 dark:bg-zinc-900 text-gray-900 dark:text-white placeholder-gray-400 leading-relaxed">{{ old('alamat') }}</textarea>
                 </div>
                 <p class="text-[11px] text-gray-500 dark:text-zinc-400">
@@ -257,6 +266,11 @@
                 <p class="pl-7">
                     PT. Gaspro Indonesia Sejahtera menjamin kerahasiaan data pribadi Anda dan tidak akan membagikan data kepada pihak ketiga di luar kebutuhan pemrosesan transaksi dan ekspedisi.
                 </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 text-xs text-gray-600 dark:text-zinc-400 space-y-1">
+                <p><strong>Kantor Resmi:</strong> PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157</p>
+                <p><strong>Telepon / WhatsApp:</strong> <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="text-[#C8102E] font-bold hover:underline">087713624328</a></p>
             </div>
 
             <div class="text-center pt-2">

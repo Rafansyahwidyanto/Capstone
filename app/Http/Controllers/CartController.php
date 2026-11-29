@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -18,9 +19,7 @@ class CartController extends Controller
                 ->with('error', 'Silakan masuk ke akun Anda terlebih dahulu untuk mengakses keranjang belanja.');
         }
 
-        $customer = DB::table('customers')
-            ->where('id_customer', session('customer_id'))
-            ->first();
+        $customer = Customer::where('id_customer', session('customer_id'))->first();
 
         return view('pages.cart', compact('customer'));
     }

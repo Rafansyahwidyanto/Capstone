@@ -63,9 +63,9 @@
                 <span>Gaspro Automotive Care • Pembayaran Aman Terenkripsi QRIS</span>
             </div>
             <div class="hidden md:flex items-center space-x-4">
-                <a href="#" class="hover:text-white transition">Bantuan Checkout</a>
+                <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Bantuan Checkout</a>
                 <span class="text-gaspro-border">|</span>
-                <span class="text-gaspro-red font-semibold">📞 (021) 5555-0123</span>
+                <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="text-gaspro-red font-semibold hover:underline">📞 087713624328</a>
             </div>
         </div>
     </header>
@@ -575,7 +575,7 @@
                     <!-- Bantuan Pembayaran -->
                     <div class="p-4 rounded-2xl bg-[#151517] border border-gaspro-border text-center text-xs text-gray-400">
                         <span>Mengalami kendala scan barcode? </span>
-                        <a href="#" class="text-gaspro-red font-semibold hover:underline">Chat WhatsApp Admin</a>
+                        <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="text-gaspro-red font-semibold hover:underline">Chat WhatsApp Admin (087713624328)</a>
                     </div>
 
                 </div>
@@ -596,7 +596,7 @@
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 </div>
                 <span class="font-heading font-black text-lg text-white">GAS<span class="text-gaspro-red">PRO</span></span>
-                <span class="text-gray-500 text-xs ml-2">© 2026 PT Gaspro Indonesia Sejahtera. All rights reserved.</span>
+                <span class="text-gray-500 text-xs ml-2">© 2026 PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157.</span>
             </div>
             <div class="flex space-x-6 text-xs">
                 <a href="{{ url('/') }}" class="hover:text-white">Home</a>

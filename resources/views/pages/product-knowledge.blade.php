@@ -445,6 +445,23 @@
         </div>
     </section>
 
+    {{-- Konsultasi Teknis & Kontak Resmi --}}
+    <div class="bg-white dark:bg-[#141414] rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+        <div class="space-y-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+            <h3 class="font-bold text-gray-900 dark:text-white text-base flex items-center gap-2">
+                <i class="fa-solid fa-headset text-[#C8102E]"></i>
+                <span>Konsultasi Teknis Produk GaSPro</span>
+            </h3>
+            <p>PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157</p>
+            <p>Telepon / WhatsApp Resmi: <strong class="text-gray-900 dark:text-white">087713624328</strong></p>
+        </div>
+        <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm shrink-0">
+            <i class="fa-brands fa-whatsapp text-base"></i>
+            <span>Tanya Tim Teknis (087713624328)</span>
+        </a>
+    </div>
+
     {{-- Back button --}}
     <div class="text-center">
         <a href="{{ route('home') }}#product-knowledge" class="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-[#C8102E] dark:hover:text-[#C8102E] transition font-medium">

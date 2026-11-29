@@ -363,9 +363,9 @@
                         Profil perusahaan: PT. Gaspro Indonesia Sejahtera adalah produsen chemical perawatan otomotif terkemuka dengan formula berteknologi tinggi untuk perlindungan mesin dan radiator.
                     </p>
                     <div class="pt-2">
-                        <a href="https://wa.me/6281289001234" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                        <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
                             <i class="fa-brands fa-whatsapp text-base"></i>
-                            <span>Hubungi Kami via WhatsApp (+62 812-8900-1234)</span>
+                            <span>Hubungi Kami via WhatsApp (087713624328)</span>
                         </a>
                     </div>
                 </div>
@@ -376,11 +376,15 @@
                     <div class="space-y-3 text-xs text-neutral-400 leading-relaxed">
                         <p class="flex items-start gap-2.5">
                             <i class="fa-solid fa-location-dot text-[#C8102E] text-sm mt-0.5 shrink-0"></i>
-                            <span>Kawasan Industri Jababeka, Cikarang, Bekasi, Jawa Barat</span>
+                            <span>PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157</span>
                         </p>
                         <p class="flex items-center gap-2.5">
                             <i class="fa-solid fa-phone text-[#C8102E] text-sm shrink-0"></i>
-                            <span>+62 21 8900 1234</span>
+                            <a href="tel:087713624328" class="hover:text-white transition">087713624328</a>
+                        </p>
+                        <p class="flex items-center gap-2.5">
+                            <i class="fa-brands fa-whatsapp text-emerald-500 text-sm shrink-0"></i>
+                            <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">WhatsApp Resmi: 087713624328</a>
                         </p>
                         <p class="flex items-center gap-2.5">
                             <i class="fa-solid fa-envelope text-[#C8102E] text-sm shrink-0"></i>

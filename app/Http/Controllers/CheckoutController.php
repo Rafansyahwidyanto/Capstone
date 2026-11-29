@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Carbon;
+use App\Models\Customer;
 use App\Models\Product;
 
 class CheckoutController extends Controller
@@ -15,15 +18,15 @@ class CheckoutController extends Controller
     public function calculate(Request $request)
     {
         $items = $request->input('items', []);
-        $courierCost = (float) $request->input('shipping_cost', 15000);
+        $courierCost = max(0, (float) $request->input('shipping_cost', 0));
 
         if (empty($items)) {
             return response()->json([
                 'success' => true,
                 'subtotal' => 0,
                 'shipping_cost' => 0,
-                'discount' => 0,
                 'grand_total' => 0,
+                'total_weight' => 0,
                 'items' => [],
             ]);
         }
@@ -38,10 +41,14 @@ class CheckoutController extends Controller
         }
         $productIds = array_unique(array_filter($productIds));
 
+        $hasBeratCol = Schema::hasColumn('products', 'berat');
+        $hasWeightCol = Schema::hasColumn('products', 'weight');
+
         // Ambil produk langsung dari tabel products di MySQL
         $products = Product::whereIn('id_produk', $productIds)->get()->keyBy('id_produk');
 
         $subtotal = 0;
+        $totalWeight = 0;
         $calculatedItems = [];
 
         foreach ($items as $item) {
@@ -54,11 +61,21 @@ class CheckoutController extends Controller
                 $itemSubtotal = $unitPrice * $qty;
                 $subtotal += $itemSubtotal;
 
+                $rawWeight = 0;
+                if ($hasBeratCol && isset($product->berat) && (int) $product->berat > 0) {
+                    $rawWeight = (int) $product->berat;
+                } elseif ($hasWeightCol && isset($product->weight) && (int) $product->weight > 0) {
+                    $rawWeight = (int) $product->weight;
+                }
+                $unitWeight = $rawWeight > 0 ? $rawWeight : 500;
+                $totalWeight += $unitWeight * $qty;
+
                 $calculatedItems[] = [
                     'id_produk' => $product->id_produk,
                     'nama_produk' => $product->nama_produk,
                     'harga' => $unitPrice,
                     'qty' => $qty,
+                    'weight' => $unitWeight,
                     'subtotal' => $itemSubtotal,
                     'gambar' => $product->gambar,
                     'image' => $product->image,
@@ -66,22 +83,20 @@ class CheckoutController extends Controller
             }
         }
 
-        // Diskon QRIS Rp 10.000 jika ada pembelian
-        $discount = $subtotal > 0 ? 10000 : 0;
-        $grandTotal = max(0, $subtotal + $courierCost - $discount);
+        $grandTotal = $subtotal > 0 ? ($subtotal + $courierCost) : 0;
 
         return response()->json([
             'success' => true,
             'subtotal' => $subtotal,
             'shipping_cost' => $courierCost,
-            'discount' => $discount,
             'grand_total' => $grandTotal,
+            'total_weight' => $totalWeight,
             'items' => $calculatedItems,
         ]);
     }
 
     /**
-     * Proses submit checkout / pembuatan order dengan upload bukti transfer
+     * Proses submit checkout / pembuatan order dengan validasi pengiriman RajaOngkir & upload bukti transfer
      */
     public function process(Request $request)
     {
@@ -94,7 +109,7 @@ class CheckoutController extends Controller
             ], 401);
         }
 
-        $customer = DB::table('customers')->where('id_customer', $customerId)->first();
+        $customer = Customer::where('id_customer', $customerId)->first();
         if (!$customer) {
             session()->forget('customer_id');
             return response()->json([
@@ -113,6 +128,43 @@ class CheckoutController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Keranjang belanja kosong.'
+            ], 422);
+        }
+
+        // Gunakan input alamat aktual dari form Checkout (mendukung field `shipping_address` atau `alamat`)
+        $validationData = $request->all();
+        $validationData['shipping_address'] = trim((string) ($request->input('shipping_address') ?? $request->input('alamat') ?? ''));
+
+        // Validasi data alamat aktual, pengiriman RajaOngkir, & bukti bayar
+        $validator = Validator::make($validationData, [
+            'shipping_address' => 'required|string|max:1000',
+            'destination_id' => 'required|string|max:50',
+            'destination_label' => 'required|string|max:255',
+            'courier' => 'required|string|max:50',
+            'courier_service' => 'required|string|max:120',
+            'shipping_cost' => 'required|numeric|min:0',
+            'etd' => 'nullable|string|max:80',
+            'save_as_default_address' => 'nullable',
+            'payment_proof' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:5120',
+        ], [
+            'shipping_address.required' => 'Detail alamat lengkap penerima wajib diisi.',
+            'shipping_address.max' => 'Detail alamat pengiriman maksimal 1000 karakter.',
+            'destination_id.required' => 'Kota / Kecamatan tujuan pengiriman wajib dipilih terlebih dahulu.',
+            'destination_label.required' => 'Kota / Kecamatan tujuan pengiriman wajib dipilih terlebih dahulu.',
+            'courier.required' => 'Kurir ekspedisi wajib dipilih terlebih dahulu.',
+            'courier_service.required' => 'Layanan pengiriman ekspedisi wajib dipilih terlebih dahulu.',
+            'shipping_cost.required' => 'Tarif ongkos kirim belum dihitung atau dipilih.',
+            'shipping_cost.numeric' => 'Format ongkos kirim tidak valid.',
+            'payment_proof.required' => 'Harap unggah bukti transfer QRIS terlebih dahulu.',
+            'payment_proof.mimes' => 'Format bukti transfer harus JPG, JPEG, PNG, WEBP, atau PDF.',
+            'payment_proof.max' => 'Ukuran file bukti transfer maksimal 5MB.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -135,11 +187,23 @@ class CheckoutController extends Controller
             ], 422);
         }
 
-        $courierName = $request->input('courier_name', 'JNE Express (1-2 Hari)');
-        $shippingCost = (float) $request->input('shipping_cost', 15000);
-        $shippingAddress = $request->input('shipping_address') ?: ($customer->alamat ?: 'Alamat pengiriman belum diatur');
+        $destinationId = trim((string) $request->input('destination_id'));
+        $destinationLabel = trim((string) $request->input('destination_label'));
+        $courierCode = strtoupper(trim((string) $request->input('courier')));
+        $courierService = trim((string) $request->input('courier_service'));
+        $shippingCost = (float) $request->input('shipping_cost');
+        $etd = trim((string) $request->input('etd', ''));
+        $shippingAddress = $validationData['shipping_address'];
+        $saveAsDefaultAddress = filter_var($request->input('save_as_default_address', false), FILTER_VALIDATE_BOOLEAN);
+
+        // Format ringkas kurir untuk kompatibilitas kolom lama `kurir_pengiriman`
+        $courierDisplay = trim($courierCode . ' - ' . $courierService . ($etd !== '' ? " ({$etd})" : ''));
+
+        $hasBeratCol = Schema::hasColumn('products', 'berat');
+        $hasWeightCol = Schema::hasColumn('products', 'weight');
 
         $subtotal = 0;
+        $totalWeight = 0;
         $orderItemsData = [];
 
         foreach ($items as $item) {
@@ -152,6 +216,15 @@ class CheckoutController extends Controller
                 $itemSubtotal = $unitPrice * $qty;
                 $subtotal += $itemSubtotal;
 
+                $rawWeight = 0;
+                if ($hasBeratCol && isset($product->berat) && (int) $product->berat > 0) {
+                    $rawWeight = (int) $product->berat;
+                } elseif ($hasWeightCol && isset($product->weight) && (int) $product->weight > 0) {
+                    $rawWeight = (int) $product->weight;
+                }
+                $unitWeight = $rawWeight > 0 ? $rawWeight : 500;
+                $totalWeight += $unitWeight * $qty;
+
                 $orderItemsData[] = [
                     'id_produk' => $product->id_produk,
                     'qty' => $qty,
@@ -161,9 +234,15 @@ class CheckoutController extends Controller
             }
         }
 
-        // Diskon QRIS Rp 10.000
-        $discount = $subtotal > 0 ? 10000 : 0;
-        $grandTotal = max(0, $subtotal + $shippingCost - $discount);
+        if (empty($orderItemsData)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada produk valid pada keranjang belanja Anda.'
+            ], 422);
+        }
+
+        $totalWeight = max(100, $totalWeight);
+        $grandTotal = $subtotal + $shippingCost;
 
         // Handle upload file bukti transfer
         $proofPath = 'payment_proofs/sample-qris-receipt.svg';
@@ -172,15 +251,37 @@ class CheckoutController extends Controller
         }
 
         // Simpan ke database dengan transaksi DB
-        $orderId = DB::transaction(function () use ($customerId, $shippingAddress, $courierName, $shippingCost, $grandTotal, $orderItemsData, $proofPath) {
+        $orderId = DB::transaction(function () use (
+            $customerId,
+            $shippingAddress,
+            $destinationId,
+            $destinationLabel,
+            $courierDisplay,
+            $courierCode,
+            $courierService,
+            $etd,
+            $totalWeight,
+            $shippingCost,
+            $grandTotal,
+            $orderItemsData,
+            $proofPath,
+            $saveAsDefaultAddress
+        ) {
             $now = Carbon::now();
 
             $id = DB::table('orders')->insertGetId([
                 'id_customer' => $customerId,
                 'tgl_order' => $now,
                 'alamat_pengiriman' => $shippingAddress,
-                'kurir_pengiriman' => $courierName,
+                'destination_id' => $destinationId,
+                'destination_label' => $destinationLabel,
+                'kurir_pengiriman' => $courierDisplay,
+                'courier' => $courierCode,
+                'courier_service' => $courierService,
+                'etd' => $etd !== '' ? $etd : null,
+                'shipping_weight' => $totalWeight,
                 'biaya_pengiriman' => $shippingCost,
+                'shipping_cost' => $shippingCost,
                 'no_resi' => null,
                 'total_harga' => $grandTotal,
                 'grand_total' => $grandTotal,
@@ -215,6 +316,15 @@ class CheckoutController extends Controller
                 'tgl_verifikasi' => null,
             ]);
 
+            // Jika opsi simpan alamat default dicentang, perbarui profil pelanggan
+            if ($saveAsDefaultAddress) {
+                Customer::where('id_customer', $customerId)->update([
+                    'alamat' => $shippingAddress,
+                    'destination_id' => $destinationId,
+                    'destination_label' => $destinationLabel,
+                ]);
+            }
+
             // Bersihkan keranjang belanja customer di database MySQL
             $userCart = DB::table('carts')->where('id_customer', $customerId)->first();
             if ($userCart) {
@@ -230,6 +340,7 @@ class CheckoutController extends Controller
             'order_id' => $orderId,
             'grand_total' => $grandTotal,
             'payment_proof' => $proofPath,
+            'default_address_updated' => $saveAsDefaultAddress,
             'redirect' => route('user.profile'),
         ]);
     }

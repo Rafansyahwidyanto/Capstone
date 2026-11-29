@@ -208,6 +208,21 @@
                         {{ $customerPhone }}
                     </div>
 
+                    @if (!empty($customer->destination_label))
+                        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px] flex items-start gap-2">
+                            <i class="fa-solid fa-map-location-dot text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0"></i>
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Wilayah Tujuan Default</div>
+                                <div class="font-semibold text-neutral-800 dark:text-zinc-100 leading-snug">{{ $customer->destination_label }}</div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info shrink-0"></i>
+                            <span>Kota/Kecamatan tujuan default belum diatur.</span>
+                        </div>
+                    @endif
+
                     <div>
                         {{ $customerAddress }}
                     </div>
@@ -344,16 +359,38 @@
                             </div>
                         @endif
 
-                        <div class="space-y-2">
+                        <div class="space-y-2 p-3.5 rounded-xl bg-neutral-50 dark:bg-zinc-900/60 border border-neutral-100 dark:border-zinc-800">
 
-                            <div>
-                                <span class="font-bold">Kurir:</span>
-                                {{ $order->kurir_pengiriman }}
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-bold text-neutral-800 dark:text-zinc-200">Kurir &amp; Layanan:</span>
+                                    @if (!empty($order->courier) && !empty($order->courier_service))
+                                        <span class="font-semibold text-neutral-900 dark:text-white">{{ strtoupper($order->courier) }} - {{ $order->courier_service }}</span>
+                                        @if (!empty($order->etd))
+                                            <span class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">(Est. {{ $order->etd }})</span>
+                                        @endif
+                                    @else
+                                        <span>{{ $order->kurir_pengiriman }}</span>
+                                    @endif
+                                </div>
+                                <div class="font-bold text-neutral-800 dark:text-zinc-200">
+                                    Ongkir:
+                                    <span class="text-[#C8102E]">
+                                        Rp {{ number_format((($order->shipping_cost ?? 0) > 0 ? $order->shipping_cost : ($order->biaya_pengiriman ?? 0)), 0, ',', '.') }}
+                                    </span>
+                                </div>
                             </div>
 
+                            @if (!empty($order->destination_label))
+                                <div>
+                                    <span class="font-bold text-neutral-800 dark:text-zinc-200">Kecamatan / Kota Tujuan:</span>
+                                    <span>{{ $order->destination_label }}</span>
+                                </div>
+                            @endif
+
                             <div>
-                                <span class="font-bold">Alamat Pengiriman:</span>
-                                {{ $order->alamat_pengiriman }}
+                                <span class="font-bold text-neutral-800 dark:text-zinc-200">Alamat Pengiriman:</span>
+                                <span>{{ $order->alamat_pengiriman }}</span>
                             </div>
 
                             @if ($order->no_resi)
@@ -405,14 +442,30 @@
 
                     </div>
 
-                    @if (!empty($order->catatan_penolakan))
-                        <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-800 dark:text-red-300 flex items-start gap-2">
-                            <i class="fa-solid fa-circle-exclamation mt-0.5 text-red-600"></i>
-                            <div>
-                                <strong class="font-bold">Catatan Verifikasi Admin:</strong>
-                                <p class="mt-0.5 text-[11px]">{{ $order->catatan_penolakan }}</p>
+                    @php
+                        $orderNote = trim((string) ($order->catatan_penolakan ?? ''));
+                        $isCancelledOrder = in_array(strtolower(trim((string) $status)), ['dibatalkan', 'batal'], true);
+                        $isDefaultRejectNote = ($orderNote === 'Bukti transfer QRIS tidak valid atau dana belum masuk ke rekening Gaspro.');
+                    @endphp
+
+                    @if ($orderNote !== '' && ($isCancelledOrder || !$isDefaultRejectNote))
+                        @if ($isCancelledOrder)
+                            <div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-800 dark:text-red-300 flex items-start gap-2">
+                                <i class="fa-solid fa-circle-exclamation mt-0.5 text-red-600"></i>
+                                <div>
+                                    <strong class="font-bold">Catatan Verifikasi Admin:</strong>
+                                    <p class="mt-0.5 text-[11px]">{{ $orderNote }}</p>
+                                </div>
                             </div>
-                        </div>
+                        @else
+                            <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-xs text-blue-800 dark:text-blue-300 flex items-start gap-2">
+                                <i class="fa-solid fa-circle-info mt-0.5 text-blue-600 dark:text-blue-400"></i>
+                                <div>
+                                    <strong class="font-bold">Catatan Informasi Admin:</strong>
+                                    <p class="mt-0.5 text-[11px]">{{ $orderNote }}</p>
+                                </div>
+                            </div>
+                        @endif
                     @endif
 
                 </div>
@@ -451,7 +504,7 @@
 
 <!-- Modal Edit Profil & Alamat Pengiriman -->
 <div id="edit-profile-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
-    <div class="bg-white dark:bg-[#1A1A1A] border border-neutral-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6 animate-in fade-in zoom-in duration-200">
+    <div class="bg-white dark:bg-[#1A1A1A] border border-neutral-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-6 animate-in fade-in zoom-in duration-200">
         
         <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
             <div class="flex items-center gap-3">
@@ -517,14 +570,23 @@
                 </div>
             </div>
 
+            <x-destination-autocomplete
+                prefix="profile-dest"
+                label="Kota / Kecamatan Tujuan Default (RajaOngkir)"
+                :destinationId="old('destination_id', $customer->destination_id ?? '')"
+                :destinationLabel="old('destination_label', $customer->destination_label ?? '')"
+                placeholder="Ketik kecamatan, kota, atau kode pos (contoh: Karang Tengah / 15157)..."
+                helperText="Wilayah ini akan otomatis terpilih saat Anda membuka halaman Checkout untuk mempercepat cek ongkir."
+            />
+
             <div class="space-y-1">
-                <label for="edit_alamat" class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Alamat Pengiriman Lengkap</label>
+                <label for="edit_alamat" class="text-xs font-bold text-neutral-700 dark:text-zinc-300">Detail Alamat Lengkap (Jalan, No. Rumah, RT/RW)</label>
                 <textarea id="edit_alamat"
                           name="alamat"
                           rows="3"
-                          placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, provinsi, dan kode pos"
+                          placeholder="Nama jalan, nomor rumah, RT/RW, patokan lokasi..."
                           class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] bg-neutral-50/50 dark:bg-zinc-900 text-neutral-900 dark:text-white leading-relaxed">{{ old('alamat', $customer->alamat) }}</textarea>
-                <p class="text-[10px] text-neutral-400">Alamat ini akan otomatis digunakan saat Anda menyelesaikan pesanan di checkout.</p>
+                <p class="text-[10px] text-neutral-400">Alamat ini akan otomatis terisi di form Checkout dan tetap bisa Anda ubah kapan saja.</p>
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-3 border-t border-neutral-100 dark:border-zinc-800">

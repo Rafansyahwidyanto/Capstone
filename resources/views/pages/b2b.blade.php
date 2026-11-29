@@ -244,8 +244,23 @@
                     @endif
                 </div>
             </form>
-        </div>
-    </div>
+
+            <!-- Info Kontak Langsung & Alamat Resmi Perusahaan -->
+            <div class="mt-6 pt-6 border-t border-neutral-200 dark:border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+                <div class="space-y-1 text-neutral-600 dark:text-zinc-400">
+                    <div class="font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-building text-[#C8102E]"></i>
+                        <span>Kantor &amp; Kontak Resmi B2B / OEM</span>
+                    </div>
+                    <p>PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157</p>
+                    <p>Telepon / WhatsApp: <strong class="text-neutral-900 dark:text-white">087713624328</strong></p>
+                </div>
+                <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-sm shrink-0">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Chat WhatsApp B2B (087713624328)</span>
+                </a>
+            </div>
         </div>
     </div>
 

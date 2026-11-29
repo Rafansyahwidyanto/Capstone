@@ -106,8 +106,24 @@
                                 </span>
                             </td>
                             <td class="py-4 px-6">
-                                <div class="font-bold text-slate-900 uppercase">{{ $order['courier'] }}</div>
-                                <div class="text-[10px] text-slate-500">Rp {{ number_format($order['shipping_cost'], 0, ',', '.') }}</div>
+                                @if (!empty($order['courier_code']) && !empty($order['courier_service']))
+                                    <div class="font-bold text-slate-900 uppercase">
+                                        {{ $order['courier_code'] }} &bull; {{ $order['courier_service'] }}
+                                    </div>
+                                    @if (!empty($order['etd']))
+                                        <div class="text-[10px] text-emerald-700 font-medium">Est. {{ $order['etd'] }}</div>
+                                    @endif
+                                @else
+                                    <div class="font-bold text-slate-900 uppercase">{{ $order['courier'] }}</div>
+                                @endif
+                                <div class="text-[11px] font-semibold text-[#C8102E] mt-0.5">
+                                    Rp {{ number_format($order['shipping_cost'], 0, ',', '.') }}
+                                </div>
+                                @if (!empty($order['destination_label']))
+                                    <div class="text-[10px] text-slate-500 max-w-[180px] truncate" title="{{ $order['destination_label'] }}">
+                                        {{ $order['destination_label'] }}
+                                    </div>
+                                @endif
                             </td>
                             <td class="py-4 px-6">
                                 <span class="font-black text-sm text-[#C8102E]">
@@ -118,9 +134,13 @@
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $badgeClass }} inline-block">
                                     {{ $status }}
                                 </span>
-                                @if ($order['rejection_note'])
-                                    <div class="text-[10px] text-red-600 mt-1 max-w-[150px] truncate" title="{{ $order['rejection_note'] }}">
-                                        Alasan: {{ $order['rejection_note'] }}
+                                @php
+                                    $rowNote = trim((string) ($order['rejection_note'] ?? ''));
+                                    $rowCancelled = in_array(strtolower(trim((string) $status)), ['dibatalkan', 'batal'], true);
+                                @endphp
+                                @if ($rowNote !== '' && ($rowCancelled || $rowNote !== 'Bukti transfer QRIS tidak valid atau dana belum masuk ke rekening Gaspro.'))
+                                    <div class="text-[10px] {{ $rowCancelled ? 'text-red-600' : 'text-blue-700' }} mt-1 max-w-[150px] truncate" title="{{ $rowNote }}">
+                                        {{ $rowCancelled ? 'Alasan:' : 'Catatan:' }} {{ $rowNote }}
                                     </div>
                                 @endif
                             </td>
@@ -233,8 +253,9 @@
                                 <div id="modal-customer-contact" class="font-semibold text-neutral-800">-</div>
                             </div>
                         </div>
-                        <div class="text-xs pt-1 border-t border-neutral-200/60">
+                        <div class="text-xs pt-1 border-t border-neutral-200/60 space-y-1">
                             <span class="text-neutral-400">Alamat Tujuan:</span>
+                            <div id="modal-customer-destination" class="hidden font-bold text-slate-800 text-[11px]"></div>
                             <div id="modal-customer-address" class="text-neutral-700 text-[11px] leading-relaxed">-</div>
                         </div>
                     </div>
@@ -258,10 +279,6 @@
                         <div class="flex justify-between text-neutral-600">
                             <span id="modal-courier-label">Biaya Ongkos Kirim:</span>
                             <span id="modal-shipping-cost" class="font-semibold text-neutral-900">-</span>
-                        </div>
-                        <div class="flex justify-between text-emerald-700 font-medium">
-                            <span>Diskon Pembayaran QRIS:</span>
-                            <span>-Rp 10.000</span>
                         </div>
                         <div class="pt-2 border-t border-red-200/80 flex items-center justify-between">
                             <span class="font-bold text-neutral-800 text-sm">Total Tagihan (Database):</span>
@@ -328,6 +345,13 @@
         document.getElementById('modal-customer-name').textContent = order.customer_name;
         document.getElementById('modal-customer-contact').textContent = (order.customer_phone || '-') + ' • ' + (order.customer_email || '-');
         document.getElementById('modal-customer-address').textContent = order.customer_address;
+        const destEl = document.getElementById('modal-customer-destination');
+        if (order.destination_label) {
+            destEl.textContent = order.destination_label;
+            destEl.classList.remove('hidden');
+        } else {
+            destEl.classList.add('hidden');
+        }
         document.getElementById('modal-payment-time').textContent = order.payment_time;
 
         // Image source
@@ -339,8 +363,12 @@
         // Pricing
         const subtotal = (order.items || []).reduce((sum, it) => sum + (it.subtotal || 0), 0);
         document.getElementById('modal-subtotal').textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
-        document.getElementById('modal-courier-label').textContent = 'Biaya Ongkir (' + (order.courier || 'JNE') + '):';
-        document.getElementById('modal-shipping-cost').textContent = 'Rp ' + (order.shipping_cost || 15000).toLocaleString('id-ID');
+        const courierText = (order.courier_code && order.courier_service)
+            ? `${order.courier_code} - ${order.courier_service}${order.etd ? ' (' + order.etd + ')' : ''}`
+            : (order.courier || 'Kurir');
+        document.getElementById('modal-courier-label').textContent = 'Biaya Ongkir (' + courierText + '):';
+        const shippingCostVal = (order.shipping_cost !== undefined && order.shipping_cost !== null) ? Number(order.shipping_cost) : 0;
+        document.getElementById('modal-shipping-cost').textContent = 'Rp ' + shippingCostVal.toLocaleString('id-ID');
         document.getElementById('modal-grand-total').textContent = 'Rp ' + (order.grand_total || order.total_amount).toLocaleString('id-ID');
 
         // Items list

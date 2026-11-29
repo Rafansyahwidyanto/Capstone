@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
@@ -21,9 +22,7 @@ class UserController extends Controller
                 ->with('error', 'Silakan masuk ke akun Anda terlebih dahulu.');
         }
 
-        $customer = DB::table('customers')
-            ->where('id_customer', $customerId)
-            ->first();
+        $customer = Customer::where('id_customer', $customerId)->first();
 
         if (!$customer) {
             session()->forget('customer_id');
@@ -66,7 +65,7 @@ class UserController extends Controller
     }
 
     /**
-     * Update detail profil pelanggan (nama, nomor handphone, alamat pengiriman) ke MySQL.
+     * Update detail profil pelanggan (nama, no handphone, kota/kecamatan tujuan default, alamat lengkap) ke MySQL.
      */
     public function updateProfile(Request $request)
     {
@@ -82,6 +81,8 @@ class UserController extends Controller
             'nama' => 'required|string|max:255',
             'no_telp' => 'nullable|string|max:30',
             'alamat' => 'nullable|string|max:1000',
+            'destination_id' => 'nullable|string|max:50',
+            'destination_label' => 'nullable|string|max:255',
         ], [
             'nama.required' => 'Nama lengkap wajib diisi.',
             'nama.max' => 'Nama lengkap maksimal 255 karakter.',
@@ -89,18 +90,23 @@ class UserController extends Controller
             'alamat.max' => 'Alamat pengiriman maksimal 1000 karakter.',
         ]);
 
-        DB::table('customers')
-            ->where('id_customer', $customerId)
-            ->update([
-                'nama' => $validated['nama'],
-                'no_telp' => $validated['no_telp'] ?? null,
-                'alamat' => $validated['alamat'] ?? null,
-            ]);
+        $destinationPair = Customer::normalizeDestinationPair(
+            $validated['destination_id'] ?? null,
+            $validated['destination_label'] ?? null
+        );
+
+        Customer::where('id_customer', $customerId)->update([
+            'nama' => $validated['nama'],
+            'no_telp' => $validated['no_telp'] ?? null,
+            'alamat' => $validated['alamat'] ?? null,
+            'destination_id' => $destinationPair['destination_id'],
+            'destination_label' => $destinationPair['destination_label'],
+        ]);
 
         session(['customer_name' => $validated['nama']]);
 
         return redirect()
             ->route('user.profile')
-            ->with('success', 'Profil dan alamat pengiriman Anda berhasil diperbarui!');
+            ->with('success', 'Profil dan alamat pengiriman utama Anda berhasil diperbarui!');
     }
 }

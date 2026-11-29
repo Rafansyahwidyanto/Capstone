@@ -10,6 +10,19 @@ use App\Models\Product;
 
 class AdminOrderController extends Controller
 {
+    private const DEFAULT_REJECTION_REASON = 'Bukti transfer QRIS tidak valid atau dana belum masuk ke rekening Gaspro.';
+
+    private const PENDING_STATUSES = [
+        'Menunggu Pembayaran',
+        'Menunggu Verifikasi',
+        'Menunggu Verifikasi QRIS Manual',
+    ];
+
+    private const STOCK_DEDUCTED_STATUSES = [
+        'Diproses',
+        'Dikirim',
+        'Selesai',
+    ];
     /**
      * Menampilkan daftar pesanan pelanggan dari database MySQL.
      */
@@ -74,8 +87,13 @@ class AdminOrderController extends Controller
                 'customer_email' => $order->customer_email ?? '-',
                 'customer_phone' => $order->customer_phone ?? '-',
                 'customer_address' => $order->alamat_pengiriman ?: ($order->customer_address ?: '-'),
+                'destination_label' => $order->destination_label ?? null,
                 'courier' => $order->kurir_pengiriman,
-                'shipping_cost' => (float) $order->biaya_pengiriman,
+                'courier_code' => $order->courier ?? null,
+                'courier_service' => $order->courier_service ?? null,
+                'etd' => $order->etd ?? null,
+                'shipping_weight' => $order->shipping_weight ?? null,
+                'shipping_cost' => (float) (($order->shipping_cost ?? 0) > 0 ? $order->shipping_cost : $order->biaya_pengiriman),
                 'total_amount' => $grandTotal,
                 'grand_total' => $grandTotal,
                 'nominal_transfer' => (float) ($order->nominal_transfer ?: $grandTotal),
@@ -122,8 +140,53 @@ class AdminOrderController extends Controller
     }
 
     /**
+     * Cek apakah nama status merupakan status pembatalan.
+     */
+    protected function isCancelledStatus(?string $status): bool
+    {
+        return in_array(strtolower(trim((string) $status)), ['dibatalkan', 'batal'], true);
+    }
+
+    /**
+     * Sesuaikan stok produk saat transisi antara status non-potong dan status terproses/terkirim/selesai.
+     */
+    protected function syncOrderInventoryOnStatusChange(int|string $orderId, string $prevStatus, string $newStatus): void
+    {
+        $wasDeducted = in_array($prevStatus, self::STOCK_DEDUCTED_STATUSES, true);
+        $shouldDeduct = in_array($newStatus, self::STOCK_DEDUCTED_STATUSES, true);
+
+        if ($wasDeducted === $shouldDeduct) {
+            return;
+        }
+
+        $details = DB::table('order_details')->where('id_order', $orderId)->get();
+        foreach ($details as $item) {
+            if ($shouldDeduct) {
+                Product::where('id_produk', $item->id_produk)->decrement('stok', $item->qty);
+            } else {
+                Product::where('id_produk', $item->id_produk)->increment('stok', $item->qty);
+            }
+        }
+    }
+
+    /**
+     * Tentukan nilai kolom catatan untuk status non-batal:
+     * hapus (null) catatan pembatalan lama kecuali admin sengaja mengisi catatan khusus baru.
+     */
+    protected function resolveNonCancellationNote(Request $request): ?string
+    {
+        $note = trim((string) $request->input('catatan_penolakan', ''));
+
+        if ($note === '' || $note === self::DEFAULT_REJECTION_REASON) {
+            return null;
+        }
+
+        return $note;
+    }
+
+    /**
      * Verifikasi Pembayaran (Terima / Setujui):
-     * Ubah status pesanan menjadi 'Diproses', kurangi stok produk di MySQL.
+     * Ubah status pesanan menjadi 'Diproses', bersihkan catatan penolakan, kurangi stok produk di MySQL.
      */
     public function verify(Request $request, $id)
     {
@@ -132,28 +195,25 @@ class AdminOrderController extends Controller
             return back()->with('error', 'Pesanan tidak ditemukan.');
         }
 
-        DB::transaction(function () use ($order, $id) {
-            $prevStatus = $order->status_pesanan;
+        $note = $this->resolveNonCancellationNote($request);
 
-            // Update status di orders
+        DB::transaction(function () use ($order, $id, $note) {
+            $prevStatus = (string) $order->status_pesanan;
+
+            // Update status di orders & kosongkan catatan penolakan pembatalan
             DB::table('orders')->where('id_order', $id)->update([
                 'status_pesanan' => 'Diproses',
-                'catatan_penolakan' => null,
+                'catatan_penolakan' => $note,
             ]);
 
-            // Update status di payments
+            // Sinkronkan status pembayaran & catatan verifikasi di tabel payments
             DB::table('payments')->where('id_order', $id)->update([
                 'status_pembayaran' => 'Terverifikasi',
+                'catatan_verifikasi' => $note,
                 'tgl_verifikasi' => Carbon::now(),
             ]);
 
-            // Kurangi stok produk jika belum pernah diproses
-            if (in_array($prevStatus, ['Menunggu Pembayaran', 'Menunggu Verifikasi', 'Menunggu Verifikasi QRIS Manual', 'Dibatalkan'])) {
-                $details = DB::table('order_details')->where('id_order', $id)->get();
-                foreach ($details as $item) {
-                    Product::where('id_produk', $item->id_produk)->decrement('stok', $item->qty);
-                }
-            }
+            $this->syncOrderInventoryOnStatusChange($id, $prevStatus, 'Diproses');
         });
 
         return redirect()->route('admin.orders.index')->with('success', "Pesanan #GSP-" . str_pad($id, 3, '0', STR_PAD_LEFT) . " berhasil diverifikasi! Stok produk telah disesuaikan dan status diubah ke 'Diproses'.");
@@ -174,10 +234,11 @@ class AdminOrderController extends Controller
             return back()->with('error', 'Pesanan tidak ditemukan.');
         }
 
-        $reason = $request->input('catatan_penolakan', 'Bukti transfer QRIS tidak valid atau dana belum masuk ke rekening Gaspro.');
+        $submittedReason = trim((string) $request->input('catatan_penolakan', ''));
+        $reason = $submittedReason !== '' ? $submittedReason : self::DEFAULT_REJECTION_REASON;
 
         DB::transaction(function () use ($order, $id, $reason) {
-            $prevStatus = $order->status_pesanan;
+            $prevStatus = (string) $order->status_pesanan;
 
             // Update status di orders
             DB::table('orders')->where('id_order', $id)->update([
@@ -192,48 +253,70 @@ class AdminOrderController extends Controller
                 'tgl_verifikasi' => Carbon::now(),
             ]);
 
-            // Jika sebelumnya sudah diproses dan stok terpotong, kembalikan stok
-            if (in_array($prevStatus, ['Diproses', 'Dikirim'])) {
-                $details = DB::table('order_details')->where('id_order', $id)->get();
-                foreach ($details as $item) {
-                    Product::where('id_produk', $item->id_produk)->increment('stok', $item->qty);
-                }
-            }
+            $this->syncOrderInventoryOnStatusChange($id, $prevStatus, 'Dibatalkan');
         });
 
         return redirect()->route('admin.orders.index')->with('success', "Pembayaran pesanan #GSP-" . str_pad($id, 3, '0', STR_PAD_LEFT) . " telah ditolak. Alasan penolakan tersimpan dan tampil di riwayat akun pelanggan.");
     }
 
     /**
-     * Memperbarui status pesanan secara umum (Diproses, Dikirim, Selesai, Dibatalkan)
+     * Memperbarui status pesanan secara umum (Diproses, Dikirim, Selesai, Menunggu Verifikasi, Dibatalkan)
      */
     public function updateStatus(Request $request, $id)
     {
+        $request->validate([
+            'status' => 'required|string|max:80',
+            'no_resi' => 'nullable|string|max:120',
+            'catatan_penolakan' => 'nullable|string|max:500',
+        ]);
+
         $order = DB::table('orders')->where('id_order', $id)->first();
         if (!$order) {
             abort(404, 'Pesanan tidak ditemukan.');
         }
 
-        $newStatus = $request->input('status');
+        $newStatus = trim((string) $request->input('status'));
         $noResi = $request->input('no_resi', $order->no_resi);
-        $rejectionNote = $request->input('catatan_penolakan');
 
-        // Jika status yang dipilih adalah 'Diproses' dan sebelumnya status menunggu verifikasi
-        if ($newStatus === 'Diproses' && in_array($order->status_pesanan, ['Menunggu Pembayaran', 'Menunggu Verifikasi', 'Menunggu Verifikasi QRIS Manual'])) {
-            return $this->verify($request, $id);
-        }
-
-        // Jika status yang dipilih adalah 'Dibatalkan'
-        if ($newStatus === 'Dibatalkan') {
+        // Jika status yang dipilih adalah pembatalan ('Dibatalkan' / 'Batal')
+        if ($this->isCancelledStatus($newStatus)) {
             return $this->reject($request, $id);
         }
 
-        $updateData = ['status_pesanan' => $newStatus];
-        if ($noResi) {
-            $updateData['no_resi'] = $noResi;
+        // Jika status diubah menjadi 'Diproses' dari status menunggu verifikasi atau yang sempat dibatalkan
+        if ($newStatus === 'Diproses' && (
+            in_array($order->status_pesanan, self::PENDING_STATUSES, true) ||
+            $this->isCancelledStatus($order->status_pesanan)
+        )) {
+            return $this->verify($request, $id);
         }
 
-        DB::table('orders')->where('id_order', $id)->update($updateData);
+        // Untuk seluruh status non-batal, bersihkan catatan penolakan pembatalan lama secara otomatis
+        $note = $this->resolveNonCancellationNote($request);
+
+        DB::transaction(function () use ($order, $id, $newStatus, $noResi, $note) {
+            $prevStatus = (string) $order->status_pesanan;
+
+            $updateData = [
+                'status_pesanan' => $newStatus,
+                'catatan_penolakan' => $note,
+            ];
+            if ($noResi) {
+                $updateData['no_resi'] = $noResi;
+            }
+
+            DB::table('orders')->where('id_order', $id)->update($updateData);
+
+            // Sinkronkan status pembayaran & catatan verifikasi di tabel payments agar konsisten
+            $isPendingTarget = in_array($newStatus, self::PENDING_STATUSES, true);
+            DB::table('payments')->where('id_order', $id)->update([
+                'status_pembayaran' => $isPendingTarget ? 'Menunggu Verifikasi' : 'Terverifikasi',
+                'catatan_verifikasi' => $note,
+                'tgl_verifikasi' => $isPendingTarget ? null : Carbon::now(),
+            ]);
+
+            $this->syncOrderInventoryOnStatusChange($id, $prevStatus, $newStatus);
+        });
 
         return redirect()->route('admin.orders.index')->with('success', "Status pesanan berhasil diperbarui menjadi {$newStatus}!");
     }

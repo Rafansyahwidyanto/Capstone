@@ -108,8 +108,11 @@
         </section>
 
         <!-- Penutup Kontak -->
-        <div class="pt-6 border-t border-gray-100 dark:border-zinc-800 text-xs sm:text-sm text-gray-500 dark:text-zinc-400">
-            <p>Apabila Anda memiliki pertanyaan, keberatan, atau klarifikasi seputar Syarat & Ketentuan ini, silakan hubungi tim layanan pelanggan kami melalui WhatsApp resmi di <strong>+62 812-8900-1234</strong> atau email ke <strong>halo@gaspro.co.id</strong>.</p>
+        <div class="pt-6 border-t border-gray-100 dark:border-zinc-800 text-xs sm:text-sm text-gray-500 dark:text-zinc-400 space-y-2">
+            <p>Apabila Anda memiliki pertanyaan, keberatan, atau klarifikasi seputar Syarat &amp; Ketentuan ini, silakan hubungi tim layanan pelanggan kami melalui Telepon / WhatsApp resmi di <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="font-bold text-[#C8102E] hover:underline">087713624328</a> atau email ke <strong>halo@gaspro.co.id</strong>.</p>
+            <p class="text-xs text-gray-500 dark:text-zinc-400">
+                <strong>Alamat Perusahaan:</strong> PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157
+            </p>
         </div>
     </div>
 

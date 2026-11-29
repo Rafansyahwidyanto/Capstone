@@ -8,6 +8,7 @@ use App\Http\Controllers\B2BController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ShippingController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AuthController;
@@ -95,6 +96,8 @@ Route::post('/cart/sync', [CartController::class, 'sync'])->name('cart.sync');
 Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::post('/checkout/calculate', [CheckoutController::class, 'calculate'])->name('checkout.calculate');
 Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
+Route::get('/shipping/destinations', [ShippingController::class, 'destinations'])->name('shipping.destinations');
+Route::post('/shipping/cost', [ShippingController::class, 'cost'])->name('shipping.cost');
 Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
 
 // 6. Halaman User / Akun Pelanggan (Layar user)
