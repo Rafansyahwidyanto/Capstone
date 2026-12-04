@@ -10,10 +10,12 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        Admin::create([
-            'nama' => 'Super Admin',
-            'username' => 'admin',
-            'password' => Hash::make('password123'), // Password untuk login
-        ]);
+        Admin::updateOrCreate(
+            ['username' => 'admin'],
+            [
+                'nama' => 'Super Admin',
+                'password' => Hash::make('admin123'), // Password default admin
+            ]
+        );
     }
 }
