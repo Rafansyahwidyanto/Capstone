@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
@@ -21,7 +22,7 @@ class AdminDashboardController extends Controller
             ->whereIn('status_pesanan', ['Diproses', 'Dikirim', 'Selesai'])
             ->sum('grand_total');
 
-        // 2. Pesanan yang menunggu verifikasi QRIS manual
+        // 2. Pesanan yang masih menunggu pembayaran Midtrans
         $pendingVerifications = DB::table('orders')
             ->whereIn('status_pesanan', [
                 'Menunggu Pembayaran',
@@ -58,8 +59,8 @@ class AdminDashboardController extends Controller
                 'o.status_pesanan',
                 'o.grand_total',
                 'o.total_harga',
-                'o.payment_proof',
-                'o.bukti_pembayaran',
+                'o.payment_status',
+                'o.payment_type',
                 'c.nama as customer_name'
             )
             ->orderByDesc('o.tgl_order')
@@ -68,21 +69,22 @@ class AdminDashboardController extends Controller
             ->map(function ($o) {
                 $date = Carbon::parse($o->tgl_order);
                 $grandTotal = (float) ($o->grand_total ?? $o->total_harga ?? 0);
-
-                // Proof path fallback
-                $rawProof = $o->payment_proof ?: ($o->bukti_pembayaran ?: null);
-                $cleanProofPath = $rawProof
-                    ? ltrim(str_replace('storage/', '', $rawProof), '/')
-                    : null;
+                $payStatus = strtolower(trim((string) ($o->payment_status ?? '')));
+                if ($payStatus === '') {
+                    $payStatus = in_array($o->status_pesanan, ['Diproses', 'Dikirim', 'Selesai'], true)
+                        ? 'paid'
+                        : (in_array($o->status_pesanan, ['Dibatalkan', 'Batal'], true) ? 'failed' : 'pending');
+                }
 
                 return [
-                    'id'           => $o->id_order,
-                    'order_number' => '#GSP-' . $date->format('Ymd') . '-' . str_pad($o->id_order, 3, '0', STR_PAD_LEFT),
-                    'customer'     => $o->customer_name ?? 'Pelanggan Gaspro',
-                    'date'         => $date->format('d M Y, H:i'),
-                    'grand_total'  => $grandTotal,
-                    'status'       => $o->status_pesanan,
-                    'proof_url'    => $cleanProofPath ? asset('storage/' . $cleanProofPath) : null,
+                    'id'                 => $o->id_order,
+                    'order_number'       => '#GSP-' . $date->format('Ymd') . '-' . str_pad($o->id_order, 3, '0', STR_PAD_LEFT),
+                    'customer'           => $o->customer_name ?? 'Pelanggan Gaspro',
+                    'date'               => $date->format('d M Y, H:i'),
+                    'grand_total'        => $grandTotal,
+                    'status'             => $o->status_pesanan,
+                    'payment_status'     => $payStatus,
+                    'payment_type_label' => Order::formatPaymentType($o->payment_type ?? null),
                 ];
             });
 

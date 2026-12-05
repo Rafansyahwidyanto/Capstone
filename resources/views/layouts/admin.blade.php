@@ -95,7 +95,7 @@
                 <span>Kategori Produk</span>
             </a>
 
-            <!-- Pesanan Masuk & Verifikasi QRIS -->
+            <!-- Pesanan Masuk & Pembayaran Midtrans -->
             <a href="{{ route('admin.orders.index') }}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition {{ request()->routeIs('admin.orders.*') ? 'bg-[#C8102E] text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-receipt w-5 text-center"></i>

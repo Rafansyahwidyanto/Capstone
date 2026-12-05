@@ -8,10 +8,16 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Carbon;
 use App\Models\Customer;
+use App\Models\Order;
 use App\Models\Product;
+use App\Services\MidtransService;
+use RuntimeException;
 
 class CheckoutController extends Controller
 {
+    public function __construct(protected MidtransService $midtrans)
+    {
+    }
     /**
      * Hitung ringkasan harga checkout secara real-time dari database MySQL
      */
@@ -96,7 +102,8 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Proses submit checkout / pembuatan order dengan validasi pengiriman RajaOngkir & upload bukti transfer
+     * Proses submit checkout / pembuatan order dengan validasi ongkos kirim RajaOngkir
+     * serta pembuatan sesi transaksi Midtrans Snap otomatis.
      */
     public function process(Request $request)
     {
@@ -135,7 +142,7 @@ class CheckoutController extends Controller
         $validationData = $request->all();
         $validationData['shipping_address'] = trim((string) ($request->input('shipping_address') ?? $request->input('alamat') ?? ''));
 
-        // Validasi data alamat aktual, pengiriman RajaOngkir, & bukti bayar
+        // Validasi data alamat aktual & pengiriman RajaOngkir
         $validator = Validator::make($validationData, [
             'shipping_address' => 'required|string|max:1000',
             'destination_id' => 'required|string|max:50',
@@ -145,7 +152,6 @@ class CheckoutController extends Controller
             'shipping_cost' => 'required|numeric|min:0',
             'etd' => 'nullable|string|max:80',
             'save_as_default_address' => 'nullable',
-            'payment_proof' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:5120',
         ], [
             'shipping_address.required' => 'Detail alamat lengkap penerima wajib diisi.',
             'shipping_address.max' => 'Detail alamat pengiriman maksimal 1000 karakter.',
@@ -155,9 +161,6 @@ class CheckoutController extends Controller
             'courier_service.required' => 'Layanan pengiriman ekspedisi wajib dipilih terlebih dahulu.',
             'shipping_cost.required' => 'Tarif ongkos kirim belum dihitung atau dipilih.',
             'shipping_cost.numeric' => 'Format ongkos kirim tidak valid.',
-            'payment_proof.required' => 'Harap unggah bukti transfer QRIS terlebih dahulu.',
-            'payment_proof.mimes' => 'Format bukti transfer harus JPG, JPEG, PNG, WEBP, atau PDF.',
-            'payment_proof.max' => 'Ukuran file bukti transfer maksimal 5MB.',
         ]);
 
         if ($validator->fails()) {
@@ -205,6 +208,7 @@ class CheckoutController extends Controller
         $subtotal = 0;
         $totalWeight = 0;
         $orderItemsData = [];
+        $midtransItems = [];
 
         foreach ($items as $item) {
             $id = $item['id_produk'] ?? $item['id'] ?? null;
@@ -231,6 +235,13 @@ class CheckoutController extends Controller
                     'harga_satuan' => $unitPrice,
                     'subtotal' => $itemSubtotal,
                 ];
+
+                $midtransItems[] = [
+                    'id_produk' => $product->id_produk,
+                    'nama_produk' => $product->nama_produk,
+                    'qty' => $qty,
+                    'harga_satuan' => $unitPrice,
+                ];
             }
         }
 
@@ -244,104 +255,195 @@ class CheckoutController extends Controller
         $totalWeight = max(100, $totalWeight);
         $grandTotal = $subtotal + $shippingCost;
 
-        // Handle upload file bukti transfer
-        $proofPath = 'payment_proofs/sample-qris-receipt.svg';
-        if ($request->hasFile('payment_proof') && $request->file('payment_proof')->isValid()) {
-            $proofPath = $request->file('payment_proof')->store('payment_proofs', 'public');
-        }
+        try {
+            $result = DB::transaction(function () use (
+                $customer,
+                $customerId,
+                $shippingAddress,
+                $destinationId,
+                $destinationLabel,
+                $courierDisplay,
+                $courierCode,
+                $courierService,
+                $etd,
+                $totalWeight,
+                $shippingCost,
+                $grandTotal,
+                $orderItemsData,
+                $midtransItems,
+                $saveAsDefaultAddress
+            ) {
+                $now = Carbon::now();
 
-        // Simpan ke database dengan transaksi DB
-        $orderId = DB::transaction(function () use (
-            $customerId,
-            $shippingAddress,
-            $destinationId,
-            $destinationLabel,
-            $courierDisplay,
-            $courierCode,
-            $courierService,
-            $etd,
-            $totalWeight,
-            $shippingCost,
-            $grandTotal,
-            $orderItemsData,
-            $proofPath,
-            $saveAsDefaultAddress
-        ) {
-            $now = Carbon::now();
-
-            $id = DB::table('orders')->insertGetId([
-                'id_customer' => $customerId,
-                'tgl_order' => $now,
-                'alamat_pengiriman' => $shippingAddress,
-                'destination_id' => $destinationId,
-                'destination_label' => $destinationLabel,
-                'kurir_pengiriman' => $courierDisplay,
-                'courier' => $courierCode,
-                'courier_service' => $courierService,
-                'etd' => $etd !== '' ? $etd : null,
-                'shipping_weight' => $totalWeight,
-                'biaya_pengiriman' => $shippingCost,
-                'shipping_cost' => $shippingCost,
-                'no_resi' => null,
-                'total_harga' => $grandTotal,
-                'grand_total' => $grandTotal,
-                'payment_proof' => $proofPath,
-                'bukti_pembayaran' => $proofPath,
-                'nominal_transfer' => $grandTotal,
-                'catatan_penolakan' => null,
-                'tgl_bayar' => $now,
-                'status_pesanan' => 'Menunggu Verifikasi QRIS Manual',
-            ]);
-
-            foreach ($orderItemsData as $od) {
-                DB::table('order_details')->insert([
-                    'id_order' => $id,
-                    'id_produk' => $od['id_produk'],
-                    'qty' => $od['qty'],
-                    'harga_satuan' => $od['harga_satuan'],
-                    'subtotal' => $od['subtotal'],
-                ]);
-            }
-
-            // Catat juga ke tabel payments
-            DB::table('payments')->insert([
-                'id_order' => $id,
-                'id_admin' => null,
-                'metode_pembayaran' => 'QRIS Manual',
-                'jumlah_bayar' => $grandTotal,
-                'bukti_pembayaran' => $proofPath,
-                'status_pembayaran' => 'Menunggu Verifikasi',
-                'catatan_verifikasi' => null,
-                'tgl_upload' => $now,
-                'tgl_verifikasi' => null,
-            ]);
-
-            // Jika opsi simpan alamat default dicentang, perbarui profil pelanggan
-            if ($saveAsDefaultAddress) {
-                Customer::where('id_customer', $customerId)->update([
-                    'alamat' => $shippingAddress,
+                $id = DB::table('orders')->insertGetId([
+                    'id_customer' => $customerId,
+                    'tgl_order' => $now,
+                    'alamat_pengiriman' => $shippingAddress,
                     'destination_id' => $destinationId,
                     'destination_label' => $destinationLabel,
+                    'kurir_pengiriman' => $courierDisplay,
+                    'courier' => $courierCode,
+                    'courier_service' => $courierService,
+                    'etd' => $etd !== '' ? $etd : null,
+                    'shipping_weight' => $totalWeight,
+                    'biaya_pengiriman' => $shippingCost,
+                    'shipping_cost' => $shippingCost,
+                    'no_resi' => null,
+                    'total_harga' => $grandTotal,
+                    'grand_total' => $grandTotal,
+                    'payment_proof' => null,
+                    'bukti_pembayaran' => null,
+                    'nominal_transfer' => $grandTotal,
+                    'catatan_penolakan' => null,
+                    'tgl_bayar' => null,
+                    'status_pesanan' => 'Menunggu Pembayaran',
+                    'payment_status' => 'pending',
+                    'payment_type' => null,
+                    'paid_at' => null,
                 ]);
-            }
 
-            // Bersihkan keranjang belanja customer di database MySQL
-            $userCart = DB::table('carts')->where('id_customer', $customerId)->first();
-            if ($userCart) {
-                DB::table('cart_items')->where('id_cart', $userCart->id_cart)->delete();
-            }
+                $orderNumber = '#GSP-' . $now->format('Ymd') . '-' . str_pad((string) $id, 3, '0', STR_PAD_LEFT);
 
-            return $id;
-        });
+                foreach ($orderItemsData as $od) {
+                    DB::table('order_details')->insert([
+                        'id_order' => $id,
+                        'id_produk' => $od['id_produk'],
+                        'qty' => $od['qty'],
+                        'harga_satuan' => $od['harga_satuan'],
+                        'subtotal' => $od['subtotal'],
+                    ]);
+                }
+
+                // Catat juga ke tabel payments dengan metode Midtrans Snap
+                DB::table('payments')->insert([
+                    'id_order' => $id,
+                    'id_admin' => null,
+                    'metode_pembayaran' => 'Midtrans Snap',
+                    'jumlah_bayar' => $grandTotal,
+                    'bukti_pembayaran' => null,
+                    'status_pembayaran' => 'Menunggu Pembayaran',
+                    'catatan_verifikasi' => null,
+                    'tgl_upload' => $now,
+                    'tgl_verifikasi' => null,
+                ]);
+
+                // Jika opsi simpan alamat default dicentang, perbarui profil pelanggan
+                if ($saveAsDefaultAddress) {
+                    Customer::where('id_customer', $customerId)->update([
+                        'alamat' => $shippingAddress,
+                        'destination_id' => $destinationId,
+                        'destination_label' => $destinationLabel,
+                    ]);
+                }
+
+                $orderForSnap = (object) [
+                    'id_order' => $id,
+                    'order_number' => $orderNumber,
+                    'alamat_pengiriman' => $shippingAddress,
+                    'destination_label' => $destinationLabel,
+                    'kurir_pengiriman' => $courierDisplay,
+                    'courier' => $courierCode,
+                    'courier_service' => $courierService,
+                    'shipping_cost' => $shippingCost,
+                    'grand_total' => $grandTotal,
+                ];
+
+                $snap = $this->midtrans->createSnapTransaction($orderForSnap, $midtransItems, $customer);
+                if (!$snap['success']) {
+                    throw new RuntimeException($snap['message'] ?? 'Gagal membuat sesi pembayaran Midtrans.');
+                }
+
+                DB::table('orders')
+                    ->where('id_order', $id)
+                    ->update([
+                        'midtrans_order_id' => $snap['midtrans_order_id'],
+                        'snap_token' => $snap['snap_token'],
+                    ]);
+
+                // Bersihkan keranjang belanja customer di database MySQL setelah order & snap token siap
+                $userCart = DB::table('carts')->where('id_customer', $customerId)->first();
+                if ($userCart) {
+                    DB::table('cart_items')->where('id_cart', $userCart->id_cart)->delete();
+                }
+
+                return [
+                    'order_id' => $id,
+                    'order_number' => $orderNumber,
+                    'midtrans_order_id' => $snap['midtrans_order_id'],
+                    'snap_token' => $snap['snap_token'],
+                    'redirect_url' => $snap['redirect_url'] ?? null,
+                ];
+            });
+        } catch (RuntimeException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 502);
+        }
 
         return response()->json([
             'success' => true,
-            'message' => 'Pesanan berhasil dibuat.',
-            'order_id' => $orderId,
+            'message' => 'Pesanan berhasil dibuat. Silakan lanjutkan pembayaran melalui Midtrans.',
+            'order_id' => $result['order_id'],
+            'order_number' => $result['order_number'],
+            'midtrans_order_id' => $result['midtrans_order_id'],
+            'snap_token' => $result['snap_token'],
+            'redirect_url' => $result['redirect_url'],
             'grand_total' => $grandTotal,
-            'payment_proof' => $proofPath,
             'default_address_updated' => $saveAsDefaultAddress,
-            'redirect' => route('user.profile'),
+            'redirect' => route('checkout.success', ['order_id' => $result['order_id']]),
         ]);
+    }
+
+    /**
+     * Halaman status sukses / ringkasan pembayaran setelah transaksi Midtrans Snap.
+     */
+    public function success(Request $request)
+    {
+        $customerId = session('customer_id');
+        if (!$customerId) {
+            return redirect()
+                ->route('auth.login')
+                ->with('error', 'Silakan masuk ke akun Anda terlebih dahulu.');
+        }
+
+        $customer = Customer::where('id_customer', $customerId)->first();
+        if (!$customer) {
+            session()->forget('customer_id');
+            return redirect()->route('auth.login');
+        }
+
+        $orderId = $request->query('order_id');
+
+        $orderQuery = DB::table('orders')->where('id_customer', $customerId);
+        if (!empty($orderId)) {
+            $orderQuery->where('id_order', (int) $orderId);
+        } else {
+            $orderQuery->orderByDesc('tgl_order');
+        }
+
+        $order = $orderQuery->first();
+        if (!$order) {
+            return redirect()
+                ->route('user.profile')
+                ->with('error', 'Data pesanan tidak ditemukan.');
+        }
+
+        $date = Carbon::parse($order->tgl_order);
+        $order->order_number = '#GSP-' . $date->format('Ymd') . '-' . str_pad((string) $order->id_order, 3, '0', STR_PAD_LEFT);
+        $order->date_label = $date->format('d M Y, H:i') . ' WIB';
+        $order->payment_type_label = Order::formatPaymentType($order->payment_type ?? null);
+        $order->paid_at_label = !empty($order->paid_at)
+            ? Carbon::parse($order->paid_at)->format('d M Y, H:i') . ' WIB'
+            : null;
+        $order->grand_total = $order->grand_total ?? $order->total_harga;
+
+        $items = DB::table('order_details as od')
+            ->join('products as p', 'p.id_produk', '=', 'od.id_produk')
+            ->where('od.id_order', $order->id_order)
+            ->select('od.*', 'p.nama_produk', 'p.ukuran', 'p.image', 'p.gambar')
+            ->get();
+
+        return view('checkout.success', compact('order', 'customer', 'items'));
     }
 }

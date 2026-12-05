@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
@@ -46,6 +47,19 @@ class UserController extends Controller
 
                 // Grand total dibaca langsung dari database tanpa kalkulasi ulang
                 $order->grand_total = $order->grand_total ?? $order->total_harga;
+
+                // Status & metode pembayaran otomatis Midtrans
+                $rawPayStatus = strtolower(trim((string) ($order->payment_status ?? '')));
+                if ($rawPayStatus === '') {
+                    $rawPayStatus = in_array($order->status_pesanan, ['Diproses', 'Dikirim', 'Selesai'], true)
+                        ? 'paid'
+                        : (in_array($order->status_pesanan, ['Dibatalkan', 'Batal'], true) ? 'failed' : 'pending');
+                }
+                $order->payment_status = $rawPayStatus;
+                $order->payment_type_label = Order::formatPaymentType($order->payment_type ?? null);
+                $order->paid_at_label = !empty($order->paid_at)
+                    ? Carbon::parse($order->paid_at)->format('d M Y, H:i') . ' WIB'
+                    : null;
 
                 // Ambil relasi item pesanan langsung dari tabel order_details & products di MySQL
                 $order->items = DB::table('order_details as od')

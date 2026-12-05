@@ -16,7 +16,7 @@
                 Selamat Datang, {{ Auth::guard('admin')->user()->nama ?? 'Admin Gaspro' }}!
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
-                Pantau verifikasi manual bukti transfer QRIS, kelola stok produk chemical otomotif, dan perbarui status pesanan customer secara langsung.
+                Pantau status pembayaran otomatis Midtrans, kelola stok produk chemical otomotif, dan perbarui status pengiriman pesanan customer secara langsung.
             </p>
         </div>
         <div class="flex items-center gap-3 shrink-0">
@@ -25,9 +25,9 @@
                 <span>Toko Publik Gaspro</span>
             </a>
             <a href="{{ route('admin.orders.index') }}" class="px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition shadow-lg shadow-red-900/40 flex items-center gap-2">
-                <i class="fa-solid fa-qrcode"></i>
+                <i class="fa-solid fa-receipt"></i>
                 @if($pendingVerifications > 0)
-                    <span>Verifikasi {{ $pendingVerifications }} QRIS Baru</span>
+                    <span>{{ $pendingVerifications }} Menunggu Bayar</span>
                 @else
                     <span>Daftar Pesanan</span>
                 @endif
@@ -69,19 +69,19 @@
             </div>
         </a>
 
-        <!-- Stat 3: Verifikasi QRIS (Urgent) -->
-        <a href="{{ route('admin.orders.index') }}" class="bg-white rounded-2xl border-2 {{ $pendingVerifications > 0 ? 'border-amber-400 bg-amber-50/20' : 'border-slate-200' }} p-6 shadow-sm space-y-2 block group hover:border-[#C8102E] hover:shadow-md transition relative">
+        <!-- Stat 3: Menunggu Pembayaran Midtrans -->
+        <a href="{{ route('admin.orders.index', ['status' => 'Menunggu Pembayaran']) }}" class="bg-white rounded-2xl border-2 {{ $pendingVerifications > 0 ? 'border-amber-400 bg-amber-50/20' : 'border-slate-200' }} p-6 shadow-sm space-y-2 block group hover:border-[#C8102E] hover:shadow-md transition relative">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-black uppercase tracking-wider {{ $pendingVerifications > 0 ? 'text-amber-800' : 'text-slate-500' }}">Verifikasi QRIS</span>
-                <div class="w-10 h-10 rounded-xl {{ $pendingVerifications > 0 ? 'bg-amber-100 text-amber-700 border border-amber-300 animate-bounce' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-qrcode"></i>
+                <span class="text-xs font-black uppercase tracking-wider {{ $pendingVerifications > 0 ? 'text-amber-800' : 'text-slate-500' }}">Pembayaran Midtrans</span>
+                <div class="w-10 h-10 rounded-xl {{ $pendingVerifications > 0 ? 'bg-amber-100 text-amber-700 border border-amber-300' : 'bg-slate-100 text-slate-500' }} flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-credit-card"></i>
                 </div>
             </div>
             <div class="text-2xl sm:text-3xl font-black {{ $pendingVerifications > 0 ? 'text-amber-700' : 'text-slate-900' }} font-heading">
                 {{ $pendingVerifications }} Menunggu
             </div>
             <div class="text-xs {{ $pendingVerifications > 0 ? 'text-amber-800 font-bold' : 'text-slate-600 font-medium' }}">
-                {{ $pendingVerifications > 0 ? '⚠️ Klik untuk periksa bukti transfer' : '✓ Semua bukti terverifikasi' }}
+                {{ $pendingVerifications > 0 ? 'Menunggu penyelesaian pembayaran customer' : '✓ Semua transaksi selesai diproses' }}
             </div>
         </a>
 
@@ -129,7 +129,7 @@
                         <th class="py-3.5 px-6">Waktu Transaksi</th>
                         <th class="py-3.5 px-6">Total Tagihan</th>
                         <th class="py-3.5 px-6">Status Pesanan</th>
-                        <th class="py-3.5 px-6 text-center">Bukti QRIS</th>
+                        <th class="py-3.5 px-6 text-center">Pembayaran Midtrans</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -145,6 +145,19 @@
                                 'Dibatalkan' => 'bg-red-100 text-red-900 border border-red-300',
                                 default => 'bg-slate-100 text-slate-800 border border-slate-300'
                             };
+                            $payStatus = $ro['payment_status'] ?? 'pending';
+                            $payBadge = match($payStatus) {
+                                'paid' => 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+                                'expired' => 'bg-slate-100 text-slate-700 border border-slate-300',
+                                'failed' => 'bg-red-50 text-red-800 border border-red-200',
+                                default => 'bg-amber-50 text-amber-800 border border-amber-200',
+                            };
+                            $payLabel = match($payStatus) {
+                                'paid' => 'Lunas (' . ($ro['payment_type_label'] ?? 'Midtrans') . ')',
+                                'expired' => 'Kedaluwarsa',
+                                'failed' => 'Gagal',
+                                default => 'Menunggu Bayar',
+                            };
                         @endphp
                         <tr class="bg-white even:bg-slate-50/60 hover:bg-slate-100 transition">
                             <td class="py-4 px-6 font-black text-slate-900">{{ $ro['order_number'] }}</td>
@@ -155,14 +168,7 @@
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $badge }}">{{ $ro['status'] }}</span>
                             </td>
                             <td class="py-4 px-6 text-center">
-                                @if($ro['proof_url'])
-                                    <a href="{{ $ro['proof_url'] }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-50 text-[#C8102E] border border-red-200 hover:bg-[#C8102E] hover:text-white transition text-xs font-bold">
-                                        <i class="fa-solid fa-image"></i>
-                                        <span>Lihat</span>
-                                    </a>
-                                @else
-                                    <span class="text-slate-400 font-medium text-xs">—</span>
-                                @endif
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold {{ $payBadge }}">{{ $payLabel }}</span>
                             </td>
                         </tr>
                     @endforeach
@@ -217,7 +223,7 @@
                     <i class="fa-solid fa-receipt"></i>
                 </div>
                 <h3 class="text-base font-bold text-slate-900">Pesanan & Pengiriman</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Pantau pembayaran transfer QRIS manual, ubah status pesanan, dan input nomor resi.</p>
+                <p class="text-xs text-slate-600 leading-relaxed">Pantau status pembayaran otomatis Midtrans, ubah status pengiriman, dan input nomor resi.</p>
             </div>
             <div class="pt-2">
                 <a href="{{ route('admin.orders.index') }}" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition inline-block shadow-sm">

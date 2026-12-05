@@ -1,206 +1,199 @@
-<!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Status Pesanan - Gaspro Automotive</title>
+@extends('layouts.app')
 
-    <!-- Google Fonts: Montserrat & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+@section('title', 'Status Pembayaran & Pesanan - Gaspro Automotive')
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+@section('content')
+@php
+    $payStatus = strtolower(trim((string) ($order->payment_status ?? 'pending')));
+    $isPaid = $payStatus === 'paid' || in_array($order->status_pesanan, ['Diproses', 'Dikirim', 'Selesai'], true);
+    $isExpiredOrFailed = in_array($payStatus, ['expired', 'failed'], true) || in_array($order->status_pesanan, ['Dibatalkan', 'Batal'], true);
+
+    $courierLabel = (!empty($order->courier) && !empty($order->courier_service))
+        ? strtoupper($order->courier) . ' - ' . $order->courier_service . (!empty($order->etd) ? ' (' . $order->etd . ')' : '')
+        : ($order->kurir_pengiriman ?? 'Ekspedisi');
+    $shippingCostVal = (float) (($order->shipping_cost ?? 0) > 0 ? $order->shipping_cost : ($order->biaya_pengiriman ?? 0));
+@endphp
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6">
+    <div class="bg-white dark:bg-[#1A1A1A] border border-neutral-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-10 shadow-xl text-center space-y-6">
+
+        <!-- Status Icon -->
+        @if ($isPaid)
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-4xl shadow-sm">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                <i class="fa-solid fa-shield-check"></i>
+                <span>Pembayaran Berhasil / Lunas</span>
+            </div>
+            <div>
+                <h1 class="font-heading text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white tracking-tight">
+                    Pembayaran Berhasil Dikonfirmasi!
+                </h1>
+                <p class="text-xs sm:text-sm text-neutral-600 dark:text-zinc-400 max-w-md mx-auto mt-2 leading-relaxed">
+                    Pembayaran Anda telah terverifikasi otomatis oleh Midtrans. Pesanan kini berstatus <strong class="text-blue-600 dark:text-blue-400">{{ $order->status_pesanan }}</strong> dan segera kami siapkan untuk pengiriman.
+                </p>
+            </div>
+        @elseif ($isExpiredOrFailed)
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-[#C8102E] flex items-center justify-center text-4xl shadow-sm">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-100 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-red-800 dark:text-red-300 text-xs font-bold uppercase tracking-wider">
+                <span>{{ $payStatus === 'expired' ? 'Pembayaran Kedaluwarsa' : 'Pembayaran Gagal / Dibatalkan' }}</span>
+            </div>
+            <div>
+                <h1 class="font-heading text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white tracking-tight">
+                    Transaksi Belum Terselesaikan
+                </h1>
+                <p class="text-xs sm:text-sm text-neutral-600 dark:text-zinc-400 max-w-md mx-auto mt-2 leading-relaxed">
+                    Pembayaran untuk pesanan ini tidak selesai atau melewati batas waktu. Silakan buat pesanan baru di katalog produk kami.
+                </p>
+            </div>
+        @else
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-600 dark:text-amber-400 flex items-center justify-center text-4xl shadow-sm">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+                <span>Menunggu Pembayaran</span>
+            </div>
+            <div>
+                <h1 class="font-heading text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white tracking-tight">
+                    Menunggu Penyelesaian Pembayaran
+                </h1>
+                <p class="text-xs sm:text-sm text-neutral-600 dark:text-zinc-400 max-w-md mx-auto mt-2 leading-relaxed">
+                    Pesanan sudah tercatat. Selesaikan pembayaran melalui Midtrans sebelum batas waktu berakhir agar pesanan langsung diproses otomatis.
+                </p>
+            </div>
+        @endif
+
+        <!-- Order Number Box -->
+        <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 max-w-md mx-auto">
+            <span class="text-[10px] text-neutral-500 dark:text-zinc-400 uppercase tracking-widest block font-bold">Nomor Pesanan</span>
+            <span class="font-mono font-black text-lg sm:text-xl text-[#C8102E] tracking-wider">{{ $order->order_number }}</span>
+            @if (!empty($order->midtrans_order_id))
+                <span class="block text-[10px] text-neutral-400 dark:text-zinc-500 mt-0.5 font-mono">Ref Midtrans: {{ $order->midtrans_order_id }}</span>
+            @endif
+        </div>
+
+        <!-- Order Details Summary -->
+        <div class="max-w-lg mx-auto text-left rounded-2xl bg-neutral-50 dark:bg-zinc-900/70 border border-neutral-200 dark:border-zinc-800 p-5 text-xs space-y-3">
+            <div class="flex justify-between gap-4 border-b border-neutral-200 dark:border-zinc-800 pb-2">
+                <span class="text-neutral-500 dark:text-zinc-400">Waktu Pemesanan</span>
+                <span class="text-neutral-900 dark:text-white font-semibold text-right">{{ $order->date_label }}</span>
+            </div>
+            <div class="flex justify-between gap-4 border-b border-neutral-200 dark:border-zinc-800 pb-2">
+                <span class="text-neutral-500 dark:text-zinc-400">Status &amp; Metode Pembayaran</span>
+                <span class="text-neutral-900 dark:text-white font-bold text-right">
+                    {{ $isPaid ? 'Lunas' : ($isExpiredOrFailed ? 'Kedaluwarsa / Gagal' : 'Menunggu Pembayaran') }}
+                    &bull; {{ $order->payment_type_label }}
+                </span>
+            </div>
+            @if (!empty($order->paid_at_label))
+                <div class="flex justify-between gap-4 border-b border-neutral-200 dark:border-zinc-800 pb-2">
+                    <span class="text-neutral-500 dark:text-zinc-400">Waktu Terbayar</span>
+                    <span class="text-emerald-700 dark:text-emerald-400 font-semibold text-right">{{ $order->paid_at_label }}</span>
+                </div>
+            @endif
+            <div class="flex justify-between gap-4 border-b border-neutral-200 dark:border-zinc-800 pb-2">
+                <span class="text-neutral-500 dark:text-zinc-400">Kurir Pengiriman</span>
+                <span class="text-neutral-900 dark:text-white font-semibold text-right">
+                    {{ $courierLabel }} (Rp {{ number_format($shippingCostVal, 0, ',', '.') }})
+                </span>
+            </div>
+            <div class="border-b border-neutral-200 dark:border-zinc-800 pb-2 space-y-1">
+                <span class="text-neutral-500 dark:text-zinc-400 block">Penerima &amp; Tujuan</span>
+                <span class="text-neutral-900 dark:text-white font-semibold block">{{ $customer->nama }} ({{ $customer->no_telp ?: '-' }})</span>
+                @if (!empty($order->destination_label))
+                    <span class="text-neutral-600 dark:text-zinc-300 block font-medium">{{ $order->destination_label }}</span>
+                @endif
+                <span class="text-neutral-500 dark:text-zinc-400 block">{{ $order->alamat_pengiriman }}</span>
+            </div>
+
+            @if (isset($items) && count($items) > 0)
+                <div class="border-b border-neutral-200 dark:border-zinc-800 pb-2 space-y-1.5">
+                    <span class="text-neutral-500 dark:text-zinc-400 block">Produk Dipesan</span>
+                    @foreach ($items as $item)
+                        <div class="flex justify-between gap-2 text-neutral-800 dark:text-zinc-200">
+                            <span>{{ $item->nama_produk }} (x{{ $item->qty }})</span>
+                            <span class="font-semibold shrink-0">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            <div class="flex justify-between items-center pt-1 text-sm">
+                <span class="text-neutral-800 dark:text-white font-bold">Total Tagihan</span>
+                <span class="font-heading font-black text-[#C8102E] text-lg">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</span>
+            </div>
+        </div>
+
+        <!-- Pending Payment Quick Actions -->
+        @if (!$isPaid && !$isExpiredOrFailed && !empty($order->snap_token))
+            <div class="max-w-lg mx-auto flex flex-col sm:flex-row gap-3">
+                <button type="button"
+                        onclick="window.GasproMidtrans.openSnap('{{ $order->snap_token }}', { midtransOrderId: '{{ $order->midtrans_order_id }}', orderId: {{ $order->id_order }}, successUrl: '{{ route('checkout.success', ['order_id' => $order->id_order]) }}', pendingUrl: '{{ route('checkout.success', ['order_id' => $order->id_order]) }}', closeUrl: '{{ route('user.profile') }}' })"
+                        class="flex-1 py-3.5 px-5 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-red-900/25 flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span>Bayar Sekarang</span>
+                </button>
+                <button type="button"
+                        onclick="handleSuccessPageSync(this, '{{ $order->midtrans_order_id }}', {{ $order->id_order }})"
+                        class="flex-1 py-3.5 px-5 rounded-xl border border-neutral-300 dark:border-zinc-700 hover:border-neutral-400 text-neutral-800 dark:text-zinc-200 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Cek Status Pembayaran</span>
+                </button>
+            </div>
+        @endif
+
+        <!-- Navigation Actions -->
+        <div class="max-w-lg mx-auto flex flex-col sm:flex-row gap-3 pt-2">
+            <a href="{{ route('user.profile') }}"
+               class="flex-1 py-3.5 px-6 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-heading font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-red-900/20 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Lihat Riwayat Pesanan</span>
+            </a>
+
+            <a href="{{ route('products.index') }}"
+               class="flex-1 py-3.5 px-6 rounded-xl border border-neutral-300 dark:border-zinc-700 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-neutral-800 dark:text-white font-heading font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span>Belanja Lagi</span>
+            </a>
+        </div>
+
+        <!-- CS Contact -->
+        <div class="pt-2 text-xs text-neutral-500 dark:text-zinc-400">
+            Butuh bantuan terkait pesanan ini?
+            <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="text-[#C8102E] font-bold hover:underline">
+                WhatsApp Admin Gaspro (087713624328)
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (!$isPaid && !$isExpiredOrFailed && !empty($order->snap_token))
+    <x-midtrans-snap-scripts />
+    @push('scripts')
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        gaspro: {
-                            red: '#C8102E',       // Racing Red Gaspro
-                            redDark: '#A00D25',
-                            redLight: '#E31B3B',
-                            black: '#111111',     // Charcoal Black Utama
-                            dark: '#181818',      // Background Card
-                            surface: '#222222',   // Secondary Card / Border
-                            border: '#2E2E33',
-                            muted: '#8E8E93',
-                        }
-                    },
-                    fontFamily: {
-                        heading: ['Montserrat', 'sans-serif'],
-                        body: ['Inter', 'sans-serif'],
-                    }
+        async function handleSuccessPageSync(btn, midtransOrderId, orderId) {
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memeriksa...</span>';
+            }
+            const res = await window.GasproMidtrans.syncStatus(midtransOrderId, orderId);
+            if (res && res.success) {
+                window.showGasproToast(res.pending_selection
+                    ? 'Pembayaran belum diselesaikan.'
+                    : 'Status pembayaran diperbarui: ' + (res.payment_status === 'paid' ? 'Lunas' : res.status_pesanan));
+                setTimeout(() => window.location.reload(), 600);
+            } else {
+                window.showGasproToast((res && res.message) || 'Gagal mengecek status pembayaran.');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate"></i> <span>Cek Status Pembayaran</span>';
                 }
             }
         }
     </script>
-
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Montserrat', sans-serif; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #111111; }
-        ::-webkit-scrollbar-thumb { background: #C8102E; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #A00D25; }
-    </style>
-</head>
-<body class="bg-gaspro-black text-gray-100 antialiased selection:bg-gaspro-red selection:text-white min-h-screen flex flex-col justify-between">
-
-    <!-- ================================================================= -->
-    <!-- 1. NAVIGATION BAR (BADGE SET TO 0 BY DEFAULT)                     -->
-    <!-- ================================================================= -->
-    <nav class="sticky top-0 z-50 bg-gaspro-black/95 backdrop-blur-md border-b border-gaspro-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20 gap-4">
-                
-                <!-- Logo Gaspro -->
-                <a href="{{ url('/') }}" class="flex items-center space-x-3 shrink-0 group">
-                    <div class="w-10 h-10 bg-gaspro-red rounded-xl flex items-center justify-center shadow-lg shadow-gaspro-red/25 group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="flex items-baseline space-x-0.5">
-                            <span class="font-heading font-extrabold text-2xl tracking-tight text-[#F4F4F5]">Gas</span>
-                            <span class="font-heading font-extrabold text-2xl tracking-tight text-gaspro-red">pro</span>
-                        </div>
-                        <p class="text-[9px] uppercase tracking-[0.2em] text-[#A1A1AA] font-semibold -mt-1">AUTOMOTIVE CARE</p>
-                    </div>
-                </a>
-
-                <!-- Right Actions: Wishlist & Cart (Badge Default: 0) -->
-                <div class="flex items-center space-x-3">
-                    <a href="#" class="relative p-2.5 rounded-lg bg-[#151517] border border-gaspro-border text-gray-300 hover:text-gaspro-red transition" title="Wishlist">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                        </svg>
-                        <span class="absolute -top-1 -right-1 w-4 h-4 bg-gaspro-red text-white text-[9px] font-bold rounded-full flex items-center justify-center">
-                            0
-                        </span>
-                    </a>
-
-                    <a href="{{ url('/cart') }}" class="relative p-2.5 rounded-lg bg-[#151517] border border-gaspro-border text-gray-300 hover:text-gaspro-red transition" title="Keranjang Belanja">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                        </svg>
-                        <span class="absolute -top-1 -right-1 w-4 h-4 bg-gaspro-red text-white text-[9px] font-bold rounded-full flex items-center justify-center">
-                            0
-                        </span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- ================================================================= -->
-    <!-- 2. ORDER SUCCESS & VERIFICATION STATUS CONTENT                    -->
-    <!-- ================================================================= -->
-    <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 flex-1 w-full">
-        
-        <div class="rounded-3xl bg-[#151517] border border-gaspro-border p-6 sm:p-10 shadow-2xl text-center relative overflow-hidden">
-            
-            <!-- Ambient Top Glow -->
-            <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-            <!-- Icon Status (Animated Hourglass / Clock) -->
-            <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-4xl mb-6 relative">
-                <span class="animate-bounce">⏳</span>
-                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 animate-ping"></span>
-            </div>
-
-            <!-- Status Badge -->
-            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-4">
-                <span>⚡ Menunggu Verifikasi Manual Pembayaran</span>
-            </div>
-
-            <!-- Main Heading -->
-            <h1 class="font-heading text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
-                Pesanan Berhasil Dibuat!
-            </h1>
-            <p class="text-xs sm:text-sm text-gray-400 max-w-md mx-auto mt-2 leading-relaxed">
-                Bukti transfer pembayaran QRIS Anda telah berhasil diunggah dan sedang dalam antrean verifikasi tim admin Gaspro.
-            </p>
-
-            <!-- Order Number Banner -->
-            <div class="my-6 p-4 rounded-2xl bg-[#18181B] border border-gaspro-border max-w-md mx-auto">
-                <span class="text-[10px] text-gray-500 uppercase tracking-widest block font-bold">Nomor Pesanan</span>
-                <span class="font-mono font-black text-lg sm:text-xl text-gaspro-red tracking-wider">#GSP-20261103-001</span>
-            </div>
-
-            <!-- Order Details Summary Table -->
-            <div class="max-w-md mx-auto text-left rounded-2xl bg-[#121214] border border-gaspro-border p-5 text-xs space-y-3 mb-8">
-                <div class="flex justify-between border-b border-gaspro-border/70 pb-2">
-                    <span class="text-gray-400">Waktu Pemesanan</span>
-                    <span class="text-white font-medium">03 November 2026, 21:40 WIB</span>
-                </div>
-                <div class="flex justify-between border-b border-gaspro-border/70 pb-2">
-                    <span class="text-gray-400">Metode Pembayaran</span>
-                    <span class="text-white font-bold">QRIS Manual (Scan Barcode)</span>
-                </div>
-                <div class="flex justify-between border-b border-gaspro-border/70 pb-2">
-                    <span class="text-gray-400">Layanan Kurir</span>
-                    <span class="text-white font-medium">JNE Regular (2-3 Hari)</span>
-                </div>
-                <div class="flex justify-between border-b border-gaspro-border/70 pb-2">
-                    <span class="text-gray-400">Penerima</span>
-                    <span class="text-white font-medium">Budi Santoso (0812-3456-7890)</span>
-                </div>
-                <div class="flex justify-between pt-1 text-sm">
-                    <span class="text-gray-300 font-bold">Total Pembayaran</span>
-                    <span class="font-heading font-black text-gaspro-red text-base">Rp 143.000</span>
-                </div>
-            </div>
-
-            <!-- Verification Notice Box -->
-            <div class="max-w-md mx-auto p-4 rounded-xl bg-[#18181B] border border-amber-500/20 text-xs text-left flex items-start space-x-3 mb-8">
-                <span class="text-xl">ℹ️</span>
-                <div class="text-gray-300 leading-relaxed text-[11px]">
-                    <p class="font-bold text-white mb-0.5">Estimasi Waktu Verifikasi:</p>
-                    <p>Proses pengecekan manual membutuhkan waktu <strong>5 – 15 menit</strong> pada jam operasional (08.00 - 21.00 WIB). Konfirmasi dan nomor resi pengiriman akan dikirimkan otomatis via WhatsApp.</p>
-                </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
-                <a href="{{ url('/') }}"
-                   class="flex-1 py-3.5 px-6 rounded-xl bg-gaspro-red hover:bg-gaspro-redDark text-white font-heading font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-gaspro-red/25 flex items-center justify-center space-x-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                    <span>Kembali ke Beranda</span>
-                </a>
-
-                <a href="{{ url('/cart') }}"
-                   class="flex-1 py-3.5 px-6 rounded-xl bg-gaspro-surface hover:bg-[#2A2A2E] text-white border border-gaspro-border font-heading font-bold text-xs uppercase tracking-wider transition flex items-center justify-center space-x-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                    <span>Lihat Pesanan Saya</span>
-                </a>
-            </div>
-
-            <!-- Help Contact -->
-            <div class="mt-8 text-center text-xs text-gray-500">
-                <span>Punya pertanyaan mengenai pesanan? </span>
-                <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="text-gaspro-red font-semibold hover:underline">Hubungi Layanan Bantuan WhatsApp (087713624328)</a>
-            </div>
-
-        </div>
-
-    </main>
-
-    <!-- ================================================================= -->
-    <!-- 3. FOOTER                                                         -->
-    <!-- ================================================================= -->
-    <footer class="bg-black border-t border-gaspro-border text-gray-400 text-xs py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-gray-500">
-            <p>© 2026 PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157.</p>
-            <div class="flex space-x-4">
-                <a href="{{ url('/') }}" class="hover:text-gray-300">Beranda</a>
-                <a href="{{ url('/cart') }}" class="hover:text-gray-300">Keranjang</a>
-                <a href="{{ url('/checkout') }}" class="hover:text-gray-300">Checkout</a>
-            </div>
-        </div>
-    </footer>
-
-</body>
-</html>
+    @endpush
+@endif
+@endsection

@@ -3,6 +3,12 @@
 @section('title', 'Keranjang & Pembayaran - Gaspro Automotive')
 
 @section('content')
+@php
+    if (!isset($customer) && session('customer_id')) {
+        $customer = \App\Models\Customer::where('id_customer', session('customer_id'))->first();
+    }
+    $customer = $customer ?? null;
+@endphp
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" id="cart-app">
 
     <!-- Stepper Navigation -->
@@ -20,7 +26,7 @@
             <div class="flex-1 h-0.5 bg-[#C8102E] mx-4"></div>
             <div class="flex items-center gap-2 text-[#C8102E]">
                 <span class="w-7 h-7 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-xs">3</span>
-                <span>QRIS Manual</span>
+                <span>Pembayaran Midtrans</span>
             </div>
         </div>
     </div>
@@ -109,6 +115,7 @@
                                 id="shipping-address-input"
                                 name="shipping_address"
                                 rows="2"
+                                oninput="updatePayButtonState()"
                                 placeholder="Masukkan alamat lengkap penerima..."
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-zinc-500 text-xs focus:outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] transition"
                             >{{ $customer->alamat ?? '' }}</textarea>
@@ -286,91 +293,45 @@
                 </div>
             </div>
 
-            <!-- Card 3: Pembayaran QRIS Manual & Upload File Picker -->
-            <div class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-6 space-y-6 shadow-sm">
-                <div class="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-zinc-800">
+            <!-- Card 3: Pembayaran Otomatis Midtrans Snap -->
+            <div class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-6 space-y-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100 dark:border-zinc-800">
                     <h3 class="font-bold text-base text-[#111111] dark:text-white flex items-center gap-2">
-                        <i class="fa-solid fa-qrcode text-[#C8102E]"></i>
-                        <span>Pembayaran QRIS Gaspro (Verifikasi Manual)</span>
+                        <i class="fa-solid fa-shield-halved text-[#C8102E]"></i>
+                        <span>Pembayaran Instan &amp; Otomatis (Midtrans Snap)</span>
                     </h3>
                     <span class="px-2.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 text-[10px] font-bold">
-                        Bebas Biaya Admin
+                        Verifikasi Real-Time Otomatis
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                    
-                    <!-- Barcode Box Mockup -->
-                    <div class="md:col-span-5 flex flex-col items-center p-4 bg-neutral-900 text-white rounded-2xl border border-neutral-800 text-center">
-                        <div class="text-xs font-bold tracking-widest text-[#C8102E] uppercase mb-1">GASPRO AUTOMOTIVE CARE</div>
-                        <div class="text-[10px] text-neutral-400 mb-3">NMID: ID1020261107981</div>
-                        
-                        <!-- Visual QR Canvas Mockup -->
-                        <div class="bg-white p-3 rounded-xl shadow-inner flex flex-col items-center justify-center w-48 h-48 border border-neutral-200">
-                            <div class="w-full h-full border-4 border-dashed border-neutral-800 rounded-lg flex flex-col items-center justify-center p-2 text-center text-neutral-800">
-                                <i class="fa-solid fa-qrcode text-7xl text-[#111111]"></i>
-                                <span class="text-[9px] font-black tracking-wider uppercase mt-1">SCAN QRIS GASPRO</span>
-                            </div>
-                        </div>
-
-                        <div class="mt-3 text-[11px] text-neutral-400">
-                            Mendukung BCA, Mandiri, BRI, BNI, GoPay, OVO, ShopeePay &amp; Dana
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                    <div class="md:col-span-5 p-4 rounded-2xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 space-y-2.5">
+                        <div class="text-xs font-bold text-neutral-800 dark:text-white">Metode Pembayaran Tersedia:</div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-neutral-200 dark:border-zinc-700 text-neutral-800 dark:text-zinc-200">QRIS</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-neutral-200 dark:border-zinc-700 text-neutral-800 dark:text-zinc-200">VA BCA / Mandiri / BRI / BNI</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-neutral-200 dark:border-zinc-700 text-neutral-800 dark:text-zinc-200">GoPay</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-neutral-200 dark:border-zinc-700 text-neutral-800 dark:text-zinc-200">ShopeePay</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-neutral-200 dark:border-zinc-700 text-neutral-800 dark:text-zinc-200">Kartu Kredit</span>
                         </div>
                     </div>
 
-                    <!-- Steps & Form Upload File Picker -->
-                    <div class="md:col-span-7 space-y-4">
-                        <div class="space-y-2 text-xs text-neutral-600 dark:text-zinc-400">
-                            <div class="font-bold text-neutral-800 dark:text-white">Petunjuk Pembayaran:</div>
-                            <ol class="list-decimal list-inside space-y-1">
-                                <li>Pilih kota tujuan pengiriman &amp; layanan kurir terlebih dahulu.</li>
-                                <li>Buka aplikasi m-Banking atau e-Wallet pilihan Anda.</li>
-                                <li>Scan kode QRIS Gaspro di samping sesuai total tagihan: <strong id="instruction-total-amount" class="text-[#C8102E]">Rp 0</strong>.</li>
-                                <li>Simpan bukti / tangkapan layar transfer lalu unggah di bawah ini.</li>
-                            </ol>
-                        </div>
-
-                        <!-- Real File Picker Trigger with Live Preview -->
-                        <div id="upload-dropzone" onclick="triggerFileUpload()" class="p-5 rounded-xl border-2 border-dashed border-neutral-300 dark:border-zinc-700 hover:border-[#C8102E] transition text-center bg-neutral-50 dark:bg-zinc-900/40 cursor-pointer group">
-                            
-                            <!-- Hidden Native File Input -->
-                            <input type="file" id="payment-proof-input" accept="image/*,.pdf" onchange="handleFileSelected(event)" class="hidden">
-                            
-                            <!-- Placeholder View -->
-                            <div id="upload-placeholder" class="space-y-1">
-                                <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950/60 text-[#C8102E] flex items-center justify-center mx-auto text-lg group-hover:scale-110 transition-transform">
-                                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                                </div>
-                                <div class="text-xs font-bold text-neutral-800 dark:text-zinc-200">Klik di Sini untuk Mengunggah Bukti Transfer</div>
-                                <div class="text-[10px] text-neutral-400 dark:text-zinc-400">Format JPG, PNG, atau PDF (Maksimum 5MB)</div>
-                            </div>
-
-                            <!-- Live Image Preview (Appears when file is selected) -->
-                            <div id="upload-preview" class="hidden flex items-center justify-between gap-4 p-2 bg-white dark:bg-zinc-900 rounded-lg border border-neutral-200 dark:border-zinc-700">
-                                <div class="flex items-center gap-3">
-                                    <img id="preview-thumbnail" src="" alt="Bukti Transfer" class="w-12 h-12 object-cover rounded-md border border-neutral-200 dark:border-zinc-700">
-                                    <div class="text-left">
-                                        <div id="preview-filename" class="text-xs font-bold text-neutral-900 dark:text-white truncate max-w-[180px]">struk-transfer.jpg</div>
-                                        <div id="preview-filesize" class="text-[10px] text-neutral-400 dark:text-zinc-400">240 KB</div>
-                                        <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 text-[9px] font-bold mt-0.5">
-                                            <i class="fa-solid fa-check"></i> Siap Diverifikasi Admin
-                                        </span>
-                                    </div>
-                                </div>
-                                <button type="button" onclick="event.stopPropagation(); clearUploadedFile()" class="p-2 text-neutral-400 hover:text-red-600 transition" title="Ganti File">
-                                    <i class="fa-solid fa-rotate-right"></i>
-                                </button>
-                            </div>
-
-                        </div>
+                    <div class="md:col-span-7 space-y-2 text-xs text-neutral-600 dark:text-zinc-400 leading-relaxed">
+                        <div class="font-bold text-neutral-800 dark:text-white">Cara Pembayaran:</div>
+                        <ol class="list-decimal list-inside space-y-1">
+                            <li>Pastikan detail alamat, kota tujuan, dan layanan kurir RajaOngkir sudah dipilih.</li>
+                            <li>Klik tombol <strong class="text-[#C8102E]">Bayar Sekarang</strong> di panel Ringkasan Tagihan.</li>
+                            <li>Pilih metode pembayaran favorit Anda pada jendela popup Midtrans (<strong id="instruction-total-amount" class="text-[#C8102E]">Rp 0</strong>).</li>
+                            <li>Setelah pembayaran selesai, pesanan langsung terkonfirmasi lunas dan otomatis berstatus <strong>Diproses</strong> tanpa perlu upload bukti bayar manual.</li>
+                        </ol>
                     </div>
-
                 </div>
             </div>
 
         </div>
 
-        <!-- Right Column: Ringkasan Tagihan Real-Time & Tombol Konfirmasi -->
+        <!-- Right Column: Ringkasan Tagihan Real-Time & Tombol Bayar Midtrans -->
         <div class="lg:col-span-4">
             <div class="bg-white dark:bg-[#1A1A1A] dark:text-white dark:border-zinc-800 rounded-2xl border border-neutral-200 p-6 space-y-6 shadow-sm sticky top-28">
                 <h3 class="font-bold text-base text-[#111111] dark:text-white pb-3 border-b border-neutral-100 dark:border-zinc-800">
@@ -402,11 +363,21 @@
                 </div>
 
                 <!-- Action Button -->
-                <div class="space-y-3 pt-2">
-                    <button type="button" onclick="confirmOrderPayment()" class="w-full py-4 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95">
-                        <i class="fa-solid fa-shield-check"></i>
-                        <span>Konfirmasi Pembayaran QRIS</span>
+                <div class="space-y-2.5 pt-2">
+                    <button
+                        type="button"
+                        id="btn-pay-now"
+                        onclick="confirmOrderPayment()"
+                        disabled
+                        class="w-full py-4 rounded-xl bg-neutral-300 dark:bg-zinc-800 text-neutral-500 dark:text-zinc-500 font-bold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed"
+                    >
+                        <i class="fa-solid fa-credit-card"></i>
+                        <span>Bayar Sekarang</span>
                     </button>
+
+                    <p id="pay-button-hint" class="text-[11px] text-amber-700 dark:text-amber-400 text-center font-medium">
+                        Lengkapi alamat penerima &amp; pilih layanan kurir RajaOngkir untuk membayar.
+                    </p>
                     
                     <a href="{{ route('products.index') }}" class="w-full py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 hover:border-neutral-400 dark:hover:border-zinc-600 text-neutral-700 dark:text-zinc-300 font-semibold text-xs transition flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-arrow-left"></i>
@@ -416,7 +387,7 @@
 
                 <div class="pt-2 text-[11px] text-neutral-400 dark:text-zinc-400 text-center leading-relaxed space-y-1">
                     <div>
-                        <i class="fa-solid fa-lock text-emerald-500"></i> Transaksi dijamin aman dan diverifikasi langsung oleh Admin Gaspro.
+                        <i class="fa-solid fa-lock text-emerald-500"></i> Pembayaran terenkripsi dan diverifikasi otomatis oleh Midtrans Payment Gateway.
                     </div>
                     <div>
                         Butuh bantuan? <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">WhatsApp Admin (087713624328)</a>
@@ -429,6 +400,8 @@
 
 </div>
 
+<x-midtrans-snap-scripts />
+
 @push('scripts')
 <script>
     // State Pengiriman RajaOngkir (otomatis terisi dari alamat default profil jika tersedia)
@@ -439,7 +412,7 @@
     let selectedCourierEtd = '';
     let currentShippingCost = 0;
     let currentTotalWeight = 500;
-    let isFileUploaded = false;
+    let pendingCreatedOrder = null;
 
     let destSearchTimer = null;
     let availableServices = [];
@@ -459,6 +432,8 @@
                 ? 'Kota / Kecamatan tujuan default Anda sudah terisi. Silakan langsung pilih <strong>Kurir Ekspedisi</strong> di atas untuk melihat daftar tarif ongkos kirim real-time.'
                 : 'Silakan cari &amp; pilih <strong>Kota / Kecamatan Tujuan</strong> lalu pilih <strong>Kurir Ekspedisi</strong> di atas untuk melihat daftar tarif ongkos kirim real-time.';
         }
+
+        updatePayButtonState();
     }
 
     function escapeHtml(str) {
@@ -882,8 +857,10 @@
 
         document.getElementById('summary-shipping').textContent = 'Rp ' + shippingToCharge.toLocaleString('id-ID');
         document.getElementById('summary-total').textContent = 'Rp ' + finalTotal.toLocaleString('id-ID');
-        document.getElementById('instruction-total-amount').textContent = 'Rp ' + finalTotal.toLocaleString('id-ID');
+        const instrEl = document.getElementById('instruction-total-amount');
+        if (instrEl) instrEl.textContent = 'Rp ' + finalTotal.toLocaleString('id-ID');
 
+        updatePayButtonState();
         syncBillWithBackend();
     }
 
@@ -930,56 +907,82 @@
                     document.getElementById('summary-subtotal').textContent = 'Rp ' + data.subtotal.toLocaleString('id-ID');
                     document.getElementById('summary-shipping').textContent = 'Rp ' + data.shipping_cost.toLocaleString('id-ID');
                     document.getElementById('summary-total').textContent = 'Rp ' + data.grand_total.toLocaleString('id-ID');
-                    document.getElementById('instruction-total-amount').textContent = 'Rp ' + data.grand_total.toLocaleString('id-ID');
+                    const instrEl = document.getElementById('instruction-total-amount');
+                    if (instrEl) instrEl.textContent = 'Rp ' + data.grand_total.toLocaleString('id-ID');
                 }
             })
             .catch(err => console.log('Calculate sync error:', err));
         }, 300);
     }
 
-    // 5. File Picker Upload for Bukti Transfer
-    function triggerFileUpload() {
-        document.getElementById('payment-proof-input').click();
+    // 5. Kelola status tombol Bayar Sekarang
+    function updatePayButtonState() {
+        const btn = document.getElementById('btn-pay-now');
+        const hintEl = document.getElementById('pay-button-hint');
+        if (!btn) return;
+
+        const hasItems = (window.GasproStore.cart || []).length > 0;
+        const addrVal = document.getElementById('shipping-address-input')?.value?.trim() || '';
+        const hiddenDestId = document.getElementById('checkout-destination-id')?.value?.trim() || '';
+        const hasDestination = Boolean(selectedDestinationId || hiddenDestId);
+        const hasService = Boolean(selectedCourierCode && selectedCourierService);
+
+        const isReady = hasItems && addrVal.length > 0 && hasDestination && hasService;
+
+        btn.disabled = !isReady;
+        if (isReady) {
+            btn.className = 'w-full py-4 rounded-xl bg-[#C8102E] hover:bg-[#9B0B22] text-white font-bold text-sm transition shadow-lg shadow-red-900/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95';
+            if (hintEl) {
+                hintEl.textContent = 'Siap membayar aman & otomatis melalui Midtrans Snap.';
+                hintEl.className = 'text-[11px] text-emerald-600 dark:text-emerald-400 text-center font-medium';
+            }
+        } else {
+            btn.className = 'w-full py-4 rounded-xl bg-neutral-300 dark:bg-zinc-800 text-neutral-500 dark:text-zinc-500 font-bold text-sm transition flex items-center justify-center gap-2 cursor-not-allowed';
+            if (hintEl) {
+                let missingText = 'Lengkapi alamat penerima & pilih layanan kurir RajaOngkir untuk membayar.';
+                if (!hasItems) {
+                    missingText = 'Tambahkan minimal 1 produk ke keranjang terlebih dahulu.';
+                } else if (!addrVal) {
+                    missingText = 'Isi detail alamat lengkap penerima terlebih dahulu.';
+                } else if (!hasDestination) {
+                    missingText = 'Pilih kota / kecamatan tujuan pengiriman terlebih dahulu.';
+                } else if (!hasService) {
+                    missingText = 'Pilih kurir & layanan ongkos kirim RajaOngkir terlebih dahulu.';
+                }
+                hintEl.textContent = missingText;
+                hintEl.className = 'text-[11px] text-amber-700 dark:text-amber-400 text-center font-medium';
+            }
+        }
     }
 
-    function handleFileSelected(event) {
-        const file = event.target.files[0];
-        if (!file) return;
+    function setPayButtonLoading(isLoading) {
+        const btn = document.getElementById('btn-pay-now');
+        if (!btn) return;
 
-        isFileUploaded = true;
-        const placeholder = document.getElementById('upload-placeholder');
-        const preview = document.getElementById('upload-preview');
-        const filenameEl = document.getElementById('preview-filename');
-        const filesizeEl = document.getElementById('preview-filesize');
-        const thumbEl = document.getElementById('preview-thumbnail');
-
-        filenameEl.textContent = file.name;
-        filesizeEl.textContent = (file.size / 1024).toFixed(1) + ' KB';
-
-        if (file.type.startsWith('image/')) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                thumbEl.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+        if (isLoading) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Mempersiapkan Pembayaran...</span>';
         } else {
-            thumbEl.src = 'https://placehold.co/100x100/111111/white?text=PDF';
+            btn.innerHTML = '<i class="fa-solid fa-credit-card"></i> <span>Bayar Sekarang</span>';
+            updatePayButtonState();
+        }
+    }
+
+    // 6. Submit Checkout & Buka Popup Midtrans Snap
+    function confirmOrderPayment() {
+        // Cegah pembuatan order ganda bila order sesi ini sudah memiliki snap_token
+        if (pendingCreatedOrder && pendingCreatedOrder.snap_token) {
+            window.GasproMidtrans.openSnap(pendingCreatedOrder.snap_token, {
+                midtransOrderId: pendingCreatedOrder.midtrans_order_id,
+                orderId: pendingCreatedOrder.order_id,
+                successUrl: "{{ route('checkout.success') }}?order_id=" + pendingCreatedOrder.order_id,
+                pendingUrl: "{{ route('user.profile') }}",
+                closeUrl: "{{ route('user.profile') }}",
+                onError: () => setPayButtonLoading(false),
+            });
+            return;
         }
 
-        placeholder.classList.add('hidden');
-        preview.classList.remove('hidden');
-        window.showGasproToast('Bukti transfer berhasil dipilih!');
-    }
-
-    function clearUploadedFile() {
-        document.getElementById('payment-proof-input').value = '';
-        isFileUploaded = false;
-        document.getElementById('upload-preview').classList.add('hidden');
-        document.getElementById('upload-placeholder').classList.remove('hidden');
-    }
-
-    // 6. Submit Checkout Order
-    function confirmOrderPayment() {
         const items = window.GasproStore.cart || [];
         if (!items || items.length === 0) {
             window.showGasproToast('Keranjang belanja kosong! Silakan pilih produk terlebih dahulu.');
@@ -1018,26 +1021,12 @@
             return;
         }
 
-        if (!isFileUploaded) {
-            window.showGasproToast('Harap pilih dan unggah foto bukti transfer terlebih dahulu!');
-            triggerFileUpload();
-            return;
-        }
-
-        const btn = document.querySelector('button[onclick="confirmOrderPayment()"]');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses Pesanan...';
-        }
+        setPayButtonLoading(true);
 
         const saveDefaultCheckbox = document.getElementById('save-default-address-checkbox');
         const saveAsDefault = saveDefaultCheckbox && saveDefaultCheckbox.checked ? '1' : '0';
 
         const formData = new FormData();
-        const fileInput = document.getElementById('payment-proof-input');
-        if (fileInput && fileInput.files && fileInput.files[0]) {
-            formData.append('payment_proof', fileInput.files[0]);
-        }
         formData.append('items', JSON.stringify(items.map(i => ({ id_produk: i.id, qty: i.qty }))));
         formData.append('destination_id', finalDestinationId);
         formData.append('destination_label', finalDestinationLabel);
@@ -1058,37 +1047,39 @@
         })
         .then(async res => {
             const data = await res.json();
-            if (res.ok && data.success) {
+            if (res.ok && data.success && data.snap_token) {
+                pendingCreatedOrder = data;
+
                 if (window.GasproStore.clearCart) {
                     window.GasproStore.clearCart();
                 } else {
                     window.GasproStore.cart = [];
                     window.GasproStore.save();
                 }
-                window.showGasproToast('Pesanan berhasil dibuat! Mengalihkan ke profil pesanan...');
-                setTimeout(() => {
-                    window.location.href = data.redirect || "{{ route('user.profile') }}";
-                }, 800);
+
+                window.GasproMidtrans.openSnap(data.snap_token, {
+                    midtransOrderId: data.midtrans_order_id,
+                    orderId: data.order_id,
+                    successUrl: data.redirect || ("{{ route('checkout.success') }}?order_id=" + data.order_id),
+                    pendingUrl: "{{ route('user.profile') }}",
+                    closeUrl: "{{ route('user.profile') }}",
+                    onError: () => setPayButtonLoading(false),
+                });
             } else {
                 window.showGasproToast(data.message || 'Gagal memproses pesanan. Periksa kembali isian Anda.');
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fa-solid fa-shield-check"></i> <span>Konfirmasi Pembayaran QRIS</span>';
-                }
+                setPayButtonLoading(false);
             }
         })
         .catch(err => {
             console.error('Submit order error:', err);
             window.showGasproToast('Terjadi kesalahan saat mengirim pesanan. Silakan coba lagi.');
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-shield-check"></i> <span>Konfirmasi Pembayaran QRIS</span>';
-            }
+            setPayButtonLoading(false);
         });
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         renderCartItems();
+        updatePayButtonState();
     });
 </script>
 @endpush

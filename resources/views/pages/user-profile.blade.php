@@ -306,12 +306,35 @@
 
                         </div>
 
-                        <!-- Status Pesanan -->
-                        <span class="px-3 py-1 rounded-full text-xs font-bold border {{ $badgeClass }}">
+                        @php
+                            $payStatus = strtolower(trim((string) ($order->payment_status ?? 'pending')));
+                            $isPaidOrder = $payStatus === 'paid' || in_array($status, ['Diproses', 'Dikirim', 'Selesai'], true);
+                            $isExpiredOrFailedOrder = in_array($payStatus, ['expired', 'failed'], true) || in_array($status, ['Dibatalkan', 'Batal'], true);
 
-                            {{ $status }}
+                            $payBadgeClass = match(true) {
+                                $isPaidOrder => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                                $isExpiredOrFailedOrder => 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800',
+                                default => 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+                            };
 
-                        </span>
+                            $payStatusText = match(true) {
+                                $isPaidOrder => 'Lunas (' . ($order->payment_type_label ?? 'Midtrans') . ')',
+                                $payStatus === 'expired' => 'Kedaluwarsa',
+                                $isExpiredOrFailedOrder => 'Gagal / Dibatalkan',
+                                default => 'Menunggu Pembayaran',
+                            };
+                        @endphp
+
+                        <!-- Status Pesanan & Pembayaran Midtrans -->
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $payBadgeClass }} flex items-center gap-1">
+                                <i class="fa-solid {{ $isPaidOrder ? 'fa-circle-check' : ($isExpiredOrFailedOrder ? 'fa-circle-xmark' : 'fa-clock') }}"></i>
+                                <span>{{ $payStatusText }}</span>
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold border {{ $badgeClass }}">
+                                {{ $status }}
+                            </span>
+                        </div>
 
                     </div>
 
@@ -421,18 +444,25 @@
 
                         </div>
 
-                        <div class="flex items-center gap-2">
-                            @if (!empty($order->payment_proof ?? $order->bukti_pembayaran))
-                                <a href="{{ asset('storage/' . ltrim(str_replace('storage/', '', ($order->payment_proof ?? $order->bukti_pembayaran)), '/')) }}"
-                                   target="_blank"
-                                   class="px-3.5 py-2 rounded-lg border border-neutral-300 dark:border-zinc-700 hover:border-neutral-400 text-neutral-700 dark:text-zinc-300 text-xs font-semibold transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-receipt text-[#C8102E]"></i>
-                                    <span>Bukti Bayar</span>
-                                </a>
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if (!$isPaidOrder && !$isExpiredOrFailedOrder && !empty($order->snap_token))
+                                <button type="button"
+                                        onclick="payPendingOrder('{{ $order->snap_token }}', '{{ $order->midtrans_order_id }}', {{ $order->id_order }})"
+                                        class="px-4 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                                    <i class="fa-solid fa-credit-card"></i>
+                                    <span>Bayar Sekarang</span>
+                                </button>
+
+                                <button type="button"
+                                        onclick="checkPendingOrderStatus(this, '{{ $order->midtrans_order_id }}', {{ $order->id_order }})"
+                                        class="px-3.5 py-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    <span>Cek Status Pembayaran</span>
+                                </button>
                             @endif
 
                             <a href="{{ route('products.index') }}"
-                               class="px-4 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5">
+                               class="px-4 py-2 rounded-lg {{ (!$isPaidOrder && !$isExpiredOrFailedOrder && !empty($order->snap_token)) ? 'border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800' : 'bg-[#C8102E] hover:bg-[#9B0B22] text-white' }} text-xs font-bold transition flex items-center gap-1.5">
 
                                 <i class="fa-solid fa-cart-shopping"></i>
                                 Belanja Lagi
@@ -606,6 +636,8 @@
     </div>
 </div>
 
+<x-midtrans-snap-scripts />
+
 @push('scripts')
 <script>
     function openEditProfileModal() {
@@ -616,6 +648,45 @@
     function closeEditProfileModal() {
         const modal = document.getElementById('edit-profile-modal');
         if (modal) modal.classList.add('hidden');
+    }
+
+    function payPendingOrder(snapToken, midtransOrderId, orderId) {
+        if (!window.GasproMidtrans) return;
+        window.GasproMidtrans.openSnap(snapToken, {
+            midtransOrderId: midtransOrderId,
+            orderId: orderId,
+            successUrl: "{{ route('checkout.success') }}?order_id=" + orderId,
+            pendingUrl: "{{ route('user.profile') }}",
+            closeUrl: null,
+        });
+    }
+
+    async function checkPendingOrderStatus(btn, midtransOrderId, orderId) {
+        if (!window.GasproMidtrans) return;
+        const originalHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memeriksa...</span>';
+        }
+
+        const res = await window.GasproMidtrans.syncStatus(midtransOrderId, orderId);
+        if (res && res.success) {
+            window.showGasproToast(res.pending_selection
+                ? 'Pembayaran belum diselesaikan. Klik Bayar Sekarang untuk memilih metode bayar.'
+                : 'Status diperbarui: ' + (res.payment_status === 'paid' ? 'Lunas & Diproses!' : res.status_pesanan));
+
+            if (!res.pending_selection) {
+                setTimeout(() => window.location.reload(), 700);
+                return;
+            }
+        } else {
+            window.showGasproToast((res && res.message) || 'Gagal mengecek status pembayaran ke Midtrans.');
+        }
+
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        }
     }
 
     // Auto-open modal jika ada error validasi update profil

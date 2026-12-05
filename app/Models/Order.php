@@ -5,60 +5,99 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
     use HasFactory;
 
+    protected $table = 'orders';
+
+    protected $primaryKey = 'id_order';
+
+    public $timestamps = false;
+
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal.
      *
      * @var list<string>
      */
     protected $fillable = [
-        'user_id',
-        'order_number',
-        'total_amount',
-        'shipping_address',
+        'id_customer',
+        'tgl_order',
+        'alamat_pengiriman',
+        'destination_id',
+        'destination_label',
+        'kurir_pengiriman',
         'courier',
-        'status',
-        'payment_proof_url',
+        'courier_service',
+        'etd',
+        'shipping_weight',
+        'biaya_pengiriman',
+        'shipping_cost',
+        'no_resi',
+        'total_harga',
+        'grand_total',
+        'payment_proof',
+        'bukti_pembayaran',
+        'nominal_transfer',
+        'catatan_penolakan',
+        'tgl_bayar',
+        'status_pesanan',
+        'midtrans_order_id',
+        'snap_token',
+        'payment_status',
+        'payment_type',
+        'paid_at',
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Cast atribut tanggal & nominal desimal.
      *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'total_amount' => 'decimal:2',
+            'tgl_order' => 'datetime',
+            'tgl_bayar' => 'datetime',
+            'paid_at' => 'datetime',
+            'biaya_pengiriman' => 'decimal:2',
+            'shipping_cost' => 'decimal:2',
+            'total_harga' => 'decimal:2',
+            'grand_total' => 'decimal:2',
+            'nominal_transfer' => 'decimal:2',
         ];
     }
 
     /**
-     * Relasi ke pembeli (User).
+     * Relasi ke pelanggan pemilik pesanan.
      */
-    public function user(): BelongsTo
+    public function customer(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Customer::class, 'id_customer', 'id_customer');
     }
 
     /**
-     * Relasi ke item produk dalam pesanan.
+     * Format kode metode pembayaran Midtrans agar mudah dibaca pengguna & admin.
      */
-    public function orderItems(): HasMany
+    public static function formatPaymentType(?string $paymentType): string
     {
-        return $this->hasMany(OrderItem::class);
-    }
+        $type = strtolower(trim((string) $paymentType));
 
-    /**
-     * Alias relasi items.
-     */
-    public function items(): HasMany
-    {
-        return $this->hasMany(OrderItem::class);
+        return match ($type) {
+            'qris' => 'QRIS',
+            'gopay' => 'GoPay',
+            'shopeepay' => 'ShopeePay',
+            'bank_transfer' => 'Transfer Bank / VA',
+            'echannel' => 'Mandiri Bill Payment',
+            'permata' => 'Permata VA',
+            'bca_klikpay' => 'BCA KlikPay',
+            'cstore' => 'Gerai Retail (Alfamart / Indomaret)',
+            'credit_card' => 'Kartu Kredit / Debit',
+            'akulaku' => 'Akulaku PayLater',
+            'kredivo' => 'Kredivo',
+            '' => 'Midtrans Snap',
+            default => strtoupper(str_replace('_', ' ', $type)),
+        };
     }
 }

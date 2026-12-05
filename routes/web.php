@@ -8,6 +8,7 @@ use App\Http\Controllers\B2BController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\ShippingController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\UserController;
@@ -96,6 +97,9 @@ Route::post('/cart/sync', [CartController::class, 'sync'])->name('cart.sync');
 Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::post('/checkout/calculate', [CheckoutController::class, 'calculate'])->name('checkout.calculate');
 Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
+Route::get('/checkout/success', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::post('/midtrans/notification', [MidtransController::class, 'notification'])->name('midtrans.notification');
+Route::post('/midtrans/sync-status', [MidtransController::class, 'syncStatus'])->name('midtrans.sync-status');
 Route::get('/shipping/destinations', [ShippingController::class, 'destinations'])->name('shipping.destinations');
 Route::post('/shipping/cost', [ShippingController::class, 'cost'])->name('shipping.cost');
 Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
@@ -155,8 +159,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Manajemen Pesanan Masuk
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.updateStatus');
-        Route::post('/orders/{id}/verify', [AdminOrderController::class, 'verify'])->name('orders.verify');
-        Route::post('/orders/{id}/reject', [AdminOrderController::class, 'reject'])->name('orders.reject');
 
         // Data Pelanggan / Akun Customer
         Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
