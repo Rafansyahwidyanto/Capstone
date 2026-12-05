@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\GasproDataStore;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
@@ -14,62 +13,87 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::query();
+        $query = Product::with('category')->where('status_aktif', true);
 
         // Search keyword
         $search = $request->input('search');
-        $query->when($search, fn($q) => $q->where('name', 'like', "%{$search}%"));
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_produk', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
+        }
 
-        // Category filter (array)
-        $categories = $request->input('category');
-        $query->when($categories, fn($q) => $q->whereIn('category_slug', $categories));
+        // Category filter
+        $category = $request->input('category');
+        if (!empty($category)) {
+            if (is_array($category)) {
+                $query->whereHas('category', fn($q) => $q->whereIn('slug', $category));
+            } else {
+                $query->whereHas('category', fn($q) => $q->where('slug', $category));
+            }
+        }
 
         // Price range
-        $min = $request->input('min_price');
-        $max = $request->input('max_price');
-        $query->when($min, fn($q) => $q->where('price', '>=', $min));
-        $query->when($max, fn($q) => $q->where('price', '<=', $max));
+        $minPrice = $request->input('min_price');
+        $maxPrice = $request->input('max_price');
+        if (!empty($minPrice)) {
+            $cleanMin = (float) str_replace(['.', ',', ' '], '', $minPrice);
+            if ($cleanMin > 0) {
+                $query->where('harga', '>=', $cleanMin);
+            }
+        }
+        if (!empty($maxPrice)) {
+            $cleanMax = (float) str_replace(['.', ',', ' '], '', $maxPrice);
+            if ($cleanMax > 0) {
+                $query->where('harga', '<=', $cleanMax);
+            }
+        }
 
         // Sorting
         $sort = $request->input('sort');
-        $query->when($sort, function($q) use ($sort) {
-            switch ($sort) {
-                case 'price_asc':
-                    $q->orderBy('price', 'asc');
-                    break;
-                case 'price_desc':
-                    $q->orderBy('price', 'desc');
-                    break;
-                case 'newest':
-                    $q->orderBy('created_at', 'desc');
-                    break;
-                default:
-                    $q->orderBy('popularity', 'desc');
-            }
-        });
+        switch ($sort) {
+            case 'price_asc':
+                $query->orderBy('harga', 'asc');
+                break;
+            case 'price_desc':
+                $query->orderBy('harga', 'desc');
+                break;
+            case 'newest':
+                $query->orderBy('id_produk', 'desc');
+                break;
+            default:
+                $query->orderBy('id_produk', 'asc');
+                break;
+        }
 
         $products = $query->paginate(12)->withQueryString();
-        $categories = Category::all(); // adjust if you have a service
+        $categories = Category::all();
+
         return view('pages.products', compact('products', 'categories'));
-    }
     }
 
     /**
      * Menampilkan Detail Produk.
      */
-    public function show($slug = 'super-coolant')
+    public function show($slug = 'radiator-coolant-1-liter')
     {
-        $products = GasproDataStore::getProducts();
-        $product = null;
-        foreach ($products as $p) {
-            if ($p['slug'] === $slug) {
-                $product = $p;
-                break;
-            }
+        // Support alias 'super-coolant' to 'radiator-coolant-1-liter'
+        if ($slug === 'super-coolant') {
+            $product = Product::with('category')->whereIn('slug', ['super-coolant', 'radiator-coolant-1-liter'])->first();
+        } else {
+            $product = Product::with('category')->where('slug', $slug)->first();
         }
-        if (!$product && count($products) > 0) {
-            $product = $products[0];
+
+        // Fallback to first product if slug not found
+        if (!$product) {
+            $product = Product::with('category')->first();
         }
+
+        if (!$product) {
+            abort(404, 'Produk tidak ditemukan');
+        }
+
         return view('pages.product-detail', compact('slug', 'product'));
     }
 }

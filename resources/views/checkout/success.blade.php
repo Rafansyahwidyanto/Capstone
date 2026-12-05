@@ -181,7 +181,7 @@
             <!-- Help Contact -->
             <div class="mt-8 text-center text-xs text-gray-500">
                 <span>Punya pertanyaan mengenai pesanan? </span>
-                <a href="#" class="text-gaspro-red font-semibold hover:underline">Hubungi Layanan Bantuan 24/7</a>
+                <a href="https://wa.me/6287713624328" target="_blank" rel="noopener noreferrer" class="text-gaspro-red font-semibold hover:underline">Hubungi Layanan Bantuan WhatsApp (087713624328)</a>
             </div>
 
         </div>
@@ -193,7 +193,7 @@
     <!-- ================================================================= -->
     <footer class="bg-black border-t border-gaspro-border text-gray-400 text-xs py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-gray-500">
-            <p>© 2026 PT GASPRO INDONESIA SEJAHTERA. Hak Cipta Dilindungi.</p>
+            <p>© 2026 PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157.</p>
             <div class="flex space-x-4">
                 <a href="{{ url('/') }}" class="hover:text-gray-300">Beranda</a>
                 <a href="{{ url('/cart') }}" class="hover:text-gray-300">Keranjang</a>

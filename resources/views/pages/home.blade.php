@@ -56,21 +56,27 @@
 
                 <!-- Hero Image Visual Mockup -->
                 <div class="lg:col-span-5 flex justify-center">
-                    <div class="relative w-full max-w-sm aspect-square rounded-2xl bg-gradient-to-tr from-[#161616] to-[#252525] border border-neutral-800 flex flex-col items-center justify-center p-8 text-center group hover:border-[#C8102E]/50 transition shadow-inner cursor-pointer" onclick="window.location='{{ route('products.show', 'super-coolant') }}'">
-                        <div class="w-32 h-32 rounded-2xl bg-[#C8102E]/20 border border-[#C8102E]/40 flex items-center justify-center text-[#C8102E] text-6xl shadow-xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-bottle-droplet"></i>
+                    <div class="relative w-full max-w-sm aspect-square rounded-2xl bg-gradient-to-tr from-[#161616] to-[#252525] border border-neutral-800 flex flex-col items-center justify-center p-8 text-center group hover:border-[#C8102E]/50 transition shadow-inner cursor-pointer" onclick="window.location='{{ route('products.show', $flagshipProduct->slug ?? 'radiator-coolant-1-liter') }}'">
+                        <div class="w-36 h-36 rounded-2xl bg-neutral-900 border border-neutral-700/60 p-3 flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform overflow-hidden">
+                            @if ($flagshipProduct && $flagshipProduct->image)
+                                <img src="{{ asset('storage/' . $flagshipProduct->image) }}" alt="{{ $flagshipProduct->nama_produk }}" class="w-full h-full object-contain">
+                            @else
+                                <div class="text-[#C8102E] text-6xl">
+                                    <i class="fa-solid fa-bottle-droplet"></i>
+                                </div>
+                            @endif
                         </div>
                         <div class="mt-6">
                             <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#C8102E] text-white uppercase tracking-wider mb-2">Flagship Product</span>
-                            <h3 class="text-xl font-bold text-white">Gaspro Super Coolant 1L</h3>
-                            <p class="text-xs text-neutral-400 mt-1">High Performance Radiator Coolant Formula</p>
+                            <h3 class="text-xl font-bold text-white">{{ $flagshipProduct->nama_produk ?? 'Radiator Coolant 1 Liter (1 Liter)' }}</h3>
+                            <p class="text-xs text-neutral-400 mt-1">Cairan pendingin mesin dengan formula Anti Rust, Anti Boil, Anti Foam, dan Direct Cool (DCF)</p>
                         </div>
                         <div class="mt-4 flex items-center gap-3">
                             <span class="text-xs font-bold text-[#C8102E] group-hover:underline flex items-center gap-1">
                                 Lihat Detail <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </span>
                             <span class="text-neutral-600">•</span>
-                            <button type="button" onclick="event.stopPropagation(); GasproStore.addToCart({ id: 1, name: 'Gaspro Super Coolant 1L', price: 45000, qty: 1, size: '1 Liter', category: 'Radiator Coolant', image_icon: 'fa-bottle-droplet' })" class="text-xs font-bold text-white hover:text-[#C8102E] flex items-center gap-1">
+                            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); GasproStore.addToCart({ id: {{ $flagshipProduct->id_produk ?? 21 }}, name: '{{ addslashes($flagshipProduct->nama_produk ?? 'Radiator Coolant 1 Liter') }}', price: {{ (int)($flagshipProduct->harga ?? 45000) }}, qty: 1, size: '{{ $flagshipProduct->ukuran ?? '1 Liter' }}', category: 'Coolant & Fluids', image: '{{ asset('storage/' . ($flagshipProduct->image ?? 'products/21_Radiator-Coolant-1L.jpg')) }}', image_icon: 'fa-bottle-droplet' })" class="text-xs font-bold text-white hover:text-[#C8102E] flex items-center gap-1">
                                 <i class="fa-solid fa-cart-plus"></i> Tambah Keranjang
                             </button>
                         </div>
@@ -84,8 +90,8 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-8">
             <div>
-                <h2 class="text-2xl font-black text-[#111111] font-heading">Kategori Produk</h2>
-                <p class="text-sm text-neutral-500">Pilih lini perawatan kendaraan sesuai kebutuhan Anda</p>
+                <h2 class="text-2xl font-black text-[#111111] dark:text-white font-heading">Kategori Produk</h2>
+                <p class="text-sm text-neutral-500 dark:text-zinc-400">Pilih lini perawatan kendaraan sesuai kebutuhan Anda</p>
             </div>
             <a href="{{ route('products.index') }}" class="text-sm font-bold text-[#C8102E] hover:text-[#9B0B22] flex items-center gap-1 transition">
                 <span>Lihat Semua</span>
@@ -93,37 +99,53 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            <a href="{{ route('products.index') }}" class="bg-white p-6 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
-                <div class="w-14 h-14 rounded-full bg-red-50 text-[#C8102E] flex items-center justify-center text-2xl mb-4 group-hover:bg-[#C8102E] group-hover:text-white transition">
-                    <i class="fa-solid fa-temperature-low"></i>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <a href="{{ route('products.index', ['category' => 'coolant-fluids']) }}" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 dark:text-white p-4 sm:p-5 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/60 text-[#C8102E] flex items-center justify-center text-xl mb-3 group-hover:bg-[#C8102E] group-hover:text-white transition">
+                    <i class="fa-solid fa-bottle-droplet"></i>
                 </div>
-                <h3 class="font-bold text-neutral-800 text-sm group-hover:text-[#C8102E] transition">Radiator Coolant</h3>
-                <p class="text-xs text-neutral-400 mt-1">Pendingin suhu mesin ekstrem</p>
+                <h3 class="font-bold text-neutral-800 dark:text-white text-xs group-hover:text-[#C8102E] transition">Coolant & Fluids</h3>
+                <p class="text-[10px] text-neutral-400 dark:text-zinc-400 mt-0.5">Pendingin & cairan</p>
             </a>
 
-            <a href="{{ route('products.index') }}" class="bg-white p-6 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
-                <div class="w-14 h-14 rounded-full bg-red-50 text-[#C8102E] flex items-center justify-center text-2xl mb-4 group-hover:bg-[#C8102E] group-hover:text-white transition">
+            <a href="{{ route('products.index', ['category' => 'engine-cleaner']) }}" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 dark:text-white p-4 sm:p-5 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/60 text-[#C8102E] flex items-center justify-center text-xl mb-3 group-hover:bg-[#C8102E] group-hover:text-white transition">
                     <i class="fa-solid fa-gears"></i>
                 </div>
-                <h3 class="font-bold text-neutral-800 text-sm group-hover:text-[#C8102E] transition">Engine Cleaner</h3>
-                <p class="text-xs text-neutral-400 mt-1">Pembersih kerak oli & ruang mesin</p>
+                <h3 class="font-bold text-neutral-800 dark:text-white text-xs group-hover:text-[#C8102E] transition">Engine Cleaner</h3>
+                <p class="text-[10px] text-neutral-400 dark:text-zinc-400 mt-0.5">Pembersih ruang mesin</p>
             </a>
 
-            <a href="{{ route('products.index') }}" class="bg-white p-6 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
-                <div class="w-14 h-14 rounded-full bg-red-50 text-[#C8102E] flex items-center justify-center text-2xl mb-4 group-hover:bg-[#C8102E] group-hover:text-white transition">
+            <a href="{{ route('products.index', ['category' => 'brake-lubricant']) }}" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 dark:text-white p-4 sm:p-5 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/60 text-[#C8102E] flex items-center justify-center text-xl mb-3 group-hover:bg-[#C8102E] group-hover:text-white transition">
+                    <i class="fa-solid fa-oil-can"></i>
+                </div>
+                <h3 class="font-bold text-neutral-800 dark:text-white text-xs group-hover:text-[#C8102E] transition">Brake & Lubricant</h3>
+                <p class="text-[10px] text-neutral-400 dark:text-zinc-400 mt-0.5">Rem & pelumas anti karat</p>
+            </a>
+
+            <a href="{{ route('products.index', ['category' => 'car-care-polish']) }}" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 dark:text-white p-4 sm:p-5 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/60 text-[#C8102E] flex items-center justify-center text-xl mb-3 group-hover:bg-[#C8102E] group-hover:text-white transition">
                     <i class="fa-solid fa-spray-can-sparkles"></i>
                 </div>
-                <h3 class="font-bold text-neutral-800 text-sm group-hover:text-[#C8102E] transition">Car Care & Polish</h3>
-                <p class="text-xs text-neutral-400 mt-1">Shampoo, wax, dan ceramic coating</p>
+                <h3 class="font-bold text-neutral-800 dark:text-white text-xs group-hover:text-[#C8102E] transition">Car Care & Polish</h3>
+                <p class="text-[10px] text-neutral-400 dark:text-zinc-400 mt-0.5">Perawatan kabin & bodi</p>
             </a>
 
-            <a href="{{ route('b2b') }}" class="bg-white p-6 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
-                <div class="w-14 h-14 rounded-full bg-red-50 text-[#C8102E] flex items-center justify-center text-2xl mb-4 group-hover:bg-[#C8102E] group-hover:text-white transition">
+            <a href="{{ route('products.index', ['category' => 'fuel-treatment']) }}" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 dark:text-white p-4 sm:p-5 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/60 text-[#C8102E] flex items-center justify-center text-xl mb-3 group-hover:bg-[#C8102E] group-hover:text-white transition">
+                    <i class="fa-solid fa-gas-pump"></i>
+                </div>
+                <h3 class="font-bold text-neutral-800 dark:text-white text-xs group-hover:text-[#C8102E] transition">Fuel Treatment</h3>
+                <p class="text-[10px] text-neutral-400 dark:text-zinc-400 mt-0.5">Injektor & water remover</p>
+            </a>
+
+            <a href="{{ route('b2b') }}" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 dark:text-white p-4 sm:p-5 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-lg transition group flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/60 text-[#C8102E] flex items-center justify-center text-xl mb-3 group-hover:bg-[#C8102E] group-hover:text-white transition">
                     <i class="fa-solid fa-industry"></i>
                 </div>
-                <h3 class="font-bold text-neutral-800 text-sm group-hover:text-[#C8102E] transition">Maklon / B2B</h3>
-                <p class="text-xs text-neutral-400 mt-1">Produksi OEM merek Anda sendiri</p>
+                <h3 class="font-bold text-neutral-800 dark:text-white text-xs group-hover:text-[#C8102E] transition">Maklon / B2B</h3>
+                <p class="text-[10px] text-neutral-400 dark:text-zinc-400 mt-0.5">Produksi OEM merek Anda</p>
             </a>
         </div>
     </section>
@@ -132,199 +154,92 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-8">
             <div>
-                <h2 class="text-2xl font-black text-[#111111] font-heading">Produk Unggulan</h2>
-                <p class="text-sm text-neutral-500">Pilihan terlaris dengan ulasan pelanggan terbaik</p>
+                <h2 class="text-2xl font-black text-[#111111] dark:text-white font-heading">Produk Unggulan</h2>
+                <p class="text-sm text-neutral-500 dark:text-zinc-400">Pilihan produk chemical resmi GaSPro berstandar mutu tinggi</p>
             </div>
             <a href="{{ route('products.index') }}" class="text-sm font-bold text-[#C8102E] hover:text-[#9B0B22] flex items-center gap-1 transition">
-                <span>Katalog Lengkap</span>
+                <span>Katalog Lengkap (25 Produk)</span>
                 <i class="fa-solid fa-arrow-right text-xs"></i>
             </a>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <!-- Product Card 1: Super Coolant -->
-            <div onclick="window.location='{{ route('products.show', 'super-coolant') }}'" class="bg-white rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-xl transition flex flex-col overflow-hidden group cursor-pointer">
-                <div class="relative bg-neutral-100 p-8 flex items-center justify-center aspect-square">
-                    <span class="absolute top-3 left-3 bg-[#C8102E] text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">Best Seller</span>
-                    <button type="button" onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: 1, name: 'Gaspro Super Coolant 1L Red Formula', price: 45000, category: 'Radiator Coolant', slug: 'super-coolant', image_icon: 'fa-bottle-droplet' })" title="Simpan ke Favorit" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
+            @forelse ($featuredProducts as $p)
+            @php
+                $icons = [
+                    'radiator-coolant' => 'fa-bottle-droplet',
+                    'coolant-fluids'   => 'fa-bottle-droplet',
+                    'engine-cleaner'   => 'fa-spray-can',
+                    'car-care-polish'  => 'fa-pump-soap',
+                    'fuel-treatment'   => 'fa-gas-pump',
+                    'brake-lubricant'  => 'fa-oil-can',
+                ];
+                $catSlug = $p->category?->slug ?? 'coolant-fluids';
+                $icon = $icons[$catSlug] ?? 'fa-bottle-droplet';
+                $catName = $p->category?->nama_kategori ?? 'Perawatan Otomotif';
+                $harga = number_format($p->harga, 0, ',', '.');
+                $hargaDisc = number_format($p->harga * 1.18, 0, ',', '.');
+            @endphp
+            <div onclick="window.location='{{ route('products.show', $p->slug) }}'" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-xl transition flex flex-col justify-between overflow-hidden group cursor-pointer">
+                <div class="relative bg-neutral-50 dark:bg-zinc-900 p-6 flex items-center justify-center aspect-square overflow-hidden">
+                    @if ($loop->first)
+                        <span class="absolute top-3 left-3 z-10 bg-[#C8102E] text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">Best Seller</span>
+                    @else
+                        <span class="absolute top-3 left-3 z-10 bg-neutral-800 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Stok Siap</span>
+                    @endif
+                    <button type="button" onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, category: '{{ addslashes($catName) }}', slug: '{{ $p->slug }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' })" title="Simpan ke Favorit" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-zinc-800 text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
                         <i class="fa-regular fa-heart"></i>
                     </button>
-                    <div class="text-[#C8102E] text-6xl group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-bottle-droplet"></i>
-                    </div>
+                    @if ($p->image)
+                        <img src="{{ asset('storage/' . $p->image) }}" alt="{{ $p->nama_produk }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform">
+                    @else
+                        <div class="text-[#C8102E] text-6xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid {{ $icon }}"></i>
+                        </div>
+                    @endif
                 </div>
                 <div class="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                        <div class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Coolant Radiator</div>
-                        <h3 class="font-bold text-neutral-900 text-base mt-1 group-hover:text-[#C8102E] transition">
-                            Gaspro Super Coolant 1L
+                        <div class="text-xs font-semibold text-neutral-400 dark:text-zinc-400 uppercase tracking-wider">{{ $catName }}</div>
+                        <h3 class="font-bold text-neutral-900 dark:text-white text-base mt-1 group-hover:text-[#C8102E] transition line-clamp-1">
+                            {{ $p->nama_produk }}
                         </h3>
-                        <div class="flex items-center gap-2 mt-2 text-xs text-amber-500">
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                            </div>
-                            <span class="text-neutral-500 font-semibold">(4.9 • 248 ulasan)</span>
-                        </div>
                     </div>
-                    <div class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between">
+                    <div class="pt-4 mt-4 border-t border-neutral-100 dark:border-zinc-800 flex items-center justify-between">
                         <div>
-                            <div class="text-xs text-neutral-400 line-through">Rp 55.000</div>
-                            <div class="text-lg font-black text-[#111111]">Rp 45.000</div>
+                            <div class="text-xs text-neutral-400 dark:text-zinc-500 line-through">Rp {{ $hargaDisc }}</div>
+                            <div class="text-lg font-black text-[#111111] dark:text-white">Rp {{ $harga }}</div>
                         </div>
-                        <button type="button" onclick="event.stopPropagation(); GasproStore.addToCart({ id: 1, name: 'Gaspro Super Coolant 1L', price: 45000, qty: 1, size: '1 Liter', category: 'Radiator Coolant', image_icon: 'fa-bottle-droplet' })" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); GasproStore.buyNow({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, qty: 1, size: '{{ $p->ukuran ?? 'Standar' }}', category: '{{ addslashes($catName) }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' }, event)" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-cart-shopping"></i>
                             <span>Beli</span>
                         </button>
                     </div>
                 </div>
             </div>
-
-            <!-- Product Card 2: Engine Degreaser -->
-            <div onclick="window.location='{{ route('products.show', 'engine-degreaser') }}'" class="bg-white rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-xl transition flex flex-col overflow-hidden group cursor-pointer">
-                <div class="relative bg-neutral-100 p-8 flex items-center justify-center aspect-square">
-                    <span class="absolute top-3 left-3 bg-neutral-800 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Stok Siap</span>
-                    <button type="button" onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: 3, name: 'Gaspro Engine Degreaser Pro 1L', price: 65000, category: 'Engine Cleaner', slug: 'engine-degreaser', image_icon: 'fa-spray-can' })" title="Simpan ke Favorit" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
-                        <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <div class="text-neutral-700 text-6xl group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-spray-can"></i>
-                    </div>
-                </div>
-                <div class="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                        <div class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Engine Cleaner</div>
-                        <h3 class="font-bold text-neutral-900 text-base mt-1 group-hover:text-[#C8102E] transition">
-                            Gaspro Engine Degreaser Pro 1L
-                        </h3>
-                        <div class="flex items-center gap-2 mt-2 text-xs text-amber-500">
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star-half-stroke"></i>
-                            </div>
-                            <span class="text-neutral-500 font-semibold">(4.8 • 112 ulasan)</span>
-                        </div>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs text-neutral-400 line-through">Rp 75.000</div>
-                            <div class="text-lg font-black text-[#111111]">Rp 65.000</div>
-                        </div>
-                        <button type="button" onclick="event.stopPropagation(); GasproStore.addToCart({ id: 3, name: 'Gaspro Engine Degreaser Pro 1L', price: 65000, qty: 1, size: '1 Liter', category: 'Engine Cleaner', image_icon: 'fa-spray-can' })" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            <span>Beli</span>
-                        </button>
-                    </div>
-                </div>
+            @empty
+            <div class="col-span-4 text-center py-12 text-neutral-500 dark:text-zinc-400">
+                Belum ada produk ditampilkan.
             </div>
-
-            <!-- Product Card 3: Premium Car Shampoo -->
-            <div onclick="window.location='{{ route('products.show', 'car-shampoo') }}'" class="bg-white rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-xl transition flex flex-col overflow-hidden group cursor-pointer">
-                <div class="relative bg-neutral-100 p-8 flex items-center justify-center aspect-square">
-                    <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">pH Balanced</span>
-                    <button type="button" onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: 4, name: 'Gaspro Wash & Wax Shampoo 1L', price: 38000, category: 'Car Care', slug: 'car-shampoo', image_icon: 'fa-pump-soap' })" title="Simpan ke Favorit" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
-                        <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <div class="text-neutral-700 text-6xl group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-pump-soap"></i>
-                    </div>
-                </div>
-                <div class="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                        <div class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Car Care</div>
-                        <h3 class="font-bold text-neutral-900 text-base mt-1 group-hover:text-[#C8102E] transition">
-                            Gaspro Wash & Wax Shampoo 1L
-                        </h3>
-                        <div class="flex items-center gap-2 mt-2 text-xs text-amber-500">
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                            </div>
-                            <span class="text-neutral-500 font-semibold">(5.0 • 89 ulasan)</span>
-                        </div>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs text-neutral-400 line-through">Rp 45.000</div>
-                            <div class="text-lg font-black text-[#111111]">Rp 38.000</div>
-                        </div>
-                        <button type="button" onclick="event.stopPropagation(); GasproStore.addToCart({ id: 4, name: 'Gaspro Wash & Wax Shampoo 1L', price: 38000, qty: 1, size: '1 Liter', category: 'Car Care', image_icon: 'fa-pump-soap' })" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            <span>Beli</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Product Card 4: Nano Ceramic Quick Coat -->
-            <div onclick="window.location='{{ route('products.show', 'nano-ceramic') }}'" class="bg-white rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-xl transition flex flex-col overflow-hidden group cursor-pointer">
-                <div class="relative bg-neutral-100 p-8 flex items-center justify-center aspect-square">
-                    <span class="absolute top-3 left-3 bg-[#C8102E] text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">Hydrophobic</span>
-                    <button type="button" onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: 5, name: 'Gaspro Nano Ceramic Quick Coat 250ml', price: 89000, category: 'Paint Protection', slug: 'nano-ceramic', image_icon: 'fa-wand-magic-sparkles' })" title="Simpan ke Favorit" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
-                        <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <div class="text-neutral-700 text-6xl group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-                </div>
-                <div class="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                        <div class="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Paint Protection</div>
-                        <h3 class="font-bold text-neutral-900 text-base mt-1 group-hover:text-[#C8102E] transition">
-                            Gaspro Nano Ceramic Quick Coat 250ml
-                        </h3>
-                        <div class="flex items-center gap-2 mt-2 text-xs text-amber-500">
-                            <div class="flex items-center">
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                                <i class="fa-solid fa-star"></i>
-                            </div>
-                            <span class="text-neutral-500 font-semibold">(4.9 • 154 ulasan)</span>
-                        </div>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs text-neutral-400 line-through">Rp 110.000</div>
-                            <div class="text-lg font-black text-[#111111]">Rp 89.000</div>
-                        </div>
-                        <button type="button" onclick="event.stopPropagation(); GasproStore.addToCart({ id: 5, name: 'Gaspro Nano Ceramic Quick Coat 250ml', price: 89000, qty: 1, size: '250ml', category: 'Paint Protection', image_icon: 'fa-wand-magic-sparkles' })" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            <span>Beli</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
+            @endforelse
         </div>
     </section>
 
     <!-- SECTION: Product Knowledge (Figma Node 3:479 - 100% Persis Desain Figma) -->
-    <section id="product-knowledge" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-[#151517] rounded-xl border border-[#2e2e33] p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+    <section id="product-knowledge" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-28">
+        <div class="bg-white dark:bg-[#151517] rounded-xl border border-gray-200 dark:border-[#2e2e33] p-8 sm:p-10 shadow-sm dark:shadow-2xl relative overflow-hidden">
             
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#2e2e33]">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-gray-200 dark:border-[#2e2e33]">
                 <div class="space-y-2 max-w-2xl">
                     <span class="text-sm font-semibold text-[#c8102e] tracking-wide block">
                         Product Knowledge
                     </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-[#f4f4f5] tracking-tight font-heading">
-                        Panduan aplikasi aman untuk mobil & motor
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-[#f4f4f5] tracking-tight font-heading">
+                        Panduan aplikasi aman untuk mobil &amp; motor
                     </h2>
                 </div>
                 <div class="max-w-md">
-                    <p class="text-sm text-[#f4f4f5]/70 leading-relaxed">
+                    <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 leading-relaxed">
                         Langkah sederhana bagi pemilik mobil dan motor agar perawatan di rumah tetap aman dan hasilnya maksimal.
                     </p>
                 </div>
@@ -334,72 +249,72 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-8">
                 
                 <!-- Step 01 -->
-                <div class="bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
+                <div class="bg-gray-50 dark:bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-gray-200 dark:border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
                     <div>
                         <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-lg bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
+                            <div class="w-11 h-11 rounded-lg bg-gray-100 dark:bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
                                 <i class="fa-solid fa-car-side"></i>
                             </div>
-                            <span class="text-2xl font-extrabold text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">01</span>
+                            <span class="text-2xl font-extrabold text-gray-200 dark:text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">01</span>
                         </div>
-                        <h3 class="text-base font-bold text-[#f4f4f5] mt-5 tracking-tight font-heading">
+                        <h3 class="text-base font-bold text-gray-900 dark:text-[#f4f4f5] mt-5 tracking-tight font-heading">
                             Pilih produk yang sesuai
                         </h3>
-                        <p class="text-sm text-[#f4f4f5]/70 mt-2 leading-relaxed">
+                        <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 mt-2 leading-relaxed">
                             Cocokkan jenis produk dengan kendaraan dan kebutuhan: bensin, diesel, atau motor. Periksa kompatibilitas pada label.
                         </p>
                     </div>
                 </div>
 
                 <!-- Step 02 -->
-                <div class="bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
+                <div class="bg-gray-50 dark:bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-gray-200 dark:border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
                     <div>
                         <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-lg bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
+                            <div class="w-11 h-11 rounded-lg bg-gray-100 dark:bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
                                 <i class="fa-solid fa-book-open"></i>
                             </div>
-                            <span class="text-2xl font-extrabold text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">02</span>
+                            <span class="text-2xl font-extrabold text-gray-200 dark:text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">02</span>
                         </div>
-                        <h3 class="text-base font-bold text-[#f4f4f5] mt-5 tracking-tight font-heading">
+                        <h3 class="text-base font-bold text-gray-900 dark:text-[#f4f4f5] mt-5 tracking-tight font-heading">
                             Baca petunjuk kemasan
                         </h3>
-                        <p class="text-sm text-[#f4f4f5]/70 mt-2 leading-relaxed">
+                        <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 mt-2 leading-relaxed">
                             Kocok botol, perhatikan takaran, dan baca peringatan sebelum membuka segel produk.
                         </p>
                     </div>
                 </div>
 
                 <!-- Step 03 -->
-                <div class="bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
+                <div class="bg-gray-50 dark:bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-gray-200 dark:border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
                     <div>
                         <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-lg bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
+                            <div class="w-11 h-11 rounded-lg bg-gray-100 dark:bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
                                 <i class="fa-solid fa-wind"></i>
                             </div>
-                            <span class="text-2xl font-extrabold text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">03</span>
+                            <span class="text-2xl font-extrabold text-gray-200 dark:text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">03</span>
                         </div>
-                        <h3 class="text-base font-bold text-[#f4f4f5] mt-5 tracking-tight font-heading">
+                        <h3 class="text-base font-bold text-gray-900 dark:text-[#f4f4f5] mt-5 tracking-tight font-heading">
                             Gunakan di area berventilasi
                         </h3>
-                        <p class="text-sm text-[#f4f4f5]/70 mt-2 leading-relaxed">
+                        <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 mt-2 leading-relaxed">
                             Kenakan sarung tangan, hindari api terbuka, dan pastikan mesin dalam kondisi dingin saat aplikasi.
                         </p>
                     </div>
                 </div>
 
                 <!-- Step 04 -->
-                <div class="bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
+                <div class="bg-gray-50 dark:bg-[#1d1d20] rounded-lg p-6 flex flex-col justify-between border border-gray-200 dark:border-[#2e2e33]/60 hover:border-[#c8102e]/60 transition group">
                     <div>
                         <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-lg bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
+                            <div class="w-11 h-11 rounded-lg bg-gray-100 dark:bg-[#050505] flex items-center justify-center text-[#c8102e] text-lg">
                                 <i class="fa-solid fa-lock"></i>
                             </div>
-                            <span class="text-2xl font-extrabold text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">04</span>
+                            <span class="text-2xl font-extrabold text-gray-200 dark:text-[#2e2e33] font-heading group-hover:text-[#c8102e] transition-colors">04</span>
                         </div>
-                        <h3 class="text-base font-bold text-[#f4f4f5] mt-5 tracking-tight font-heading">
+                        <h3 class="text-base font-bold text-gray-900 dark:text-[#f4f4f5] mt-5 tracking-tight font-heading">
                             Simpan dengan aman
                         </h3>
-                        <p class="text-sm text-[#f4f4f5]/70 mt-2 leading-relaxed">
+                        <p class="text-sm text-gray-600 dark:text-[#f4f4f5]/70 mt-2 leading-relaxed">
                             Tutup rapat, simpan di tempat sejuk dan kering, jauh dari jangkauan anak-anak.
                         </p>
                     </div>
@@ -408,8 +323,8 @@
             </div>
 
             <!-- Footer Link of Section -->
-            <div class="pt-6 mt-6 border-t border-[#2e2e33] flex items-center">
-                <a href="{{ route('products.index') }}" class="text-sm font-semibold text-[#c8102e] hover:underline inline-flex items-center gap-1.5">
+            <div class="pt-6 mt-6 border-t border-gray-200 dark:border-[#2e2e33] flex items-center">
+                <a href="{{ route('product-knowledge.index') }}" class="text-sm font-semibold text-[#c8102e] hover:underline inline-flex items-center gap-1.5">
                     <span>Baca panduan lengkap</span>
                     <i class="fa-solid fa-arrow-right text-xs"></i>
                 </a>

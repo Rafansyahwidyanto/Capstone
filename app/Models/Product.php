@@ -4,52 +4,81 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $table      = 'products';
+    protected $primaryKey = 'id_produk';
+    public $timestamps = false;
+
     protected $fillable = [
-        'name',
+        'id_kategori',
+        'nama_produk',
         'slug',
-        'price',
-        'stock',
-        'description',
-        'image_url',
+        'ukuran',
+        'harga',
+        'stok',
+        'gambar',
+        'image',
+        'deskripsi',
+        'spesifikasi',
+        'panduan_penggunaan',
+        'status_aktif',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'price' => 'decimal:2',
-            'stock' => 'integer',
+            'harga'       => 'decimal:2',
+            'stok'        => 'integer',
+            'status_aktif'=> 'boolean',
+            'spesifikasi' => 'array',
         ];
     }
 
-    /**
-     * Relasi ke item di keranjang belanja.
-     */
-    public function carts(): HasMany
+    // Relasi ke Category
+    public function category()
     {
-        return $this->hasMany(Cart::class);
+        return $this->belongsTo(Category::class, 'id_kategori', 'id_kategori');
     }
 
-    /**
-     * Relasi ke item detail pesanan.
-     */
-    public function orderItems(): HasMany
+    // Relasi ke OrderDetails
+    public function orderDetails()
     {
-        return $this->hasMany(OrderItem::class);
+        return $this->hasMany(OrderDetail::class, 'id_produk', 'id_produk');
+    }
+
+    // Accessor & Mutator untuk kompatibilitas properti $product->image
+    public function getImageAttribute($value)
+    {
+        return $value ?? $this->gambar;
+    }
+
+    public function setImageAttribute($value)
+    {
+        $this->attributes['image'] = $value;
+        $this->attributes['gambar'] = $value;
+    }
+
+    public function setGambarAttribute($value)
+    {
+        $this->attributes['gambar'] = $value;
+        if (!isset($this->attributes['image'])) {
+            $this->attributes['image'] = $value;
+        }
+    }
+
+    // Accessor untuk nama produk sebagai $product->name
+    public function getNameAttribute()
+    {
+        return $this->nama_produk;
+    }
+
+    // Accessor untuk harga sebagai $product->price
+    public function getPriceAttribute()
+    {
+        return $this->harga;
     }
 }
