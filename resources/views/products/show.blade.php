@@ -1,0 +1,1 @@
+@include('pages.product-detail')
