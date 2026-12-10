@@ -76,11 +76,13 @@ class ProductController extends Controller
     /**
      * Menampilkan Detail Produk.
      */
-    public function show($slug = 'radiator-coolant-1-liter')
+    public function show($slug = 'radiator-coolant-red-4-ltr-dashoch')
     {
-        // Support alias 'super-coolant' to 'radiator-coolant-1-liter'
-        if ($slug === 'super-coolant') {
-            $product = Product::with('category')->whereIn('slug', ['super-coolant', 'radiator-coolant-1-liter'])->first();
+        // Support legacy aliases to official DASHOCH Radiator Coolant Red 4 LTR
+        if (in_array($slug, ['super-coolant', 'radiator-coolant-1-liter', 'radiator-coolant-4-liter'], true)) {
+            $product = Product::with('category')
+                ->whereIn('slug', ['radiator-coolant-red-4-ltr-dashoch'])
+                ->first();
         } else {
             $product = Product::with('category')->where('slug', $slug)->first();
         }

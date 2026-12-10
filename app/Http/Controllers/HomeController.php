@@ -21,8 +21,8 @@ class HomeController extends Controller
         $categories = Category::all();
 
         $flagshipProduct = Product::with('category')
-            ->whereIn('slug', ['radiator-coolant-1-liter', 'super-coolant'])
-            ->first() ?? Product::with('category')->first();
+            ->whereIn('slug', ['radiator-coolant-red-4-ltr-dashoch', 'ac-cleaner-250-ml-dashoch'])
+            ->first() ?? Product::with('category')->where('status_aktif', true)->first();
 
         return view('pages.home', compact('featuredProducts', 'categories', 'flagshipProduct'));
     }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class GasproDataStore
 {
@@ -27,38 +28,31 @@ class GasproDataStore
         if (!File::exists($path)) {
             $defaultData = [
                 'categories' => [
-                    ['id' => 1, 'name' => 'Engine Cleaner', 'slug' => 'engine-cleaner', 'product_count' => 6],
-                    ['id' => 2, 'name' => 'Brake & Lubricant', 'slug' => 'brake-lubricant', 'product_count' => 6],
-                    ['id' => 3, 'name' => 'Coolant & Fluids', 'slug' => 'coolant-fluids', 'product_count' => 4],
+                    ['id' => 1, 'name' => 'Engine Cleaner', 'slug' => 'engine-cleaner', 'product_count' => 4],
+                    ['id' => 2, 'name' => 'Brake & Lubricant', 'slug' => 'brake-lubricant', 'product_count' => 4],
+                    ['id' => 3, 'name' => 'Coolant & Fluids', 'slug' => 'coolant-fluids', 'product_count' => 1],
                     ['id' => 4, 'name' => 'Car Care & Polish', 'slug' => 'car-care-polish', 'product_count' => 5],
                     ['id' => 5, 'name' => 'Fuel Treatment', 'slug' => 'fuel-treatment', 'product_count' => 4],
                 ],
                 'products' => [
-                    ['id' => 1, 'name' => 'Carburattor Cleaner (500 ml)', 'slug' => 'carburattor-cleaner-500ml', 'category' => 'Engine Cleaner', 'price' => 42000, 'original_price' => 50000, 'stock' => 150, 'size' => '500 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 184, 'image_icon' => 'fa-spray-can', 'is_best_seller' => true],
-                    ['id' => 2, 'name' => 'Rubber Sealent Black (500 ml)', 'slug' => 'rubber-sealent-black-500ml', 'category' => 'Car Care & Polish', 'price' => 55000, 'original_price' => 65000, 'stock' => 120, 'size' => '500 ml', 'status' => 'Aktif', 'rating' => 4.8, 'reviews_count' => 92, 'image_icon' => 'fa-shield-halved', 'is_best_seller' => false],
-                    ['id' => 3, 'name' => 'Brake Part Cleaner (500 ml)', 'slug' => 'brake-part-cleaner-500ml', 'category' => 'Brake & Lubricant', 'price' => 48000, 'original_price' => 58000, 'stock' => 200, 'size' => '500 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 142, 'image_icon' => 'fa-compact-disc', 'is_best_seller' => false],
-                    ['id' => 4, 'name' => 'Penetrating Oil 400ml (400 ml)', 'slug' => 'penetrating-oil-400ml', 'category' => 'Brake & Lubricant', 'price' => 45000, 'original_price' => 55000, 'stock' => 300, 'size' => '400 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 210, 'image_icon' => 'fa-oil-can', 'is_best_seller' => true],
-                    ['id' => 5, 'name' => 'Catalitiyc Cleaner (250 ml)', 'slug' => 'catalitiyc-cleaner-250ml', 'category' => 'Engine Cleaner', 'price' => 75000, 'original_price' => 90000, 'stock' => 90, 'size' => '250 ml', 'status' => 'Aktif', 'rating' => 4.8, 'reviews_count' => 76, 'image_icon' => 'fa-gauge-high', 'is_best_seller' => false],
-                    ['id' => 6, 'name' => 'All Purpose Silicone (400 ml)', 'slug' => 'all-purpose-silicone-400ml', 'category' => 'Car Care & Polish', 'price' => 48000, 'original_price' => 58000, 'stock' => 160, 'size' => '400 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 118, 'image_icon' => 'fa-spray-can-sparkles', 'is_best_seller' => false],
-                    ['id' => 7, 'name' => 'Air Intake Cleaner Diesel (300 ml)', 'slug' => 'air-intake-cleaner-diesel-300ml', 'category' => 'Engine Cleaner', 'price' => 58000, 'original_price' => 70000, 'stock' => 110, 'size' => '300 ml', 'status' => 'Aktif', 'rating' => 4.8, 'reviews_count' => 85, 'image_icon' => 'fa-wind', 'is_best_seller' => false],
-                    ['id' => 8, 'name' => 'AC Cleaner (250 ml)', 'slug' => 'ac-cleaner-250ml', 'category' => 'Car Care & Polish', 'price' => 38000, 'original_price' => 46000, 'stock' => 240, 'size' => '250 ml', 'status' => 'Aktif', 'rating' => 5.0, 'reviews_count' => 195, 'image_icon' => 'fa-snowflake', 'is_best_seller' => true],
-                    ['id' => 9, 'name' => 'Anti Tikus (300 ml)', 'slug' => 'anti-tikus-300ml', 'category' => 'Car Care & Polish', 'price' => 52000, 'original_price' => 62000, 'stock' => 180, 'size' => '300 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 164, 'image_icon' => 'fa-shield-cat', 'is_best_seller' => false],
-                    ['id' => 10, 'name' => 'Super Engine Conditioner (300 ml)', 'slug' => 'super-engine-conditioner-300ml', 'category' => 'Engine Cleaner', 'price' => 65000, 'original_price' => 78000, 'stock' => 140, 'size' => '300 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 134, 'image_icon' => 'fa-fire-flame-curved', 'is_best_seller' => false],
-                    ['id' => 11, 'name' => 'Injector Cleaner Gasoline (250 ml)', 'slug' => 'injector-cleaner-gasoline-250ml', 'category' => 'Fuel Treatment', 'price' => 45000, 'original_price' => 55000, 'stock' => 260, 'size' => '250 ml', 'status' => 'Aktif', 'rating' => 5.0, 'reviews_count' => 218, 'image_icon' => 'fa-gas-pump', 'is_best_seller' => true],
-                    ['id' => 12, 'name' => 'Water Remover Gasoline (200 ml)', 'slug' => 'water-remover-gasoline-200ml', 'category' => 'Fuel Treatment', 'price' => 35000, 'original_price' => 42000, 'stock' => 150, 'size' => '200 ml', 'status' => 'Aktif', 'rating' => 4.8, 'reviews_count' => 88, 'image_icon' => 'fa-droplet-slash', 'is_best_seller' => false],
-                    ['id' => 13, 'name' => 'Injector Cleaner Diesel (250 ml)', 'slug' => 'injector-cleaner-diesel-250ml', 'category' => 'Fuel Treatment', 'price' => 48000, 'original_price' => 58000, 'stock' => 220, 'size' => '250 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 156, 'image_icon' => 'fa-gas-pump', 'is_best_seller' => false],
-                    ['id' => 14, 'name' => 'Engine Flush (250 ml)', 'slug' => 'engine-flush-250ml', 'category' => 'Engine Cleaner', 'price' => 42000, 'original_price' => 50000, 'stock' => 310, 'size' => '250 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 178, 'image_icon' => 'fa-recycle', 'is_best_seller' => false],
-                    ['id' => 15, 'name' => 'Water Remover Diesel (200 ml)', 'slug' => 'water-remover-diesel-200ml', 'category' => 'Fuel Treatment', 'price' => 38000, 'original_price' => 46000, 'stock' => 140, 'size' => '200 ml', 'status' => 'Aktif', 'rating' => 4.8, 'reviews_count' => 94, 'image_icon' => 'fa-droplet-slash', 'is_best_seller' => false],
-                    ['id' => 16, 'name' => 'Spray Grease (150 ml)', 'slug' => 'spray-grease-150ml', 'category' => 'Brake & Lubricant', 'price' => 32000, 'original_price' => 39000, 'stock' => 190, 'size' => '150 ml', 'status' => 'Aktif', 'rating' => 4.8, 'reviews_count' => 112, 'image_icon' => 'fa-oil-can', 'is_best_seller' => false],
-                    ['id' => 17, 'name' => 'Penetrating Oil 150ml (150 ml)', 'slug' => 'penetrating-oil-150ml', 'category' => 'Brake & Lubricant', 'price' => 28000, 'original_price' => 35000, 'stock' => 210, 'size' => '150 ml', 'status' => 'Aktif', 'rating' => 4.8, 'reviews_count' => 136, 'image_icon' => 'fa-wrench', 'is_best_seller' => false],
-                    ['id' => 18, 'name' => 'Brake Fluid DOT4', 'slug' => 'brake-fluid-dot4', 'category' => 'Brake & Lubricant', 'price' => 40000, 'original_price' => 48000, 'stock' => 280, 'size' => '300 ml', 'status' => 'Aktif', 'rating' => 5.0, 'reviews_count' => 182, 'image_icon' => 'fa-bottle-droplet', 'is_best_seller' => false],
-                    ['id' => 19, 'name' => 'Carbon Cleaner (250 ml)', 'slug' => 'carbon-cleaner-250ml', 'category' => 'Engine Cleaner', 'price' => 60000, 'original_price' => 72000, 'stock' => 175, 'size' => '250 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 145, 'image_icon' => 'fa-fire', 'is_best_seller' => false],
-                    ['id' => 20, 'name' => 'Wiper Fluid (1 Liter)', 'slug' => 'wiper-fluid-1-liter', 'category' => 'Coolant & Fluids', 'price' => 25000, 'original_price' => 30000, 'stock' => 350, 'size' => '1 Liter', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 224, 'image_icon' => 'fa-droplet', 'is_best_seller' => false],
-                    ['id' => 21, 'name' => 'Radiator Coolant 1 Liter (1 Liter)', 'slug' => 'radiator-coolant-1-liter', 'category' => 'Coolant & Fluids', 'price' => 45000, 'original_price' => 55000, 'stock' => 500, 'size' => '1 Liter', 'status' => 'Aktif', 'rating' => 5.0, 'reviews_count' => 312, 'image_icon' => 'fa-bottle-droplet', 'is_best_seller' => true],
-                    ['id' => 22, 'name' => 'Radiator Coolant 4 Liter (4 Liter)', 'slug' => 'radiator-coolant-4-liter', 'category' => 'Coolant & Fluids', 'price' => 165000, 'original_price' => 195000, 'stock' => 180, 'size' => '4 Liter', 'status' => 'Aktif', 'rating' => 5.0, 'reviews_count' => 128, 'image_icon' => 'fa-box-archive', 'is_best_seller' => false],
-                    ['id' => 23, 'name' => 'Brake Caliper Grease (50 gr)', 'slug' => 'brake-caliper-grease-50gr', 'category' => 'Brake & Lubricant', 'price' => 25000, 'original_price' => 30000, 'stock' => 220, 'size' => '50 gr', 'status' => 'Aktif', 'rating' => 4.8, 'reviews_count' => 79, 'image_icon' => 'fa-gears', 'is_best_seller' => false],
-                    ['id' => 24, 'name' => 'Air Accu Demineralized Water', 'slug' => 'air-accu-demineralized-water', 'category' => 'Coolant & Fluids', 'price' => 15000, 'original_price' => 18000, 'stock' => 400, 'size' => '1 Liter', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 160, 'image_icon' => 'fa-car-battery', 'is_best_seller' => false],
-                    ['id' => 25, 'name' => 'Frista Cabin Cleaner (150 ml)', 'slug' => 'frista-cabin-cleaner-150ml', 'category' => 'Car Care & Polish', 'price' => 35000, 'original_price' => 42000, 'stock' => 200, 'size' => '150 ml', 'status' => 'Aktif', 'rating' => 4.9, 'reviews_count' => 140, 'image_icon' => 'fa-spray-can-sparkles', 'is_best_seller' => false],
+                    ['id' => 1, 'name' => 'AC Cleaner 250 ML - DASHOCH', 'slug' => 'ac-cleaner-250-ml-dashoch', 'category' => 'Car Care & Polish', 'price' => 75000, 'stock' => 50, 'size' => 'KLG', 'weight' => 300, 'image' => 'products/01_AC_Cleaner_250ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-snowflake', 'is_best_seller' => true],
+                    ['id' => 2, 'name' => 'Black to Black 100 ML - DASHOCH', 'slug' => 'black-to-black-100-ml-dashoch', 'category' => 'Car Care & Polish', 'price' => 35000, 'stock' => 50, 'size' => 'KLG', 'weight' => 150, 'image' => 'products/02_Black_to_Black_100ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-shield-halved', 'is_best_seller' => false],
+                    ['id' => 3, 'name' => 'Brake Part Cleaner 500 ML - DASHOCH', 'slug' => 'brake-part-cleaner-500-ml-dashoch', 'category' => 'Brake & Lubricant', 'price' => 60000, 'stock' => 50, 'size' => 'KLG', 'weight' => 550, 'image' => 'products/03_Brake_Part_Cleaner_500ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-compact-disc', 'is_best_seller' => false],
+                    ['id' => 4, 'name' => 'Catalytic Liquid 250 ML - DASHOCH', 'slug' => 'catalytic-liquid-250-ml-dashoch', 'category' => 'Engine Cleaner', 'price' => 72000, 'stock' => 50, 'size' => 'KLG', 'weight' => 300, 'image' => 'products/04_Catalytic_Liquid_250ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-gauge-high', 'is_best_seller' => false],
+                    ['id' => 5, 'name' => 'Carbon Cleaner 250 ML - DASHOCH', 'slug' => 'carbon-cleaner-250-ml-dashoch', 'category' => 'Engine Cleaner', 'price' => 35000, 'stock' => 50, 'size' => 'BTL', 'weight' => 300, 'image' => 'products/05_Carbon_Cleaner_250ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-fire', 'is_best_seller' => false],
+                    ['id' => 6, 'name' => 'Diesel Purging 250 ML - DASHOCH', 'slug' => 'diesel-purging-250-ml-dashoch', 'category' => 'Fuel Treatment', 'price' => 75000, 'stock' => 50, 'size' => 'KLG', 'weight' => 300, 'image' => 'products/06_Diesel_Purging_250ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-gas-pump', 'is_best_seller' => false],
+                    ['id' => 7, 'name' => 'Engine Flush 250 ML - DASHOCH', 'slug' => 'engine-flush-250-ml-dashoch', 'category' => 'Engine Cleaner', 'price' => 32000, 'stock' => 50, 'size' => 'KLG', 'weight' => 300, 'image' => 'products/07_Engine_Flush_250ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-recycle', 'is_best_seller' => false],
+                    ['id' => 8, 'name' => 'Fuel Injector Cleaner Diesel 250 ML - DASHOCH', 'slug' => 'fuel-injector-cleaner-diesel-250-ml-dashoch', 'category' => 'Fuel Treatment', 'price' => 51300, 'stock' => 50, 'size' => 'KLG', 'weight' => 300, 'image' => 'products/08_Fuel_Injector_Cleaner_Diesel_250ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-gas-pump', 'is_best_seller' => false],
+                    ['id' => 9, 'name' => 'Fuel Injector Cleaner Gasoline 250 ML - DASHOCH', 'slug' => 'fuel-injector-cleaner-gasoline-250-ml-dashoch', 'category' => 'Fuel Treatment', 'price' => 51500, 'stock' => 50, 'size' => 'KLG', 'weight' => 300, 'image' => 'products/09_Fuel_Injector_Cleaner_Gasoline_250ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-gas-pump', 'is_best_seller' => true],
+                    ['id' => 10, 'name' => 'Magic Foam / Tire Shine Aerosol 400 ML - DASHOCH', 'slug' => 'magic-foam-tire-shine-aerosol-400-ml-dashoch', 'category' => 'Car Care & Polish', 'price' => 70000, 'stock' => 50, 'size' => 'KLG', 'weight' => 450, 'image' => 'products/10_Magic_Foam___Tire_Shine_Aerosol_400ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-spray-can-sparkles', 'is_best_seller' => false],
+                    ['id' => 11, 'name' => 'Penetrating Oil 150 ML - DASHOCH', 'slug' => 'penetrating-oil-150-ml-dashoch', 'category' => 'Brake & Lubricant', 'price' => 35000, 'stock' => 50, 'size' => 'KLG', 'weight' => 200, 'image' => 'products/11_Penetrating_Oil_150ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-wrench', 'is_best_seller' => false],
+                    ['id' => 12, 'name' => 'Radiator Coolant Red 4 LTR - DASHOCH', 'slug' => 'radiator-coolant-red-4-ltr-dashoch', 'category' => 'Coolant & Fluids', 'price' => 85000, 'stock' => 50, 'size' => 'GL', 'weight' => 4200, 'image' => 'products/12_Radiator_Coolant_Red_4LTR.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-bottle-droplet', 'is_best_seller' => true],
+                    ['id' => 13, 'name' => 'Rust Remover 250 ML - DASHOCH', 'slug' => 'rust-remover-250-ml-dashoch', 'category' => 'Brake & Lubricant', 'price' => 48500, 'stock' => 50, 'size' => 'BTL', 'weight' => 300, 'image' => 'products/13_Rust_Remover_250ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-spray-can', 'is_best_seller' => false],
+                    ['id' => 14, 'name' => 'Snow Wash 400 ML - DASHOCH', 'slug' => 'snow-wash-400-ml-dashoch', 'category' => 'Car Care & Polish', 'price' => 50000, 'stock' => 50, 'size' => 'KLG', 'weight' => 450, 'image' => 'products/14_Snow_Wash_400ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-droplet', 'is_best_seller' => false],
+                    ['id' => 15, 'name' => 'Spray Grease 150 ML - DASHOCH', 'slug' => 'spray-grease-150-ml-dashoch', 'category' => 'Brake & Lubricant', 'price' => 30000, 'stock' => 50, 'size' => 'KLG', 'weight' => 200, 'image' => 'products/15_Spray_Grease_150ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-oil-can', 'is_best_seller' => false],
+                    ['id' => 16, 'name' => 'Water Spot Remover 300 ML - DASHOCH', 'slug' => 'water-spot-remover-300-ml-dashoch', 'category' => 'Car Care & Polish', 'price' => 59250, 'stock' => 50, 'size' => 'BTL', 'weight' => 350, 'image' => 'products/16_Water_Spot_Remover_300ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-spray-can-sparkles', 'is_best_seller' => false],
+                    ['id' => 17, 'name' => 'Carburator Cleaner (Throttle) 500 ML - DASHOCH', 'slug' => 'carburator-cleaner-throttle-500-ml-dashoch', 'category' => 'Engine Cleaner', 'price' => 54100, 'stock' => 50, 'size' => 'KLG', 'weight' => 550, 'image' => 'products/17_Carburator_Cleaner__Throttle_500ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-spray-can', 'is_best_seller' => true],
+                    ['id' => 18, 'name' => 'Water Remover Diesel 200 ML - DASHOCH', 'slug' => 'water-remover-diesel-200-ml-dashoch', 'category' => 'Fuel Treatment', 'price' => 50000, 'stock' => 50, 'size' => 'KLG', 'weight' => 250, 'image' => 'products/18_Water_Remover_Diesel_200ML.jpg', 'status' => 'Aktif', 'image_icon' => 'fa-droplet-slash', 'is_best_seller' => false],
                 ],
                 'orders' => [
                     [
@@ -68,11 +62,11 @@ class GasproDataStore
                         'customer_phone' => '087713624328',
                         'shipping_address' => 'PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157',
                         'courier' => 'JNE Express',
-                        'items_summary' => 'Radiator Coolant 1 Liter (x2), Carburattor Cleaner (x1)',
-                        'total_amount' => 132000,
-                        'status' => 'Menunggu Verifikasi',
+                        'items_summary' => 'Radiator Coolant Red 4 LTR - DASHOCH (x1), Carburator Cleaner (Throttle) 500 ML - DASHOCH (x1)',
+                        'total_amount' => 139100,
+                        'status' => 'Diproses',
                         'date' => '07 Nov 2026, 11:20 WIB',
-                        'payment_proof' => 'struk-transfer-qris.jpg'
+                        'payment_proof' => null,
                     ],
                 ],
                 'customers' => [
@@ -82,12 +76,12 @@ class GasproDataStore
                         'email' => 'rizky.pratama@example.com',
                         'phone' => '087713624328',
                         'address' => 'PT. Gaspro Indonesia Sejahtera, Ruko CC, PGA 2 No.27 Blok A1, RT.003/RW.014, Karang Mulya, Kec. Karang Tengah, Kota Tangerang, Banten 15157',
-                        'orders_count' => 8,
-                        'total_spend' => 1240000,
+                        'orders_count' => 1,
+                        'total_spend' => 139100,
                         'tier' => 'Member Gold',
-                        'joined_date' => 'Oktober 2026'
+                        'joined_date' => 'Oktober 2026',
                     ],
-                ]
+                ],
             ];
             File::put($path, json_encode($defaultData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
             return $defaultData;
@@ -118,7 +112,9 @@ class GasproDataStore
     {
         $products = static::getProducts();
         foreach ($products as $p) {
-            if ($p['id'] === $id) return $p;
+            if ($p['id'] === $id) {
+                return $p;
+            }
         }
         return null;
     }
@@ -127,7 +123,6 @@ class GasproDataStore
     {
         $data = static::all();
         if (isset($productData['id']) && $productData['id'] > 0) {
-            // Update
             foreach ($data['products'] as &$p) {
                 if ($p['id'] == $productData['id']) {
                     $p = array_merge($p, $productData);
@@ -135,15 +130,14 @@ class GasproDataStore
                 }
             }
         } else {
-            // Insert
             $nextId = 1;
             foreach ($data['products'] as $p) {
-                if ($p['id'] >= $nextId) $nextId = $p['id'] + 1;
+                if ($p['id'] >= $nextId) {
+                    $nextId = $p['id'] + 1;
+                }
             }
             $productData['id'] = $nextId;
-            $productData['slug'] = $productData['slug'] ?? \Illuminate\Support\Str::slug($productData['name']);
-            $productData['rating'] = 5.0;
-            $productData['reviews_count'] = 0;
+            $productData['slug'] = $productData['slug'] ?? Str::slug($productData['name']);
             $productData['image_icon'] = $productData['image_icon'] ?? 'fa-bottle-droplet';
             $data['products'][] = $productData;
         }
@@ -153,7 +147,7 @@ class GasproDataStore
     public static function deleteProduct(int $id): void
     {
         $data = static::all();
-        $data['products'] = array_values(array_filter($data['products'], fn($p) => $p['id'] != $id));
+        $data['products'] = array_values(array_filter($data['products'], fn ($p) => $p['id'] != $id));
         static::saveAll($data);
     }
 
@@ -169,13 +163,15 @@ class GasproDataStore
         $data = static::all();
         $nextId = 1;
         foreach ($data['categories'] as $c) {
-            if ($c['id'] >= $nextId) $nextId = $c['id'] + 1;
+            if ($c['id'] >= $nextId) {
+                $nextId = $c['id'] + 1;
+            }
         }
         $data['categories'][] = [
             'id' => $nextId,
             'name' => $name,
-            'slug' => \Illuminate\Support\Str::slug($name),
-            'product_count' => 0
+            'slug' => Str::slug($name),
+            'product_count' => 0,
         ];
         static::saveAll($data);
     }
@@ -183,7 +179,7 @@ class GasproDataStore
     public static function deleteCategory(int $id): void
     {
         $data = static::all();
-        $data['categories'] = array_values(array_filter($data['categories'], fn($c) => $c['id'] != $id));
+        $data['categories'] = array_values(array_filter($data['categories'], fn ($c) => $c['id'] != $id));
         static::saveAll($data);
     }
 

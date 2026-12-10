@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Gaspro Automotive Care') - Solusi Perawatan Otomotif Terpercaya</title>
+
+    <!-- Favicon Resmi GaSPro -->
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon-gaspro.svg') }}?v=2">
+    <link rel="icon" type="image/png" sizes="180x180" href="{{ asset('favicon-gaspro.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicon-gaspro.png') }}?v=2">
     
     <!-- Dark Mode Pre-render Script -->
     <script>
@@ -58,9 +64,11 @@
         }
         [x-cloak] { display: none !important; }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/gaspro-transitions.css') }}?v=2">
     @stack('styles')
 </head>
 <body class="bg-[#F8F9FA] dark:bg-[#0D0D0E] text-[#111111] dark:text-neutral-100 min-h-screen flex flex-col antialiased">
+    <div id="gaspro-nav-progress" aria-hidden="true"></div>
 @php
     $navCustomerId = session('customer_id');
     $navCustomer = $navCustomerId ? \Illuminate\Support\Facades\DB::table('customers')->where('id_customer', $navCustomerId)->first() : null;
@@ -78,6 +86,7 @@
                     'p.id_produk as id',
                     'p.nama_produk as name',
                     'p.harga as price',
+                    'p.berat as weight',
                     'ci.qty',
                     'ci.size',
                     'c.nama_kategori as category',
@@ -93,8 +102,9 @@
                         'id' => (int) $item->id,
                         'name' => $item->name,
                         'price' => (float) $item->price,
+                        'weight' => (int) ($item->weight ?? 500),
                         'qty' => (int) $item->qty,
-                        'size' => $item->size ?: '1 Liter',
+                        'size' => $item->size ?: 'KLG',
                         'category' => $item->category ?: 'Perawatan Otomotif',
                         'image' => $cleanImg ? asset('storage/' . $cleanImg) : '',
                         'image_icon' => 'fa-bottle-droplet',
@@ -150,7 +160,7 @@
     </div>
 
     <!-- Main Navigation Bar -->
-    <header class="bg-white dark:bg-[#161618] border-b border-neutral-200 dark:border-neutral-800 sticky top-0 z-50 shadow-sm transition-colors">
+    <header class="gaspro-main-navbar bg-white dark:bg-[#161618] border-b border-neutral-200 dark:border-neutral-800 sticky top-0 z-50 shadow-sm transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20 gap-3 sm:gap-4">
                 
@@ -202,14 +212,29 @@
                 </div>
 
                 <!-- Navigation Links & User Actions -->
+                @php
+                    $isHomeActive      = request()->routeIs('home') || request()->is('/');
+                    $isCatalogActive   = request()->routeIs('products.*') || request()->is('products', 'products/*', 'produk', 'produk/*');
+                    $isKnowledgeActive = request()->routeIs('product-knowledge.*') || request()->is('product-knowledge*');
+                    $isB2bActive       = request()->routeIs('b2b*') || request()->is('b2b*');
+                    $isWishlistActive  = request()->routeIs('wishlist') || request()->is('wishlist*', 'favorit*');
+                    $isCartActive      = request()->routeIs('cart', 'checkout*') || request()->is('cart*', 'keranjang*', 'checkout*');
+                    $isProfileActive   = request()->routeIs('user.*') || request()->is('profile*', 'profil*');
+
+                    $desktopActiveClass   = 'text-red-600 dark:text-red-500 font-bold border-b-2 border-red-600 pb-1';
+                    $desktopInactiveClass = 'text-neutral-700 dark:text-neutral-300 border-b-2 border-transparent pb-1 hover:text-red-600 dark:hover:text-red-400';
+
+                    $mobileActiveClass    = 'bg-red-50 text-red-600 font-bold border border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900/50';
+                    $mobileInactiveClass  = 'text-neutral-700 dark:text-neutral-300 border border-transparent hover:text-red-600 dark:hover:text-red-400';
+                @endphp
                 <div class="flex items-center gap-2 sm:gap-4">
                     
                     <!-- Nav Menu Links -->
-                    <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-neutral-700 dark:text-neutral-300 mr-2">
-                        <a href="{{ route('home') }}" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition {{ request()->routeIs('home') ? 'text-[#C8102E] dark:text-[#C8102E] font-bold' : '' }}">Beranda</a>
-                        <a href="{{ route('products.index') }}" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition {{ request()->routeIs('products.*') ? 'text-[#C8102E] dark:text-[#C8102E] font-bold' : '' }}">Katalog Produk</a>
-                        <a href="{{ route('home') }}#product-knowledge" onclick="smoothScrollToProductKnowledge(event)" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition">Product Knowledge</a>
-                        <a href="{{ route('b2b') }}" class="hover:text-[#C8102E] dark:hover:text-[#C8102E] transition {{ request()->routeIs('b2b') ? 'text-[#C8102E] dark:text-[#C8102E] font-bold' : '' }}">B2B / OEM</a>
+                    <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold mr-2">
+                        <a id="nav-desktop-home" href="{{ route('home') }}" class="transition {{ $isHomeActive ? $desktopActiveClass : $desktopInactiveClass }}">Beranda</a>
+                        <a id="nav-desktop-products" href="{{ route('products.index') }}" class="transition {{ $isCatalogActive ? $desktopActiveClass : $desktopInactiveClass }}">Katalog Produk</a>
+                        <a id="nav-desktop-pk" href="{{ route('product-knowledge.index') }}" onclick="smoothScrollToProductKnowledge(event)" class="transition {{ $isKnowledgeActive ? $desktopActiveClass : $desktopInactiveClass }}">Product Knowledge</a>
+                        <a id="nav-desktop-b2b" href="{{ route('b2b') }}" class="transition {{ $isB2bActive ? $desktopActiveClass : $desktopInactiveClass }}">B2B / OEM</a>
                     </nav>
 
                     <!-- Dark Mode / Light Mode Interactive Toggle Button -->
@@ -218,13 +243,13 @@
                     </button>
 
                     <!-- Wishlist Icon Button with Dynamic Badge -->
-                    <a href="{{ route('wishlist') }}" title="Wishlist / Favorit" class="relative p-2.5 rounded-full text-neutral-700 dark:text-neutral-300 hover:text-[#C8102E] dark:hover:text-[#C8102E] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition {{ request()->routeIs('wishlist') ? 'text-[#C8102E] dark:text-[#C8102E] bg-red-50 dark:bg-red-950/30' : '' }}">
+                    <a href="{{ route('wishlist') }}" title="Wishlist / Favorit" class="relative p-2.5 rounded-full transition {{ $isWishlistActive ? 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40' : 'text-neutral-700 dark:text-neutral-300 hover:text-[#C8102E] dark:hover:text-[#C8102E] hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                         <i class="fa-regular fa-heart text-xl"></i>
                         <span class="gaspro-wishlist-badge absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-[#C8102E] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">{{ count($initialWishlist) }}</span>
                     </a>
 
                     <!-- Cart Icon Button with Dynamic Badge -->
-                    <a href="{{ route('cart') }}" title="Keranjang Belanja" class="relative p-2.5 rounded-full text-neutral-700 dark:text-neutral-300 hover:text-[#C8102E] dark:hover:text-[#C8102E] hover:bg-neutral-100 dark:hover:bg-neutral-800 transition {{ request()->routeIs('cart') ? 'text-[#C8102E] dark:text-[#C8102E] bg-red-50 dark:bg-red-950/30' : '' }}">
+                    <a href="{{ route('cart') }}" title="Keranjang Belanja" class="relative p-2.5 rounded-full transition {{ $isCartActive ? 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40' : 'text-neutral-700 dark:text-neutral-300 hover:text-[#C8102E] dark:hover:text-[#C8102E] hover:bg-neutral-100 dark:hover:bg-neutral-800' }}">
                         <i class="fa-solid fa-cart-shopping text-xl"></i>
                         <span class="gaspro-cart-badge absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-[#C8102E] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">{{ array_sum(array_column($initialCart, 'qty')) }}</span>
                     </a>
@@ -288,20 +313,21 @@
         </div>
 
         <!-- Mobile Sub-Menu -->
-        <div class="lg:hidden border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#121214] px-4 py-2.5 flex items-center justify-around text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-            <a href="{{ route('home') }}" class="hover:text-[#C8102E] {{ request()->routeIs('home') ? 'text-[#C8102E]' : '' }}">Beranda</a>
-            <a href="{{ route('products.index') }}" class="hover:text-[#C8102E] {{ request()->routeIs('products.*') ? 'text-[#C8102E]' : '' }}">Katalog</a>
-            <a href="{{ route('b2b') }}" class="hover:text-[#C8102E] {{ request()->routeIs('b2b') ? 'text-[#C8102E]' : '' }}">B2B</a>
-            <a href="{{ route('wishlist') }}" class="hover:text-[#C8102E] flex items-center gap-1 {{ request()->routeIs('wishlist') ? 'text-[#C8102E]' : '' }}">
+        <div class="lg:hidden border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#121214] px-3 py-2 flex items-center justify-around gap-1 overflow-x-auto text-xs font-semibold">
+            <a id="nav-mobile-home" href="{{ route('home') }}" class="px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 {{ $isHomeActive ? $mobileActiveClass : $mobileInactiveClass }}">Beranda</a>
+            <a id="nav-mobile-products" href="{{ route('products.index') }}" class="px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 {{ $isCatalogActive ? $mobileActiveClass : $mobileInactiveClass }}">Katalog</a>
+            <a id="nav-mobile-pk" href="{{ route('product-knowledge.index') }}" onclick="smoothScrollToProductKnowledge(event)" class="px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 {{ $isKnowledgeActive ? $mobileActiveClass : $mobileInactiveClass }}">Product Knowledge</a>
+            <a id="nav-mobile-b2b" href="{{ route('b2b') }}" class="px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 {{ $isB2bActive ? $mobileActiveClass : $mobileInactiveClass }}">B2B</a>
+            <a href="{{ route('wishlist') }}" class="px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 flex items-center gap-1 {{ $isWishlistActive ? $mobileActiveClass : $mobileInactiveClass }}">
                 <span>Favorit</span>
                 <span class="gaspro-wishlist-badge text-[10px] bg-[#C8102E] text-white rounded-full px-1.5 py-0.2">{{ count($initialWishlist) }}</span>
             </a>
-            <a href="{{ route('user.profile') }}" class="hover:text-[#C8102E] {{ request()->routeIs('user.profile') ? 'text-[#C8102E]' : '' }}">Profil</a>
+            <a href="{{ route('user.profile') }}" class="px-2.5 py-1 rounded-lg transition whitespace-nowrap shrink-0 {{ $isProfileActive ? $mobileActiveClass : $mobileInactiveClass }}">Profil</a>
         </div>
     </header>
 
     <!-- Main Content Area -->
-    <main class="flex-1">
+    <main class="flex-1 gaspro-page-content">
         @yield('content')
     </main>
 
@@ -627,7 +653,32 @@
             if (menu && wrapper && !wrapper.contains(e.target)) menu.classList.add('hidden');
         });
 
-        // ── Smooth scroll to #product-knowledge (cross-page aware) ──
+        // ── Smooth scroll to #product-knowledge & sync home section active highlight ──
+        function setHomeNavHighlight(isPkFocused) {
+            const deskHome = document.getElementById('nav-desktop-home');
+            const deskPk   = document.getElementById('nav-desktop-pk');
+            const mobHome  = document.getElementById('nav-mobile-home');
+            const mobPk    = document.getElementById('nav-mobile-pk');
+
+            const dActive   = ['text-red-600', 'dark:text-red-500', 'font-bold', 'border-red-600'];
+            const dInactive = ['text-neutral-700', 'dark:text-neutral-300', 'border-transparent'];
+            const mActive   = ['bg-red-50', 'text-red-600', 'font-bold', 'border-red-200', 'dark:bg-red-950/40', 'dark:text-red-400', 'dark:border-red-900/50'];
+            const mInactive = ['text-neutral-700', 'dark:text-neutral-300', 'border-transparent'];
+
+            if (deskHome && deskPk) {
+                deskHome.classList.remove(...(isPkFocused ? dActive : dInactive));
+                deskHome.classList.add(...(isPkFocused ? dInactive : dActive));
+                deskPk.classList.remove(...(isPkFocused ? dInactive : dActive));
+                deskPk.classList.add(...(isPkFocused ? dActive : dInactive));
+            }
+            if (mobHome && mobPk) {
+                mobHome.classList.remove(...(isPkFocused ? mActive : mInactive));
+                mobHome.classList.add(...(isPkFocused ? mInactive : mActive));
+                mobPk.classList.remove(...(isPkFocused ? mInactive : mActive));
+                mobPk.classList.add(...(isPkFocused ? mActive : mInactive));
+            }
+        }
+
         function smoothScrollToProductKnowledge(event) {
             const homeUrl = '{{ route('home') }}';
             const isOnHome = window.location.pathname === new URL(homeUrl).pathname;
@@ -636,8 +687,8 @@
                 event.preventDefault();
                 section.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 history.pushState(null, '', '#product-knowledge');
+                setHomeNavHighlight(true);
             }
-            // Else: browser navigates to home#product-knowledge naturally (scroll-smooth on <html> handles it)
         }
 
         // ── Navbar Search Dropdown ──
@@ -729,8 +780,22 @@
         document.addEventListener('DOMContentLoaded', function() {
             updateThemeIcon();
             window.GasproStore.updateBadges();
+
+            const pkSection = document.getElementById('product-knowledge');
+            if (pkSection && 'IntersectionObserver' in window) {
+                if (window.location.hash === '#product-knowledge') {
+                    setHomeNavHighlight(true);
+                }
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        setHomeNavHighlight(entry.isIntersecting);
+                    });
+                }, { threshold: 0.35 });
+                observer.observe(pkSection);
+            }
         });
     </script>
+    <script src="{{ asset('js/gaspro-transitions.js') }}?v=2" defer></script>
     @stack('scripts')
 </body>
 </html>

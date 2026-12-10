@@ -1,0 +1,103 @@
+/* GaSPro Smooth Page Transitions & View Transitions API */
+html {
+    scroll-behavior: smooth;
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: gasproRootFadeOut 200ms ease-out both;
+}
+
+::view-transition-new(root) {
+    animation: gasproRootFadeIn 200ms ease-out both;
+}
+
+@keyframes gasproRootFadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes gasproRootFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Keep primary navbar rock-steady during page transition */
+.gaspro-main-navbar {
+    view-transition-name: main-navbar;
+}
+
+::view-transition-group(main-navbar) {
+    z-index: 9990;
+    animation-duration: 200ms;
+    animation-timing-function: ease-out;
+}
+
+/* Top Navigation Progress Bar */
+#gaspro-nav-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: linear-gradient(90deg, #dc2626 0%, #ef4444 65%, #b91c1c 100%);
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.55);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out;
+}
+
+#gaspro-nav-progress.is-active {
+    opacity: 1;
+}
+
+/* Smooth Content Entrance */
+@keyframes gasproContentEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.gaspro-page-content {
+    animation: gasproContentEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    @view-transition {
+        navigation: none;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    ::view-transition-group(main-navbar),
+    .gaspro-page-content {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+
+    #gaspro-nav-progress {
+        transition: none !important;
+    }
+}

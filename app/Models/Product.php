@@ -18,6 +18,7 @@ class Product extends Model
         'nama_produk',
         'slug',
         'ukuran',
+        'berat',
         'harga',
         'stok',
         'gambar',
@@ -33,6 +34,7 @@ class Product extends Model
         return [
             'harga'       => 'decimal:2',
             'stok'        => 'integer',
+            'berat'       => 'integer',
             'status_aktif'=> 'boolean',
             'spesifikasi' => 'array',
         ];

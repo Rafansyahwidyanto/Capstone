@@ -10,12 +10,13 @@
         $id = $product->id_produk ?? $product['id_produk'] ?? $product['id'];
         $name = $product->nama_produk ?? $product['nama_produk'] ?? $product['name'];
         $categoryId = $product->id_kategori ?? ($product['id_kategori'] ?? null);
-        $size = $product->ukuran ?? ($product['size'] ?? '1 Liter');
+        $size = $product->ukuran ?? ($product['size'] ?? 'KLG');
+        $weight = (int) ($product->berat ?? ($product['berat'] ?? 500));
         $price = (float) ($product->harga ?? $product['price']);
         $stock = (int) ($product->stok ?? $product['stock']);
         $deskripsi = $product->deskripsi ?? ($product['deskripsi'] ?? '');
         $isAktif = isset($product->status_aktif) ? $product->status_aktif : (($product['status'] ?? 'Aktif') === 'Aktif');
-        $img = $product->image ?: ($product->gambar ?: 'products/01_Carburator-Cleaner.jpg');
+        $img = $product->image ?: ($product->gambar ?: 'products/01_AC_Cleaner_250ML.jpg');
         $cleanImg = ltrim(str_replace('storage/', '', $img), '/');
     @endphp
 
@@ -79,15 +80,20 @@
                 </div>
 
                 <div class="space-y-1">
-                    <label for="size" class="text-xs font-bold text-slate-800">Ukuran Kemasan</label>
+                    <label for="size" class="text-xs font-bold text-slate-800">Satuan Kemasan (KLG / BTL / GL)</label>
                     <input type="text" id="size" name="size" value="{{ old('size', $size) }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm outline-none focus:border-[#C8102E]">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="space-y-1">
-                    <label for="price" class="text-xs font-bold text-slate-800">Harga Jual Resmi (Rp) *</label>
+                    <label for="price" class="text-xs font-bold text-slate-800">Harga Jual Online (Rp) *</label>
                     <input type="number" id="price" name="price" value="{{ old('price', (int)$price) }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm outline-none focus:border-[#C8102E]">
+                </div>
+
+                <div class="space-y-1">
+                    <label for="berat" class="text-xs font-bold text-slate-800">Berat Kemasan (gram) *</label>
+                    <input type="number" id="berat" name="berat" value="{{ old('berat', $weight) }}" required min="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm outline-none focus:border-[#C8102E]">
                 </div>
 
                 <div class="space-y-1">

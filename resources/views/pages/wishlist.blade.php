@@ -95,12 +95,11 @@
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400">Stok Tersedia</span>
                         <span class="text-[10px] text-neutral-400 dark:text-zinc-400">${item.category || 'Automotive Care'}</span>
                     </div>
-                    <h3 class="font-bold text-base text-neutral-900 dark:text-white group-hover:text-[#C8102E] transition cursor-pointer" onclick="window.location='{{ url('/products') }}/${item.slug || 'super-coolant'}'">
+                    <h3 class="font-bold text-base text-neutral-900 dark:text-white group-hover:text-[#C8102E] transition cursor-pointer" onclick="window.location='{{ url('/products') }}/${item.slug || 'radiator-coolant-red-4-ltr-dashoch'}'">
                         ${item.name}
                     </h3>
                     <div class="flex items-baseline justify-center sm:justify-start gap-2">
-                        <span class="text-lg font-black text-[#111111] dark:text-white">Rp ${(item.price || 45000).toLocaleString('id-ID')}</span>
-                        <span class="text-xs text-neutral-400 dark:text-zinc-500 line-through">Rp ${((item.price || 45000) * 1.2).toLocaleString('id-ID')}</span>
+                        <span class="text-lg font-black text-[#111111] dark:text-white">Rp ${(item.price || 75000).toLocaleString('id-ID')}</span>
                     </div>
                     <div class="pt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
                         <!-- Tombol Pindah ke Keranjang (Requirement 4.2) -->
@@ -108,7 +107,7 @@
                             <i class="fa-solid fa-cart-plus"></i>
                             <span>Pindah ke Keranjang</span>
                         </button>
-                        <a href="{{ url('/products') }}/${item.slug || 'super-coolant'}" class="p-2 rounded-lg border border-neutral-200 dark:border-zinc-700 hover:border-neutral-400 text-neutral-600 dark:text-zinc-400 text-xs transition" title="Lihat Detail">
+                        <a href="{{ url('/products') }}/${item.slug || 'radiator-coolant-red-4-ltr-dashoch'}" class="p-2 rounded-lg border border-neutral-200 dark:border-zinc-700 hover:border-neutral-400 text-neutral-600 dark:text-zinc-400 text-xs transition" title="Lihat Detail">
                             <i class="fa-regular fa-eye"></i>
                         </a>
                         <!-- Tombol Hapus Sampah (Requirement 4.1) -->

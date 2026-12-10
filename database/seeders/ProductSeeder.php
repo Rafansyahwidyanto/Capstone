@@ -2,190 +2,343 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ProductSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
-     * Integrasi 25 Foto Produk GaSPro (Tanpa Rename File) menggunakan updateOrCreate.
-     * Tidak menimpa harga produk yang sudah ada di database.
+     * Seeder resmi 18 produk PT. Gaspro Indonesia Sejahtera (merek DASHOCH)
+     * menggunakan Harga Online tanpa me-reset tabel customers, admins, maupun orders.
      */
     public function run(): void
     {
-        $items = [
+        $categories = [
+            ['id_kategori' => 1, 'nama_kategori' => 'Engine Cleaner',    'slug' => 'engine-cleaner'],
+            ['id_kategori' => 2, 'nama_kategori' => 'Brake & Lubricant', 'slug' => 'brake-lubricant'],
+            ['id_kategori' => 3, 'nama_kategori' => 'Coolant & Fluids',  'slug' => 'coolant-fluids'],
+            ['id_kategori' => 4, 'nama_kategori' => 'Car Care & Polish', 'slug' => 'car-care-polish'],
+            ['id_kategori' => 5, 'nama_kategori' => 'Fuel Treatment',    'slug' => 'fuel-treatment'],
+        ];
+
+        $products = [
             [
-                'file'    => '01_Carburator-Cleaner.jpg',
-                'name'    => 'GaSPro Carburator Cleaner',
-                'keyword' => 'Carburattor',
-                'id'      => 1,
+                'id_produk' => 1,
+                'id_kategori' => 4,
+                'nama_produk' => 'AC Cleaner 250 ML - DASHOCH',
+                'slug' => 'ac-cleaner-250-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 300,
+                'harga' => 75000,
+                'stok' => 50,
+                'file' => '01_AC_Cleaner_250ML.jpg',
+                'deskripsi' => 'Cairan aerosol pembersih evaporator dan saluran AC mobil formula aktif DASHOCH (250 ML). Efektif mengangkat debu, lendir mikroba, jamur, dan bau apek pada kisi-kisi AC agar hembusan udara kabin kembali segar, higienis, dan dingin optimal.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '250 ML', 'Satuan Kemasan' => 'KLG (Kaleng Aerosol)', 'Berat Pengiriman' => '300 gram', 'Aplikasi' => 'Evaporator & Saluran AC Mobil'],
+                'panduan_penggunaan' => "1. Matikan mesin dan sistem AC kendaraan.\n2. Kocok kaleng selama 15 detik, pasang selang ekstensi.\n3. Semprotkan ke dalam kisi-kisi kisi saluran udara atau evaporator.\n4. Diamkan 10–15 menit lalu nyalakan kipas AC posisi maksimal dengan jendela terbuka.",
             ],
             [
-                'file'    => '02_Rubber-Sealent.jpg',
-                'name'    => 'GaSPro Rubber Sealant',
-                'keyword' => 'Rubber Sealent',
-                'id'      => 2,
+                'id_produk' => 2,
+                'id_kategori' => 4,
+                'nama_produk' => 'Black to Black 100 ML - DASHOCH',
+                'slug' => 'black-to-black-100-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 150,
+                'harga' => 35000,
+                'stok' => 50,
+                'file' => '02_Black_to_Black_100ML.jpg',
+                'deskripsi' => 'Penghitam dan pelindung trim plastik eksterior serta bagian berbahan karet atau vinyl yang memudar akibat paparan sinar UV dan hujan. Kemasan praktis 100 ML dengan hasil hitam pekat natural dan efek hidrofobik tahan lama.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '100 ML', 'Satuan Kemasan' => 'KLG (Kaleng)', 'Berat Pengiriman' => '150 gram', 'Aplikasi' => 'Trim Plastik, Spakbor & Karet Eksterior'],
+                'panduan_penggunaan' => "1. Bersihkan dan keringkan panel trim yang akan dirawat.\n2. Tuang secukupnya ke aplikator spons bersih.\n3. Oleskan merata mengikuti kontur plastik/karet.\n4. Biarkan meresap selama 5 menit lalu lap sisa berlebih dengan kain mikrofiber.",
             ],
             [
-                'file'    => '03_Brake-Part-Cleaner.jpg',
-                'name'    => 'GaSPro Brake Part Cleaner',
-                'keyword' => 'Brake Part Cleaner',
-                'id'      => 3,
+                'id_produk' => 3,
+                'id_kategori' => 2,
+                'nama_produk' => 'Brake Part Cleaner 500 ML - DASHOCH',
+                'slug' => 'brake-part-cleaner-500-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 550,
+                'harga' => 60000,
+                'stok' => 50,
+                'file' => '03_Brake_Part_Cleaner_500ML.jpg',
+                'deskripsi' => 'Pembersih komponen sistem pengereman berkecepatan penguapan tinggi (fast-evaporating) isi 500 ML. Menghilangkan minyak rem, oli, gemuk, dan debu kampas rem dari cakram, kaliper, serta tromol tanpa meninggalkan residu.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '500 ML', 'Satuan Kemasan' => 'KLG (Kaleng Aerosol)', 'Berat Pengiriman' => '550 gram', 'Aplikasi' => 'Cakram, Tromol & Kaliper Rem'],
+                'panduan_penggunaan' => "1. Semprotkan langsung pada piringan cakram, kampas, atau kaliper rem dalam kondisi dingin.\n2. Biarkan cairan mengalir membawa kotoran dan minyak rem.\n3. Keringkan secara alami selama beberapa detik sebelum perakitan kembali.",
             ],
             [
-                'file'    => '04_Penetrating-Oil-400ml.jpg',
-                'name'    => 'GaSPro Penetrating Oil 400ml',
-                'keyword' => 'Penetrating Oil 400ml',
-                'id'      => 4,
+                'id_produk' => 4,
+                'id_kategori' => 1,
+                'nama_produk' => 'Catalytic Liquid 250 ML - DASHOCH',
+                'slug' => 'catalytic-liquid-250-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 300,
+                'harga' => 72000,
+                'stok' => 50,
+                'file' => '04_Catalytic_Liquid_250ML.jpg',
+                'deskripsi' => 'Cairan pembersih catalytic converter dan sistem gas buang DASHOCH (250 ML) dengan formula pelarut endapan jelaga dan residu pembakaran pada sensor oksigen serta honeycomb catalytic tanpa perlu pembongkaran knalpot.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '250 ML', 'Satuan Kemasan' => 'KLG (Kaleng)', 'Berat Pengiriman' => '300 gram', 'Aplikasi' => 'Catalytic Converter & Sensor Gas Buang'],
+                'panduan_penggunaan' => "1. Tuangkan ke tangki bahan bakar sebelum pengisian BBM penuh, atau gunakan alat infus khusus bengkel.\n2. Jalankan kendaraan pada putaran normal selama 15–20 menit agar aliran pembersih bekerja optimal pada sistem buang.",
             ],
             [
-                'file'    => '05_Catalityc-Cleaner.jpg',
-                'name'    => 'GaSPro Catalytic Cleaner',
-                'keyword' => 'Catalitiyc Cleaner',
-                'id'      => 5,
+                'id_produk' => 5,
+                'id_kategori' => 1,
+                'nama_produk' => 'Carbon Cleaner 250 ML - DASHOCH',
+                'slug' => 'carbon-cleaner-250-ml-dashoch',
+                'ukuran' => 'BTL',
+                'berat' => 300,
+                'harga' => 35000,
+                'stok' => 50,
+                'file' => '05_Carbon_Cleaner_250ML.jpg',
+                'deskripsi' => 'Cairan carbon cleaner kemasan botol 250 ML untuk melunakkan dan melarutkan kerak karbon membandel pada kepala piston, katup, dan ruang bakar mesin sehingga kompresi, respons akselerasi, dan efisiensi bahan bakar kembali optimal.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '250 ML', 'Satuan Kemasan' => 'BTL (Botol)', 'Berat Pengiriman' => '300 gram', 'Aplikasi' => 'Ruang Bakar & Kepala Piston'],
+                'panduan_penggunaan' => "1. Lepas busi pada kondisi mesin hangat.\n2. Tuangkan Carbon Cleaner secukupnya ke tiap lubang silinder.\n3. Diamkan 10–15 menit agar kerak terurai, lalu sedot sisa cairan hingga bersih menggunakan alat vakum sebelum memasang busi kembali.",
             ],
             [
-                'file'    => '06_All-Purpose-Silicone.jpg',
-                'name'    => 'GaSPro All Purpose Silicone',
-                'keyword' => 'All Purpose Silicone',
-                'id'      => 6,
+                'id_produk' => 6,
+                'id_kategori' => 5,
+                'nama_produk' => 'Diesel Purging 250 ML - DASHOCH',
+                'slug' => 'diesel-purging-250-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 300,
+                'harga' => 75000,
+                'stok' => 50,
+                'file' => '06_Diesel_Purging_250ML.jpg',
+                'deskripsi' => 'Cairan pembersih intensif jalur bahan bakar mesin diesel DASHOCH (250 ML) untuk melarutkan deposit gum, varnish, dan karbon pada pompa injeksi serta nosel injektor common-rail maupun konvensional guna mengurangi asap hitam dan getaran mesin.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '250 ML', 'Satuan Kemasan' => 'KLG (Kaleng)', 'Berat Pengiriman' => '300 gram', 'Aplikasi' => 'Injektor & Pompa Bahan Bakar Diesel'],
+                'panduan_penggunaan' => "1. Hubungkan selang supply dan return bahan bakar mesin diesel ke tabung alat purging.\n2. Nyalakan mesin dalam kondisi idle hingga cairan bekerja meluruhkan kerak di ruang bakar & nosel.\n3. Sambungkan kembali saluran BBM standar setelah selesai.",
             ],
             [
-                'file'    => '07_Air-Intake-Cleaner-Diesel.jpg',
-                'name'    => 'GaSPro Air Intake Cleaner Diesel',
-                'keyword' => 'Air Intake Cleaner Diesel',
-                'id'      => 7,
+                'id_produk' => 7,
+                'id_kategori' => 1,
+                'nama_produk' => 'Engine Flush 250 ML - DASHOCH',
+                'slug' => 'engine-flush-250-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 300,
+                'harga' => 32000,
+                'stok' => 50,
+                'file' => '07_Engine_Flush_250ML.jpg',
+                'deskripsi' => 'Pembersih interior pelumasan mesin sebelum penggantian oli (250 ML). Melarutkan endapan lumpur oli (sludge), kerak oli teroksidasi, dan kotoran di saluran oli tanpa merusak seal karet atau komponen internal mesin.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '250 ML', 'Satuan Kemasan' => 'KLG (Kaleng)', 'Berat Pengiriman' => '300 gram', 'Aplikasi' => 'Karter & Saluran Oli Mesin Bensin/Diesel'],
+                'panduan_penggunaan' => "1. Tuangkan seluruh isi kaleng ke lubang pengisian oli lama sesaat sebelum ganti oli.\n2. Nyalakan mesin dalam posisi idle selama 10–15 menit (jangan digas tinggi).\n3. Matikan mesin, kuras oli lama hingga tuntas, ganti filter oli dan isi oli baru.",
             ],
             [
-                'file'    => '08_AC-Cleaner.jpg',
-                'name'    => 'GaSPro AC Cleaner',
-                'keyword' => 'AC Cleaner',
-                'id'      => 8,
+                'id_produk' => 8,
+                'id_kategori' => 5,
+                'nama_produk' => 'Fuel Injector Cleaner Diesel 250 ML - DASHOCH',
+                'slug' => 'fuel-injector-cleaner-diesel-250-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 300,
+                'harga' => 51300,
+                'stok' => 50,
+                'file' => '08_Fuel_Injector_Cleaner_Diesel_250ML.jpg',
+                'deskripsi' => 'Aditif pembersih injektor bahan bakar diesel 250 ML untuk membersihkan endapan karbon mikro pada lubang nosel injektor diesel, memaksimalkan pola pengabutan solar, dan menjaga performa pembakaran mesin diesel tetap bertenaga.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '250 ML', 'Satuan Kemasan' => 'KLG (Kaleng)', 'Berat Pengiriman' => '300 gram', 'Aplikasi' => 'Tangki & Sistem Injeksi Mesin Diesel'],
+                'panduan_penggunaan' => "1. Buka tutup tangki bahan bakar diesel.\n2. Tuangkan 1 kaleng (250 ML) sebelum mengisi tangki solar penuh (40–60 liter).\n3. Gunakan berkala setiap 5.000 km untuk menjaga kebersihan nosel injektor.",
             ],
             [
-                'file'    => '09_Anti-Tikus.jpg',
-                'name'    => 'GaSPro Anti Tikus',
-                'keyword' => 'Anti Tikus',
-                'id'      => 9,
+                'id_produk' => 9,
+                'id_kategori' => 5,
+                'nama_produk' => 'Fuel Injector Cleaner Gasoline 250 ML - DASHOCH',
+                'slug' => 'fuel-injector-cleaner-gasoline-250-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 300,
+                'harga' => 51500,
+                'stok' => 50,
+                'file' => '09_Fuel_Injector_Cleaner_Gasoline_250ML.jpg',
+                'deskripsi' => 'Formula pembersih sistem injeksi bahan bakar mesin bensin (250 ML). Membantu membersihkan kerak pada ujung injektor dan katup hisap sehingga suplai bensin presisi, tarikan mesin halus, dan konsumsi BBM lebih hemat.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '250 ML', 'Satuan Kemasan' => 'KLG (Kaleng)', 'Berat Pengiriman' => '300 gram', 'Aplikasi' => 'Tangki & Sistem Injeksi Mesin Bensin'],
+                'panduan_penggunaan' => "1. Tuangkan langsung 1 kaleng (250 ML) ke dalam tangki bahan bakar bensin sesaat sebelum pengisian BBM penuh (kapasitas 40–60 liter).\n2. Aman digunakan secara berkala tiap 5.000 km.",
             ],
             [
-                'file'    => '10_Super-Engine-Conditioner.jpg',
-                'name'    => 'GaSPro Super Engine Conditioner',
-                'keyword' => 'Super Engine Conditioner',
-                'id'      => 10,
+                'id_produk' => 10,
+                'id_kategori' => 4,
+                'nama_produk' => 'Magic Foam / Tire Shine Aerosol 400 ML - DASHOCH',
+                'slug' => 'magic-foam-tire-shine-aerosol-400-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 450,
+                'harga' => 70000,
+                'stok' => 50,
+                'file' => '10_Magic_Foam___Tire_Shine_Aerosol_400ML.jpg',
+                'deskripsi' => 'Busa pembersih dan pengkilap dinding ban mobil maupun motor dalam kemasan aerosol 400 ML. Praktis menghilangkan kotoran sekaligus memberikan kilau hitam basah dan lapisan proteksi karet ban agar tidak mudah getas atau retak.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '400 ML', 'Satuan Kemasan' => 'KLG (Kaleng Aerosol)', 'Berat Pengiriman' => '450 gram', 'Aplikasi' => 'Dinding Ban & Karet Kendaraan'],
+                'panduan_penggunaan' => "1. Kocok kaleng dengan baik sebelum digunakan.\n2. Semprotkan busa secara merata pada permukaan dinding samping ban dengan jarak 15–20 cm.\n3. Diamkan hingga busa pecah dan kering alami selama ±5 menit tanpa perlu dibilas.",
             ],
             [
-                'file'    => '11_Injector-Cleaner-Gasoline.jpg',
-                'name'    => 'GaSPro Injector Cleaner Gasoline',
-                'keyword' => 'Injector Cleaner Gasoline',
-                'id'      => 11,
+                'id_produk' => 11,
+                'id_kategori' => 2,
+                'nama_produk' => 'Penetrating Oil 150 ML - DASHOCH',
+                'slug' => 'penetrating-oil-150-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 200,
+                'harga' => 35000,
+                'stok' => 50,
+                'file' => '11_Penetrating_Oil_150ML.jpg',
+                'deskripsi' => 'Pelumas penetrasi cepat kemasan ringkas 150 ML yang meresap hingga ke celah sempit ulir baut berkarat, engsel, rantai, maupun komponen mekanis macet serta mengusir kelembapan dan melindungi logam dari korosi.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '150 ML', 'Satuan Kemasan' => 'KLG (Kaleng Aerosol)', 'Berat Pengiriman' => '200 gram', 'Aplikasi' => 'Baut Berkarat, Engsel & Mekanis Logam'],
+                'panduan_penggunaan' => "1. Kocok kaleng dan arahkan nosel ke bagian baut, mur, atau engsel yang macet.\n2. Semprotkan merata dan diamkan 2–5 menit agar formula menembus lapisan karat sebelum melepas baut.",
             ],
             [
-                'file'    => '12_Water-Remover-Gasoline.jpg',
-                'name'    => 'GaSPro Water Remover Gasoline',
-                'keyword' => 'Water Remover Gasoline',
-                'id'      => 12,
+                'id_produk' => 12,
+                'id_kategori' => 3,
+                'nama_produk' => 'Radiator Coolant Red 4 LTR - DASHOCH',
+                'slug' => 'radiator-coolant-red-4-ltr-dashoch',
+                'ukuran' => 'GL',
+                'berat' => 4200,
+                'harga' => 85000,
+                'stok' => 50,
+                'file' => '12_Radiator_Coolant_Red_4LTR.jpg',
+                'deskripsi' => 'Cairan pendingin radiator siap pakai berwarna merah dalam kemasan galon ekonomis 4 Liter (GL). Diformulasikan untuk menstabilkan suhu kerja mesin, menaikkan titik didih sistem pendingin, serta mencegah karat dan kerak pada radiator aluminium maupun besi.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '4 LTR (4 Liter)', 'Satuan Kemasan' => 'GL (Galon)', 'Berat Pengiriman' => '4.200 gram', 'Aplikasi' => 'Sistem Radiator Mobil, Truk & Alat Berat'],
+                'panduan_penggunaan' => "1. Pastikan mesin dan tutup radiator dalam keadaan dingin total.\n2. Kuras cairan radiator lama hingga bersih, lalu tuangkan langsung Radiator Coolant Red 4 LTR tanpa perlu dicampur air biasa.\n3. Periksa ketinggian tangki reservoir setelah mesin dihidupkan beberapa menit.",
             ],
             [
-                'file'    => '13_Injector-Cleaner-Diesel.jpg',
-                'name'    => 'GaSPro Injector Cleaner Diesel',
-                'keyword' => 'Injector Cleaner Diesel',
-                'id'      => 13,
+                'id_produk' => 13,
+                'id_kategori' => 2,
+                'nama_produk' => 'Rust Remover 250 ML - DASHOCH',
+                'slug' => 'rust-remover-250-ml-dashoch',
+                'ukuran' => 'BTL',
+                'berat' => 300,
+                'harga' => 48500,
+                'stok' => 50,
+                'file' => '13_Rust_Remover_250ML.jpg',
+                'deskripsi' => 'Cairan peluruh karat kemasan botol 250 ML yang efektif mengangkat noda oksidasi dan karat membandel pada besi, baja, velg, bagian kolong sasis, dan perkakas bengkel secara bersih dan cepat.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '250 ML', 'Satuan Kemasan' => 'BTL (Botol)', 'Berat Pengiriman' => '300 gram', 'Aplikasi' => 'Komponen Besi, Baut & Perkakas Berkarat'],
+                'panduan_penggunaan' => "1. Bersihkan lumpur/debu kasar pada permukaan logam.\n2. Oleskan atau rendam bagian berkarat dengan Rust Remover.\n3. Diamkan 5–10 menit, sikat ringan, lalu bilas dengan air dan keringkan sebelum dilapisi pelindung.",
             ],
             [
-                'file'    => '14_Engine-Flush.jpg',
-                'name'    => 'GaSPro Engine Flush',
-                'keyword' => 'Engine Flush',
-                'id'      => 14,
+                'id_produk' => 14,
+                'id_kategori' => 4,
+                'nama_produk' => 'Snow Wash 400 ML - DASHOCH',
+                'slug' => 'snow-wash-400-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 450,
+                'harga' => 50000,
+                'stok' => 50,
+                'file' => '14_Snow_Wash_400ML.jpg',
+                'deskripsi' => 'Konsentrat shampo cuci salju busa tebal kemasan 400 ML berformula pH seimbang yang aman untuk pernis cat mobil/motor. Mengangkat lumpur jalanan dan debu berminyak secara lembut tanpa mengikis lapisan wax atau coating.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '400 ML', 'Satuan Kemasan' => 'KLG (Kaleng)', 'Berat Pengiriman' => '450 gram', 'Aplikasi' => 'Bodi Mobil, Motor & Kaca Kendaraan'],
+                'panduan_penggunaan' => "1. Bilas bodi kendaraan dengan air bersih untuk menjatuhkan pasir kasar.\n2. Campurkan Snow Wash dengan air sesuai takaran di tabung foam lance atau ember.\n3. Aplikasikan busa dari atas ke bawah, gosok dengan wash mitt lembut, lalu bilas dan keringkan.",
             ],
             [
-                'file'    => '15_Water-Remover-Diesel.jpg',
-                'name'    => 'GaSPro Water Remover Diesel',
-                'keyword' => 'Water Remover Diesel',
-                'id'      => 15,
+                'id_produk' => 15,
+                'id_kategori' => 2,
+                'nama_produk' => 'Spray Grease 150 ML - DASHOCH',
+                'slug' => 'spray-grease-150-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 200,
+                'harga' => 30000,
+                'stok' => 50,
+                'file' => '15_Spray_Grease_150ML.jpg',
+                'deskripsi' => 'Pelumas gemuk semprot berdaya lekat tinggi dalam kemasan 150 ML. Tahan terhadap tekanan gesekan tinggi, percikan air, dan panas berlebih—ideal untuk engsel pintu mobil, rel jok, pengunci kap, serta gear terbuka.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '150 ML', 'Satuan Kemasan' => 'KLG (Kaleng Aerosol)', 'Berat Pengiriman' => '200 gram', 'Aplikasi' => 'Engsel Pintu, Rantai, Rel Jok & Gear'],
+                'panduan_penggunaan' => "1. Bersihkan debu lama di area engsel/gear.\n2. Kocok kaleng, lalu semprotkan tipis merata ke titik gesek mekanis.\n3. Gerakkan engsel/komponen agar pelumas melapisi permukaan secara sempurna.",
             ],
             [
-                'file'    => '16_Spray-Grease.jpg',
-                'name'    => 'GaSPro Spray Grease',
-                'keyword' => 'Spray Grease',
-                'id'      => 16,
+                'id_produk' => 16,
+                'id_kategori' => 4,
+                'nama_produk' => 'Water Spot Remover 300 ML - DASHOCH',
+                'slug' => 'water-spot-remover-300-ml-dashoch',
+                'ukuran' => 'BTL',
+                'berat' => 350,
+                'harga' => 59250,
+                'stok' => 50,
+                'file' => '16_Water_Spot_Remover_300ML.jpg',
+                'deskripsi' => 'Cairan penghilang jamur kaca dan bercak kerak mineral air (waterspot) isi 300 ML pada bodi cat maupun kaca kendaraan. Mengembalikan kejernihan pandangan saat berkendara malam hari atau hujan tanpa merusak lapisan kaca.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '300 ML', 'Satuan Kemasan' => 'BTL (Botol)', 'Berat Pengiriman' => '350 gram', 'Aplikasi' => 'Kaca Mobil & Permukaan Bodi Berjamur Air'],
+                'panduan_penggunaan' => "1. Parkir kendaraan di tempat teduh dan pastikan permukaan kaca bersih serta sejuk.\n2. Teteskan pada kain mikrofiber bersih dan gosok per bagian kecil dengan gerakan memutar.\n3. Segera bilas bersih dengan air dan lap kering.",
             ],
             [
-                'file'    => '17_Penetrating-Oil-150ml.jpg',
-                'name'    => 'GaSPro Penetrating Oil 150ml',
-                'keyword' => 'Penetrating Oil 150ml',
-                'id'      => 17,
+                'id_produk' => 17,
+                'id_kategori' => 1,
+                'nama_produk' => 'Carburator Cleaner (Throttle) 500 ML - DASHOCH',
+                'slug' => 'carburator-cleaner-throttle-500-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 550,
+                'harga' => 54100,
+                'stok' => 50,
+                'file' => '17_Carburator_Cleaner__Throttle_500ML.jpg',
+                'deskripsi' => 'Cairan semprot pembersih karburator dan throttle body bertekanan tinggi kemasan jumbo 500 ML. Efektif menyingkirkan getah varnish, oli bekas, dan endapan karbon di ventilasi butterfly valve agar putaran idle tetap stabil dan respons gas ringan.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '500 ML', 'Satuan Kemasan' => 'KLG (Kaleng Aerosol)', 'Berat Pengiriman' => '550 gram', 'Aplikasi' => 'Throttle Body, Karburator & Choke Valve'],
+                'panduan_penggunaan' => "1. Lepaskan saluran selang udara menuju throttle body / karburator.\n2. Semprotkan langsung ke bagian kupu-kupu throttle, spuyer, dan dinding saluran hisap.\n3. Bersihkan residu terlarut dengan kain bersih tanpa merusak sensor elektronik.",
             ],
             [
-                'file'    => '18_Brake-Fluid-DOT4.jpg',
-                'name'    => 'GaSPro Brake Fluid DOT 4',
-                'keyword' => 'Brake Fluid DOT4',
-                'id'      => 18,
-            ],
-            [
-                'file'    => '19_Carbon-Cleaner.jpg',
-                'name'    => 'GaSPro Carbon Cleaner',
-                'keyword' => 'Carbon Cleaner',
-                'id'      => 19,
-            ],
-            [
-                'file'    => '20_Wiper-Fluid.jpg',
-                'name'    => 'GaSPro Wiper Fluid',
-                'keyword' => 'Wiper Fluid',
-                'id'      => 20,
-            ],
-            [
-                'file'    => '21_Radiator-Coolant-1L.jpg',
-                'name'    => 'GaSPro Radiator Coolant 1L',
-                'keyword' => 'Radiator Coolant 1 Liter',
-                'id'      => 21,
-            ],
-            [
-                'file'    => '22_Radiator-Coolant-4L.jpg',
-                'name'    => 'GaSPro Radiator Coolant 4L',
-                'keyword' => 'Radiator Coolant 4 Liter',
-                'id'      => 22,
-            ],
-            [
-                'file'    => '23_Brake-Caliper-Grease.jpg',
-                'name'    => 'GaSPro Brake Caliper Grease',
-                'keyword' => 'Brake Caliper Grease',
-                'id'      => 23,
-            ],
-            [
-                'file'    => '24_Air-Accu.jpg',
-                'name'    => 'GaSPro Air Accu',
-                'keyword' => 'Air Accu',
-                'id'      => 24,
-            ],
-            [
-                'file'    => '25_Frista-Cabin-Cleaner.jpg',
-                'name'    => 'GaSPro Frista Cabin Cleaner',
-                'keyword' => 'Frista Cabin Cleaner',
-                'id'      => 25,
+                'id_produk' => 18,
+                'id_kategori' => 5,
+                'nama_produk' => 'Water Remover Diesel 200 ML - DASHOCH',
+                'slug' => 'water-remover-diesel-200-ml-dashoch',
+                'ukuran' => 'KLG',
+                'berat' => 250,
+                'harga' => 50000,
+                'stok' => 50,
+                'file' => '18_Water_Remover_Diesel_200ML.jpg',
+                'deskripsi' => 'Aditif pengikat dan penghilang kandungan air kondensasi pada tangki bahan bakar diesel kemasan 200 ML. Mencegah karat di jalur pompa injeksi solar, menjaga penyalaan mesin tetap mudah, serta meminimalkan risiko tersumbatnya filter solar.',
+                'spesifikasi' => ['Merek' => 'DASHOCH (PT. Gaspro Indonesia Sejahtera)', 'Isi Bersih' => '200 ML', 'Satuan Kemasan' => 'KLG (Kaleng)', 'Berat Pengiriman' => '250 gram', 'Aplikasi' => 'Tangki Solar & Filter Bahan Bakar Diesel'],
+                'panduan_penggunaan' => "1. Tuangkan 1 kaleng (200 ML) ke dalam tangki bahan bakar diesel sesaat sebelum pengisian penuh.\n2. Ideal dipakai setiap 1–2 bulan atau saat musim hujan untuk mencegah kondensasi air di dalam tangki.",
             ],
         ];
 
-        foreach ($items as $item) {
-            $imagePath = 'products/' . $item['file'];
-
-            // Cari produk berdasarkan id atau nama
-            $product = Product::find($item['id']);
-            if (!$product) {
-                $product = Product::where('nama_produk', 'LIKE', '%' . $item['keyword'] . '%')->first();
-            }
-
-            if ($product) {
-                // updateOrCreate agar kolom image dan gambar terisi tanpa menimpa harga yang ada
-                Product::updateOrCreate(
-                    ['id_produk' => $product->id_produk],
+        DB::transaction(function () use ($categories, $products) {
+            foreach ($categories as $cat) {
+                Category::updateOrCreate(
+                    ['id_kategori' => $cat['id_kategori']],
                     [
-                        'image'  => $imagePath,
-                        'gambar' => $imagePath,
+                        'nama_kategori' => $cat['nama_kategori'],
+                        'slug' => $cat['slug'],
                     ]
                 );
             }
+
+            // Bersihkan keranjang / wishlist lama yang merujuk ke produk non-DASHOCH agar tidak error null saat render
+            $legacyIds = DB::table('products')
+                ->where('nama_produk', 'not like', '%DASHOCH%')
+                ->pluck('id_produk')
+                ->all();
+
+            if (!empty($legacyIds)) {
+                DB::table('cart_items')->whereIn('id_produk', $legacyIds)->delete();
+                DB::table('wishlists')->whereIn('id_produk', $legacyIds)->delete();
+            }
+
+            // Remap order_details historis dengan id_produk > 18 (misal id 21 lama) sebelum menghapus baris lama
+            DB::table('order_details')->where('id_produk', '>', 18)->update(['id_produk' => 12]);
+
+            foreach ($products as $item) {
+                $imagePath = 'products/' . $item['file'];
+
+                Product::updateOrCreate(
+                    ['id_produk' => $item['id_produk']],
+                    [
+                        'id_kategori' => $item['id_kategori'],
+                        'nama_produk' => $item['nama_produk'],
+                        'slug' => $item['slug'],
+                        'ukuran' => $item['ukuran'],
+                        'berat' => $item['berat'],
+                        'harga' => $item['harga'],
+                        'stok' => $item['stok'],
+                        'gambar' => $imagePath,
+                        'image' => $imagePath,
+                        'deskripsi' => $item['deskripsi'],
+                        'spesifikasi' => $item['spesifikasi'],
+                        'panduan_penggunaan' => $item['panduan_penggunaan'],
+                        'status_aktif' => true,
+                    ]
+                );
+            }
+
+            // Hapus produk lama di luar ID 1..18 secara aman tanpa menyentuh tabel customers, admins, atau orders
+            Product::whereNotIn('id_produk', range(1, 18))->delete();
+        });
+
+        // Pastikan ID berikutnya dimulai dari 19 saat admin menambah produk baru
+        try {
+            DB::statement('ALTER TABLE products AUTO_INCREMENT = 19');
+        } catch (\Throwable $e) {
+            // Abaikan jika driver bukan MySQL
+        }
+
+        if ($this->command) {
+            $this->command->info('✅ Katalog produk berhasil diperbarui menjadi 18 produk resmi DASHOCH PT. Gaspro Indonesia Sejahtera.');
         }
     }
 }

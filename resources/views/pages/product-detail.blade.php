@@ -11,8 +11,11 @@
         'brake-lubricant'  => 'fa-oil-can',
     ];
     $mainIcon = $icons[$catSlug] ?? 'fa-bottle-droplet';
-    $prodPrice = (int)$product->harga;
-    $prodStriked = (int)($product->harga * 1.18);
+    $prodPrice = (int) $product->harga;
+    $prodWeight = (int) ($product->berat ?? 500);
+    $rawImg = $product->image ?: ($product->gambar ?: 'products/01_AC_Cleaner_250ML.jpg');
+    $cleanImg = ltrim(str_replace('storage/', '', $rawImg), '/');
+    $imgUrl = asset('storage/' . $cleanImg);
     $sku = 'GSP-' . strtoupper(substr($catSlug, 0, 3)) . '-' . str_pad($product->id_produk, 3, '0', STR_PAD_LEFT);
 @endphp
 
@@ -37,24 +40,14 @@
             <!-- Gallery Visual (Left) -->
             <div class="lg:col-span-5 space-y-4">
                 <div class="relative bg-neutral-100 dark:bg-zinc-900 rounded-2xl p-8 aspect-square flex items-center justify-center border border-neutral-200 dark:border-zinc-800 overflow-hidden">
-                    <span class="absolute top-4 left-4 z-10 bg-[#C8102E] text-white text-xs font-black px-2.5 py-1 rounded">PRODUK RESMI GASPRO</span>
+                    <span class="absolute top-4 left-4 z-10 bg-[#C8102E] text-white text-xs font-black px-2.5 py-1 rounded">PRODUK RESMI DASHOCH</span>
                     <div id="main-product-container" class="w-full h-full flex items-center justify-center">
-                        @if ($product->image)
-                            <img id="main-product-image" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->nama_produk }}" class="w-full h-full object-contain transition-all duration-300">
-                        @else
-                            <div id="main-product-icon" class="text-[#C8102E] text-8xl transition-all duration-300">
-                                <i class="fa-solid {{ $mainIcon }}"></i>
-                            </div>
-                        @endif
+                        <img id="main-product-image" src="{{ $imgUrl }}" alt="{{ $product->nama_produk }}" class="w-full h-full object-contain transition-all duration-300">
                     </div>
                 </div>
                 <div class="grid grid-cols-4 gap-3">
-                    <button type="button" onclick="selectGalleryAngle('{{ $product->image ? asset('storage/' . $product->image) : '' }}', '{{ $mainIcon }}', this)" class="gallery-angle-btn bg-red-50 dark:bg-red-950/40 border-2 border-[#C8102E] rounded-xl p-2 aspect-square flex items-center justify-center overflow-hidden transition">
-                        @if ($product->image)
-                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->nama_produk }}" class="w-full h-full object-contain">
-                        @else
-                            <i class="fa-solid {{ $mainIcon }} text-xl text-[#C8102E]"></i>
-                        @endif
+                    <button type="button" onclick="selectGalleryAngle('{{ $imgUrl }}', '{{ $mainIcon }}', this)" class="gallery-angle-btn bg-red-50 dark:bg-red-950/40 border-2 border-[#C8102E] rounded-xl p-2 aspect-square flex items-center justify-center overflow-hidden transition">
+                        <img src="{{ $imgUrl }}" alt="{{ $product->nama_produk }}" class="w-full h-full object-contain">
                     </button>
                     <button type="button" onclick="selectGalleryAngle('', 'shield-halved', this)" class="gallery-angle-btn bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-3 aspect-square flex items-center justify-center text-neutral-500 dark:text-zinc-400 hover:border-[#C8102E] text-2xl transition">
                         <i class="fa-solid fa-shield-halved"></i>
@@ -82,33 +75,32 @@
                         {{ $product->nama_produk }}
                     </h1>
 
-                    <!-- Price Box with Dynamic Update -->
-                    <div class="bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-4 mt-6 flex items-baseline gap-3">
-                        <span id="displayed-price" class="text-3xl font-black text-[#C8102E] font-heading">Rp {{ number_format($prodPrice, 0, ',', '.') }}</span>
-                        <span id="striked-price" class="text-sm text-neutral-400 line-through">Rp {{ number_format($prodStriked, 0, ',', '.') }}</span>
-                        <span id="discount-badge" class="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-[#C8102E] text-xs font-bold">Hemat 18%</span>
+                    <!-- Price Box -->
+                    <div class="bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 rounded-xl p-4 mt-6 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400 block">Harga Online Resmi</span>
+                            <span id="displayed-price" class="text-3xl font-black text-[#C8102E] font-heading">Rp {{ number_format($prodPrice, 0, ',', '.') }}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 text-xs font-bold">
+                            Harga Terverifikasi PT. Gaspro
+                        </span>
                     </div>
 
-                    <!-- Pilih Ukuran Interaktif (Requirement 3.1) -->
+                    <!-- Kemasan & Pembelian B2B -->
                     <div class="mt-6 space-y-2">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">Pilihan Ukuran:</label>
-                        <div class="flex flex-wrap gap-2.5" id="size-options">
-                            <!-- Option 1: Standar (Active by default) -->
-                            <button type="button" onclick="selectProductSize('{{ $product->ukuran ?? '1L' }}', {{ $prodPrice }}, {{ $prodStriked }}, '{{ $sku }}', this)" class="size-btn px-4 py-2.5 rounded-xl border-2 border-[#C8102E] bg-red-50 dark:bg-red-950/40 text-[#C8102E] text-xs font-bold transition shadow-sm">
-                                <i class="fa-solid fa-circle-check mr-1 text-[11px]"></i> {{ $product->ukuran ?? '1 Liter' }} (Ready)
-                            </button>
-                            <!-- Option 2: 5 Liter Galon -->
-                            <button type="button" onclick="selectProductSize('5L', {{ $prodPrice * 4 }}, {{ (int)($prodPrice * 4.6) }}, 'GSP-GLN-005', this)" class="size-btn px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-neutral-700 dark:text-zinc-300 hover:border-[#C8102E] text-xs font-semibold transition">
-                                5 Liter Galon
-                            </button>
-                            <!-- Option 3: Drum 200L B2B -->
-                            <button type="button" onclick="selectProductSize('200L', {{ $prodPrice * 100 }}, {{ (int)($prodPrice * 115) }}, 'GSP-B2B-200', this)" class="size-btn px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-neutral-700 dark:text-zinc-300 hover:border-[#C8102E] text-xs font-semibold transition">
-                                Drum 200L (B2B Industri)
-                            </button>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">Satuan Kemasan:</label>
+                        <div class="flex flex-wrap items-center gap-2.5" id="size-options">
+                            <span class="px-4 py-2.5 rounded-xl border-2 border-[#C8102E] bg-red-50 dark:bg-red-950/40 text-[#C8102E] text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-check text-[11px]"></i>
+                                <span>{{ $product->ukuran ?? 'KLG' }} · {{ number_format($prodWeight, 0, ',', '.') }} gram / unit (Ready)</span>
+                            </span>
+                            <a href="{{ route('b2b') }}" class="px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-neutral-700 dark:text-zinc-300 hover:border-[#C8102E] hover:text-[#C8102E] text-xs font-semibold transition">
+                                Pemesanan Grosir / Drum B2B →
+                            </a>
                         </div>
                     </div>
 
-                    <!-- Quantity Counter Interaktif (Requirement 3.2) -->
+                    <!-- Quantity Counter Interaktif -->
                     <div class="mt-6 flex items-center gap-4">
                         <label class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">Jumlah:</label>
                         <div class="flex items-center border border-neutral-300 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-900 shadow-sm">
@@ -116,7 +108,7 @@
                             <input type="text" id="product-quantity-input" value="1" readonly class="w-12 text-center text-sm font-bold text-neutral-800 dark:text-white outline-none select-none bg-white dark:bg-zinc-900">
                             <button type="button" onclick="changeQuantity(1)" class="px-3.5 py-2 text-neutral-600 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800 font-bold transition select-none">+</button>
                         </div>
-                        <span id="weight-label" class="text-xs text-neutral-400 dark:text-zinc-400">Total estimasi berat: 1.100 gram</span>
+                        <span id="weight-label" class="text-xs text-neutral-500 dark:text-zinc-400">Total estimasi berat: {{ number_format($prodWeight, 0, ',', '.') }} gram</span>
                     </div>
                 </div>
 
@@ -219,7 +211,7 @@
                 </div>
                 <div class="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800">
                     <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-xs font-bold shrink-0">2</span>
-                    <p class="text-xs">{{ $product->panduan_penggunaan ?? 'Tuangkan cairan Gaspro sesuai kapasitas rekomendasi pabrikan kendaraan Anda.' }}</p>
+                    <p class="text-xs leading-relaxed">{!! nl2br(e($product->panduan_penggunaan ?? 'Gunakan produk DASHOCH sesuai kapasitas rekomendasi pabrikan kendaraan Anda.')) !!}</p>
                 </div>
                 <div class="flex items-start gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800">
                     <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white flex items-center justify-center text-xs font-bold shrink-0">3</span>
@@ -238,35 +230,13 @@
     let currentProductCategory = "{{ addslashes($product->category?->nama_kategori ?? 'Otomotif') }}";
     let currentProductSlug = "{{ $product->slug }}";
     let currentProductIcon = "{{ $mainIcon }}";
-    let currentProductImage = "{{ $product->image ? asset('storage/' . $product->image) : '' }}";
-    let currentSelectedSize = "{{ $product->ukuran ?? '1 Liter' }}";
+    let currentProductImage = "{{ $imgUrl }}";
+    let currentSelectedSize = "{{ $product->ukuran ?? 'KLG' }}";
     let currentUnitPrice = {{ $prodPrice }};
+    let currentProductWeight = {{ $prodWeight }};
     let currentQty = 1;
 
-    // Interactive Size Selection (Requirement 3.1)
-    function selectProductSize(sizeCode, price, strikedPrice, sku, btnElement) {
-        currentUnitPrice = price;
-        currentSelectedSize = sizeCode;
-
-        // Update active styling
-        document.querySelectorAll('.size-btn').forEach(btn => {
-            btn.className = 'size-btn px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-neutral-700 dark:text-zinc-300 hover:border-[#C8102E] text-xs font-semibold transition';
-            btn.innerHTML = btn.innerText.replace('✓ ', '');
-        });
-        btnElement.className = 'size-btn px-4 py-2.5 rounded-xl border-2 border-[#C8102E] bg-red-50 dark:bg-red-950/40 text-[#C8102E] text-xs font-bold transition shadow-sm';
-        btnElement.innerHTML = `<i class="fa-solid fa-circle-check mr-1 text-[11px]"></i> ` + btnElement.innerText;
-
-        // Update Price & SKU
-        document.getElementById('displayed-price').textContent = 'Rp ' + price.toLocaleString('id-ID');
-        document.getElementById('striked-price').textContent = 'Rp ' + strikedPrice.toLocaleString('id-ID');
-        document.getElementById('sku-badge').textContent = 'SKU: ' + sku;
-        
-        // Update weight estimate
-        const weights = { '1L': '1.100 gram', '5L': '5.200 gram', '200L': '210 kg' };
-        document.getElementById('weight-label').textContent = 'Total estimasi berat: ' + (weights[sizeCode] || (sizeCode + ' unit'));
-    }
-
-    // Interactive Quantity Control (Requirement 3.2)
+    // Interactive Quantity Control
     function changeQuantity(delta) {
         const input = document.getElementById('product-quantity-input');
         let val = parseInt(input.value) || 1;
@@ -274,15 +244,21 @@
         if (val < 1) val = 1;
         input.value = val;
         currentQty = val;
+
+        const weightEl = document.getElementById('weight-label');
+        if (weightEl) {
+            weightEl.textContent = 'Total estimasi berat: ' + (currentProductWeight * currentQty).toLocaleString('id-ID') + ' gram';
+        }
     }
 
-    // Add To Cart without redirect + Toast Notification (Requirement 3.3)
+    // Add To Cart without redirect + Toast Notification
     function handleAddToCartClick(e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
         const item = {
             id: currentProductId,
             name: currentProductName,
             price: currentUnitPrice,
+            weight: currentProductWeight,
             qty: currentQty,
             size: currentSelectedSize,
             category: currentProductCategory,

@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Panel') - Gaspro Automotive Care</title>
+
+    <!-- Favicon Resmi GaSPro -->
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon-gaspro.svg') }}?v=2">
+    <link rel="icon" type="image/png" sizes="180x180" href="{{ asset('favicon-gaspro.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicon-gaspro.png') }}?v=2">
     
     <!-- Script: Pastikan Admin Panel selalu menggunakan High-Contrast Light Theme -->
     <script>
@@ -42,9 +48,11 @@
             }
         }
     </script>
+    <link rel="stylesheet" href="{{ asset('css/gaspro-transitions.css') }}?v=2">
     @stack('styles')
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+    <div id="gaspro-nav-progress" aria-hidden="true"></div>
 
     @php
         $adminUser = Auth::guard('admin')->user();
@@ -163,7 +171,7 @@
     <div class="lg:pl-64 flex-1 flex flex-col min-w-0 min-h-screen">
         
         <!-- Topbar Header (High Contrast Clean Light Theme, Sticky to Viewport Top) -->
-        <header class="sticky top-0 z-20 h-20 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 shadow-sm">
+        <header class="gaspro-main-navbar sticky top-0 z-20 h-20 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 shadow-sm">
             <div class="flex items-center gap-3 sm:gap-4">
                 <!-- Mobile Hamburger Button -->
                 <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition" aria-label="Buka Menu Sidebar">
@@ -217,7 +225,7 @@
         @endif
 
         <!-- Dynamic Admin Content -->
-        <main class="flex-1 p-4 sm:p-6 lg:p-8 bg-slate-50">
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 bg-slate-50 gaspro-page-content">
             @yield('content')
         </main>
 
@@ -244,6 +252,7 @@
             }
         }
     </script>
+    <script src="{{ asset('js/gaspro-transitions.js') }}?v=2" defer></script>
     @stack('scripts')
 </body>
 </html>

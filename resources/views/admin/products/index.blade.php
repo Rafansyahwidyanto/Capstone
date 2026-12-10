@@ -48,8 +48,8 @@
                     <tr>
                         <th class="py-3.5 px-6">ID & Produk</th>
                         <th class="py-3.5 px-6">Kategori</th>
-                        <th class="py-3.5 px-6">Ukuran</th>
-                        <th class="py-3.5 px-6">Harga Jual</th>
+                        <th class="py-3.5 px-6">Kemasan & Berat</th>
+                        <th class="py-3.5 px-6">Harga Online</th>
                         <th class="py-3.5 px-6">Stok Gudang</th>
                         <th class="py-3.5 px-6">Status</th>
                         <th class="py-3.5 px-6 text-center">Aksi</th>
@@ -62,12 +62,12 @@
                             $name = $p->nama_produk ?? $p['nama_produk'] ?? $p['name'];
                             $slug = $p->slug ?? $p['slug'];
                             $categoryName = $p->category?->nama_kategori ?? ($p['category'] ?? 'Chemical Otomotif');
-                            $size = $p->ukuran ?? ($p['size'] ?? '1 Liter');
+                            $size = $p->ukuran ?? ($p['size'] ?? 'KLG');
+                            $weight = (int) ($p->berat ?? ($p['berat'] ?? 500));
                             $price = (float) ($p->harga ?? $p['price']);
-                            $originalPrice = $price * 1.18;
                             $stock = (int) ($p->stok ?? $p['stock']);
                             $isAktif = isset($p->status_aktif) ? $p->status_aktif : (($p['status'] ?? 'Aktif') === 'Aktif');
-                            $img = $p->image ?: ($p->gambar ?: 'products/01_Carburator-Cleaner.jpg');
+                            $img = $p->image ?: ($p->gambar ?: 'products/01_AC_Cleaner_250ML.jpg');
                             $cleanImg = ltrim(str_replace('storage/', '', $img), '/');
                         @endphp
                         <tr class="bg-white even:bg-slate-50/60 hover:bg-slate-100 transition">
@@ -88,11 +88,11 @@
                                 </span>
                             </td>
                             <td class="py-4 px-6 text-slate-600 font-medium">
-                                {{ $size }}
+                                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-bold text-slate-800 text-[11px]">{{ $size }}</span>
+                                <div class="text-[11px] text-slate-500 mt-1">{{ number_format($weight, 0, ',', '.') }} gram</div>
                             </td>
                             <td class="py-4 px-6">
                                 <div class="font-black text-sm text-slate-900">Rp {{ number_format($price, 0, ',', '.') }}</div>
-                                <div class="text-[10px] text-slate-400 line-through font-medium">Rp {{ number_format($originalPrice, 0, ',', '.') }}</div>
                             </td>
                             <td class="py-4 px-6">
                                 @if ($stock > 30)

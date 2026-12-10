@@ -1,6 +1,38 @@
 @extends('layouts.app')
 
-@section('title', 'Product Knowledge - Panduan Lengkap Produk GaSPro')
+@section('title', 'Product Knowledge - Panduan 18 Produk DASHOCH GaSPro')
+
+@push('styles')
+<style>
+    .pk-tab-btn {
+        background-color: #ffffff;
+        border-color: #e2e8f0;
+        color: #334155;
+    }
+    .pk-tab-btn:hover:not(.pk-tab-active) {
+        border-color: #fca5a5;
+        color: #dc2626;
+    }
+    .pk-tab-btn.pk-tab-active,
+    .pk-tab-btn.pk-tab-active:hover {
+        background-color: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+    }
+    .pk-tab-btn.pk-tab-active i {
+        color: #ffffff;
+    }
+    html.dark .pk-tab-btn:not(.pk-tab-active) {
+        background-color: #18181b;
+        border-color: #3f3f46;
+        color: #d4d4d8;
+    }
+    html.dark .pk-tab-btn:hover:not(.pk-tab-active) {
+        border-color: #f87171;
+        color: #f87171;
+    }
+</style>
+@endpush
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
@@ -8,31 +40,34 @@
     {{-- ── Header ── --}}
     <div class="text-center space-y-4">
         <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs font-bold text-[#C8102E] uppercase tracking-widest">
-            <i class="fa-solid fa-book-open"></i> Product Knowledge
+            <i class="fa-solid fa-book-open"></i> Product Knowledge • 18 Produk Resmi DASHOCH
         </span>
         <h1 class="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white font-heading tracking-tight">
-            Panduan Lengkap Produk <span class="text-[#C8102E]">GaSPro</span>
+            Panduan Lengkap Produk <span class="text-[#C8102E]">DASHOCH</span>
         </h1>
         <p class="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-            Panduan aplikasi, keselamatan kerja, penyimpanan, dan tabel kompatibilitas kendaraan untuk seluruh lini produk chemical otomotif PT. Gaspro Indonesia Sejahtera.
+            Panduan aplikasi teknis, keselamatan kerja, penyimpanan, dan tabel kompatibilitas kendaraan untuk seluruh jajaran 18 produk chemical otomotif resmi merek DASHOCH dari PT. Gaspro Indonesia Sejahtera.
         </p>
     </div>
 
     {{-- ── Tab Navigation ── --}}
-    <div class="flex flex-wrap gap-2 justify-center border-b border-gray-200 dark:border-zinc-800 pb-4">
+    <div class="flex flex-wrap gap-2 justify-center border-b border-gray-200 dark:border-zinc-800 pb-4" role="tablist" aria-label="Kategori Product Knowledge">
         @foreach([
-            ['id' => 'bahan-bakar',  'icon' => 'fa-gas-pump',       'label' => 'Bahan Bakar & Injektor'],
-            ['id' => 'pengereman',   'icon' => 'fa-circle-stop',    'label' => 'Sistem Pengereman'],
-            ['id' => 'radiator',     'icon' => 'fa-temperature-high','label' => 'Pendingin & Radiator'],
-            ['id' => 'bodi-kabin',   'icon' => 'fa-pump-soap',      'label' => 'Bodi & Kabin'],
-            ['id' => 'keselamatan',  'icon' => 'fa-shield-halved',  'label' => 'Keselamatan & Penyimpanan'],
-            ['id' => 'kompatibilitas','icon' => 'fa-car',           'label' => 'Tabel Kendaraan'],
+            ['id' => 'bahan-bakar',    'icon' => 'fa-gas-pump',        'label' => 'Mesin, Bahan Bakar & Sistem Injektor'],
+            ['id' => 'pengereman',     'icon' => 'fa-circle-stop',     'label' => 'Pengereman & Pelumasan'],
+            ['id' => 'radiator',       'icon' => 'fa-temperature-high', 'label' => 'Pendingin & Radiator'],
+            ['id' => 'bodi-kabin',     'icon' => 'fa-pump-soap',       'label' => 'Bodi, Ban, Kaca & AC Kabin'],
+            ['id' => 'keselamatan',    'icon' => 'fa-shield-halved',   'label' => 'Keselamatan & Penyimpanan'],
+            ['id' => 'kompatibilitas', 'icon' => 'fa-car',             'label' => 'Tabel 18 Produk'],
         ] as $tab)
         <button type="button"
+            role="tab"
+            data-pk-tab="{{ $tab['id'] }}"
+            aria-selected="{{ $loop->first ? 'true' : 'false' }}"
             onclick="switchPKTab('{{ $tab['id'] }}', this)"
-            class="pk-tab-btn flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition border {{ $loop->first ? 'bg-[#C8102E] text-white border-[#C8102E]' : 'bg-white dark:bg-zinc-900 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-700 hover:border-[#C8102E] hover:text-[#C8102E]' }}">
+            class="pk-tab-btn {{ $loop->first ? 'pk-tab-active bg-red-600 text-white border-red-600 font-semibold shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-red-300 hover:text-red-600 font-medium dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-700' }} flex items-center gap-2 px-4 py-2 rounded-full text-xs border transition cursor-pointer">
             <i class="fa-solid {{ $tab['icon'] }}"></i>
-            {{ $tab['label'] }}
+            <span>{{ $tab['label'] }}</span>
         </button>
         @endforeach
     </div>
@@ -47,87 +82,42 @@
                     <i class="fa-solid fa-gas-pump"></i>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Sistem Bahan Bakar &amp; Injektor</h2>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Panduan pembersihan karburator, injektor, dan sistem bahan bakar kendaraan.</p>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Mesin, Bahan Bakar &amp; Sistem Injektor (DASHOCH)</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Panduan perawatan ruang bakar, saluran pelumasan oli, throttle body, hingga sistem bahan bakar bensin &amp; diesel.</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {{-- Carburator Cleaner --}}
-                <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
-                    <h3 class="font-bold text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-                        <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">1</span>
-                        GaSPro Carburator Cleaner
-                    </h3>
-                    <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Semprotkan ke karburator / throttle body saat mesin <strong class="text-gray-800 dark:text-gray-200">mati atau idle</strong></span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Biarkan formula meresap selama <strong class="text-gray-800 dark:text-gray-200">30–60 detik</strong>, lalu nyalakan mesin</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Ulangi bila ada karbon tebal yang membandel</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Aman untuk sensor O2, MAF, dan catalytic converter</span></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                @foreach([
+                    ['num'=>'1','title'=>'Carburator Cleaner (Throttle) 500 ML','steps'=>['Lepaskan filter udara menuju throttle body atau karburator','Semprotkan ke kupu-kupu throttle & venturi saat mesin mati','Bersihkan endapan varnish dan karbon dengan kain bersih','Pasang kembali selang hisap sebelum menghidupkan mesin'],'freq'=>'Setiap 10.000 km atau saat idle terasa tidak stabil'],
+                    ['num'=>'2','title'=>'Fuel Injector Cleaner (Gasoline & Diesel) 250 ML','steps'=>['Pilih varian Gasoline untuk bensin atau Diesel untuk solar','Tuangkan 1 kaleng (250 ML) ke tangki sesaat sebelum isi BBM penuh','Efektif membersihkan nosel injektor untuk takaran 40–60 L BBM','Menjaga pola pengabutan presisi dan efisiensi konsumsi BBM'],'freq'=>'Rutin setiap 5.000 km atau 3 bulan sekali'],
+                    ['num'=>'3','title'=>'Carbon Cleaner 250 ML & Catalytic Liquid 250 ML','steps'=>['Carbon Cleaner (BTL): tuangkan ke ruang bakar lewat lubang busi saat mesin hangat lalu vakum','Catalytic Liquid (KLG): campurkan ke BBM atau alat infus bengkel untuk melarutkan jelaga catalytic & sensor O2','Meluruhkan kerak keras piston, katup, dan gas buang'],'freq'=>'Setiap 15.000–20.000 km atau saat tune-up berkala'],
+                    ['num'=>'4','title'=>'Engine Flush 250 ML, Diesel Purging 250 ML & Water Remover Diesel 200 ML','steps'=>['Engine Flush: tuang ke oli lama sebelum ganti oli, jalankan idle 10 menit lalu kuras','Diesel Purging: gunakan lewat mesin purging bengkel untuk injektor & pompa diesel','Water Remover Diesel: tuang ke tangki solar untuk mengikat uap air kondensasi'],'freq'=>'Engine Flush tiap ganti oli; Diesel Purging tiap servis berkala'],
+                ] as $item)
+                <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <h3 class="font-bold text-gray-900 dark:text-white flex items-start gap-2 text-sm">
+                            <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">{{ $item['num'] }}</span>
+                            <span>{{ $item['title'] }}</span>
+                        </h3>
+                        <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
+                            @foreach($item['steps'] as $step)
+                            <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 shrink-0"></i><span>{{ $step }}</span></div>
+                            @endforeach
+                        </div>
                     </div>
                     <div class="pt-2 border-t border-gray-200 dark:border-zinc-700">
                         <span class="text-[11px] font-bold text-[#C8102E]">Frekuensi:</span>
-                        <span class="text-[11px] text-gray-500 dark:text-gray-400"> Setiap 10.000 km atau saat mesin terasa kasar</span>
+                        <span class="text-[11px] text-gray-500 dark:text-gray-400"> {{ $item['freq'] }}</span>
                     </div>
                 </div>
-
-                {{-- Injector Cleaner --}}
-                <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
-                    <h3 class="font-bold text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-                        <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">2</span>
-                        GaSPro Injector Cleaner
-                    </h3>
-                    <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Tuangkan ke dalam <strong class="text-gray-800 dark:text-gray-200">tangki bahan bakar</strong> saat hampir kosong</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Dosis: <strong class="text-gray-800 dark:text-gray-200">1 botol (500 ml)</strong> untuk kapasitas tangki 40–60 liter</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Isi BBM penuh setelah menuang produk</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Berkendara normal selama minimal 50 km agar formula bekerja</span></div>
-                    </div>
-                    <div class="pt-2 border-t border-gray-200 dark:border-zinc-700">
-                        <span class="text-[11px] font-bold text-[#C8102E]">Frekuensi:</span>
-                        <span class="text-[11px] text-gray-500 dark:text-gray-400"> Setiap 5.000–10.000 km atau 3 bulan sekali</span>
-                    </div>
-                </div>
-
-                {{-- Carbon Cleaner --}}
-                <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
-                    <h3 class="font-bold text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-                        <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">3</span>
-                        GaSPro Carbon Cleaner
-                    </h3>
-                    <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Semprotkan ke intake manifold atau port injektor saat mesin berputar idle</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Mesin akan bergetar sesaat — ini normal saat karbon terbakar bersih</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Jalankan kendaraan 15–20 menit setelah proses</span></div>
-                    </div>
-                    <div class="pt-2 border-t border-gray-200 dark:border-zinc-700">
-                        <span class="text-[11px] font-bold text-[#C8102E]">Frekuensi:</span>
-                        <span class="text-[11px] text-gray-500 dark:text-gray-400"> Setiap 20.000 km atau saat akselerasi lemah</span>
-                    </div>
-                </div>
-
-                {{-- Octane Booster --}}
-                <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
-                    <h3 class="font-bold text-gray-900 dark:text-white flex items-center gap-2 text-sm">
-                        <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">4</span>
-                        GaSPro Octane Booster
-                    </h3>
-                    <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Campurkan ke BBM saat mengisi tangki — 1 botol per 40 liter BBM</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Meningkatkan nilai oktan BBM dan mencegah knocking/ngelitik</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span><strong class="text-amber-600 dark:text-amber-400">Hanya untuk mesin bensin</strong> — jangan digunakan pada mesin diesel</span></div>
-                    </div>
-                    <div class="pt-2 border-t border-gray-200 dark:border-zinc-700">
-                        <span class="text-[11px] font-bold text-[#C8102E]">Frekuensi:</span>
-                        <span class="text-[11px] text-gray-500 dark:text-gray-400"> Setiap isi bensin atau saat terasa ngelitik</span>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
 
     {{-- ══════════════════════════════════════════════════════════════════════════
-         TAB 2: SISTEM PENGEREMAN
+         TAB 2: SISTEM PENGEREMAN & PELUMASAN
     ══════════════════════════════════════════════════════════════════════════ --}}
     <section id="pk-pengereman" class="pk-tab-section hidden space-y-8">
         <div class="bg-white dark:bg-[#141414] rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
@@ -136,35 +126,29 @@
                     <i class="fa-solid fa-circle-stop"></i>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Sistem Pengereman</h2>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Panduan pembersihan rem, penggantian minyak rem, dan pelumasan kaliper.</p>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Sistem Pengereman, Anti-Karat &amp; Pelumasan (DASHOCH)</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Panduan pembersihan rem cakram/tromol, pelepasan baut macet, penghilang karat, dan gemuk pelindung.</p>
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                @foreach([
+                    ['num'=>'1','title'=>'Brake Part Cleaner 500 ML - DASHOCH','steps'=>['Semprotkan langsung ke piringan cakram, kampas, dan kaliper rem dalam keadaan dingin','Melarutkan debu kampas, minyak rem, oli, dan gemuk tanpa residu','Hindari menyemprot ke permukaan ban maupun bodi cat','Cepat menguap agar pengereman tetap pakem & tidak berdecit']],
+                    ['num'=>'2','title'=>'Penetrating Oil 150 ML - DASHOCH','steps'=>['Kocok kaleng lalu arahkan selang semprot ke mur, baut macet, atau engsel berkarat','Diamkan 2–5 menit agar formula meresap ke celah ulir mikro','Memudahkan pembukaan baut tanpa merusak kepala ulir']],
+                    ['num'=>'3','title'=>'Spray Grease 150 ML - DASHOCH','steps'=>['Bersihkan sisa debu dan pelumas lama dari engsel atau rel geser','Semprotkan tipis merata ke engsel pintu, rel jok, kap mesin, atau rantai/gear','Gemuk semprot berdaya lekat tinggi, tahan air dan panas gesekan']],
+                    ['num'=>'4','title'=>'Rust Remover 250 ML - DASHOCH','steps'=>['Bersihkan lumpur kasar pada area besi atau velg berkarat','Oleskan atau rendam komponen besi ke cairan Rust Remover (BTL)','Diamkan 5–10 menit, sikat ringan, lalu bilas dan lap kering']],
+                ] as $item)
                 <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
-                    <h3 class="font-bold text-gray-900 dark:text-white text-sm flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">1</span>
-                        GaSPro Brake Part Cleaner
+                    <h3 class="font-bold text-gray-900 dark:text-white text-sm flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">{{ $item['num'] }}</span>
+                        <span>{{ $item['title'] }}</span>
                     </h3>
                     <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Semprotkan ke cakram rem, kampas, dan kaliper dari jarak <strong class="text-gray-800 dark:text-gray-200">20–30 cm</strong></span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Bersihkan minyak, lemak, dan debu metalik tanpa meninggalkan residu</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Gunakan di area berventilasi baik — hindari percikan ke cat bodi</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i><span><strong class="text-amber-600 dark:text-amber-400">Jangan semprotkan ke ban</strong> — dapat mengurangi daya cengkram</span></div>
+                        @foreach($item['steps'] as $step)
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 shrink-0"></i><span>{{ $step }}</span></div>
+                        @endforeach
                     </div>
                 </div>
-                <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
-                    <h3 class="font-bold text-gray-900 dark:text-white text-sm flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">2</span>
-                        GaSPro Brake Fluid (Minyak Rem)
-                    </h3>
-                    <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Periksa level minyak rem di reservoir — isi hingga batas <strong class="text-gray-800 dark:text-gray-200">MAX</strong></span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Gunakan spesifikasi <strong class="text-gray-800 dark:text-gray-200">DOT 3 / DOT 4</strong> sesuai manual kendaraan</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Jangan mencampur merek atau spesifikasi DOT yang berbeda</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i><span><strong class="text-amber-600 dark:text-amber-400">Higroskopis</strong> — tutup segera setelah digunakan, ganti setiap 2 tahun</span></div>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
@@ -179,22 +163,21 @@
                     <i class="fa-solid fa-temperature-high"></i>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Sistem Pendingin &amp; Radiator</h2>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Panduan penggunaan coolant, flush radiator, dan pencegahan overheating.</p>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Sistem Pendingin &amp; Radiator (DASHOCH)</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Panduan pemakaian Radiator Coolant Red 4 LTR (GL) dan menjaga sirkulasi pendinginan bebas korosi.</p>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
                     <h3 class="font-bold text-gray-900 dark:text-white text-sm flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">1</span>
-                        GaSPro Radiator Coolant (Ready-to-Use)
+                        Radiator Coolant Red 4 LTR - DASHOCH (Siap Pakai)
                     </h3>
                     <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Pastikan mesin <strong class="text-gray-800 dark:text-gray-200">dingin total</strong> sebelum membuka tutup radiator</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Tuangkan langsung ke radiator atau reservoir coolant — <strong class="text-gray-800 dark:text-gray-200">tidak perlu dicampur air</strong></span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Isi hingga batas MAX pada reservoir; pasang tutup radiator dengan kencang</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Nyalakan mesin + AC selama 5 menit, periksa kembali level setelah thermostat membuka</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i><span><strong class="text-amber-600 dark:text-amber-400">Jangan campur</strong> warna coolant berbeda (biru ≠ merah ≠ hijau)</span></div>
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Pastikan mesin dalam keadaan <strong class="text-gray-800 dark:text-gray-200">dingin total</strong> sebelum membuka tutup radiator</span></div>
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Tuangkan langsung kemasan galon 4 LTR (GL) ke radiator &amp; reservoir — <strong class="text-gray-800 dark:text-gray-200">siap pakai tanpa dicampur air</strong></span></div>
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Kemasan ekonomis 4 Liter cocok untuk penggantian total (kuras) sistem radiator mobil &amp; kendaraan niaga</span></div>
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Nyalakan mesin 5 menit setelah pengisian, lalu pastikan level tetap di batas MAX</span></div>
                     </div>
                     <div class="pt-2 border-t border-gray-200 dark:border-zinc-700">
                         <span class="text-[11px] font-bold text-[#C8102E]">Interval ganti:</span>
@@ -204,16 +187,16 @@
                 <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
                     <h3 class="font-bold text-gray-900 dark:text-white text-sm flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">2</span>
-                        GaSPro Radiator Flush
+                        Tips Pencegahan Overheating &amp; Korosi
                     </h3>
                     <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Kuras coolant lama, tuangkan Radiator Flush + air bersih ke radiator</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Nyalakan mesin selama <strong class="text-gray-800 dark:text-gray-200">10–15 menit</strong> pada putaran normal</span></div>
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Kuras kembali, bilas dengan air bersih, kemudian isi Radiator Coolant baru</span></div>
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Jangan mencampur coolant berbeda formula atau menambahkan air keran yang mengandung mineral pengakibatkan kerak</span></div>
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Periksa tutup radiator (cap seal), selang atas-bawah, dan kerja kipas radiator secara berkala</span></div>
+                        <div class="flex items-start gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5"></i><span><strong class="text-amber-600 dark:text-amber-400">Kuras total</strong> jika coolant lama sudah keruh atau berubah warna kecokelatan sebelum mengisi Coolant Red baru</span></div>
                     </div>
                     <div class="pt-2 border-t border-gray-200 dark:border-zinc-700">
-                        <span class="text-[11px] font-bold text-[#C8102E]">Kapan:</span>
-                        <span class="text-[11px] text-gray-500 dark:text-gray-400"> Saat coolant berwarna coklat/keruh atau sebelum ganti coolant</span>
+                        <span class="text-[11px] font-bold text-[#C8102E]">Berat Pengiriman:</span>
+                        <span class="text-[11px] text-gray-500 dark:text-gray-400"> 4.200 gram (1 Galon 4 LTR)</span>
                     </div>
                 </div>
             </div>
@@ -221,7 +204,7 @@
     </section>
 
     {{-- ══════════════════════════════════════════════════════════════════════════
-         TAB 4: BODI & KABIN
+         TAB 4: BODI, BAN, KACA & AC KABIN
     ══════════════════════════════════════════════════════════════════════════ --}}
     <section id="pk-bodi-kabin" class="pk-tab-section hidden space-y-8">
         <div class="bg-white dark:bg-[#141414] rounded-2xl border border-gray-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm">
@@ -230,25 +213,29 @@
                     <i class="fa-solid fa-pump-soap"></i>
                 </div>
                 <div>
-                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Perawatan Bodi &amp; Kabin</h2>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Panduan penggunaan car shampoo, polish, wax, dan pengusir tikus.</p>
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Perawatan Bodi, Ban, Kaca &amp; AC Kabin (DASHOCH)</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Panduan penggunaan AC Cleaner, Snow Wash, Water Spot Remover, Black to Black, dan Magic Foam / Tire Shine Aerosol.</p>
                 </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 @foreach([
-                    ['num'=>'1','title'=>'GaSPro Car Shampoo','steps'=>['Basahi seluruh bodi kendaraan dengan air','Campurkan 30–50 ml ke seember air (8–10 liter) dan aduk','Cuci dari atas ke bawah menggunakan sponge atau microfiber','Bilas hingga bersih, keringkan dengan lap chamois'],'freq'=>'Seminggu sekali atau setelah terkena lumpur'],
-                    ['num'=>'2','title'=>'GaSPro Car Polish / Wax','steps'=>['Pastikan cat bodi kering dan bebas debu','Oleskan tipis-tipis ke aplikator busa atau microfiber','Gosok dengan gerakan melingkar sampai merata','Diamkan 3–5 menit lalu lap dengan microfiber bersih hingga mengkilap'],'freq'=>'1–2 bulan sekali untuk perlindungan maksimal'],
-                    ['num'=>'3','title'=>'GaSPro Anti Tikus / Rodent Repellent','steps'=>['Semprotkan ke area kabel, selang, dan ruang mesin','Fokus pada titik masuk tikus: celah firewall, lubang knalpot saat parkir lama','Semprotkan pula di bawah kendaraan dan kolong pintu','Ulangi setiap 2–4 minggu atau setelah hujan lebat'],'freq'=>'Rutin 2–4 minggu, terutama parkir di area lembab'],
+                    ['num'=>'1','title'=>'AC Cleaner 250 ML - DASHOCH','steps'=>['Matikan mesin & AC, kocok kaleng 15 detik lalu pasang selang ekstensi','Semprotkan ke kisi-kisi saluran udara & evaporator AC mobil','Diamkan 10–15 menit agar kotoran luruh ke pembuangan lalu nyalakan kipas maksimal'],'freq'=>'Setiap 3–6 bulan untuk udara kabin segar & dingin'],
+                    ['num'=>'2','title'=>'Snow Wash 400 ML - DASHOCH','steps'=>['Bilas bodi kendaraan dengan air bersih terlebih dahulu','Larutkan Snow Wash pada foam lance atau ember cuci sesuai takaran','Cuci dengan wash mitt lembut dari atap ke bawah lalu bilas dan lap kering'],'freq'=>'Seminggu sekali atau setelah berkendara saat hujan'],
+                    ['num'=>'3','title'=>'Water Spot Remover 300 ML - DASHOCH','steps'=>['Aplikasikan pada kaca/bodi di tempat teduh saat permukaan sejuk','Teteskan pada kain mikrofiber bersih dan gosok melingkar per panel kecil','Segera bilas bersih dengan air dan keringkan dengan mikrofiber'],'freq'=>'Saat muncul bercak jamur air / kerak mineral'],
+                    ['num'=>'4','title'=>'Black to Black 100 ML - DASHOCH','steps'=>['Pastikan permukaan trim plastik eksterior atau karet bersih dan kering','Tuangkan pada spons aplikator dan ratakan mengikuti serat plastik','Diamkan 5 menit untuk mengembalikan warna hitam pekat natural tahan UV'],'freq'=>'Setiap 1–2 bulan sekali'],
+                    ['num'=>'5','title'=>'Magic Foam / Tire Shine Aerosol 400 ML - DASHOCH','steps'=>['Kocok kaleng aerosol sebelum penyemprotan','Semprotkan busa merata pada dinding ban dari jarak 15–20 cm','Diamkan kering alami ±5 menit tanpa perlu dibilas untuk kilau wet-look'],'freq'=>'Setelah mencuci mobil / motor'],
                 ] as $item)
-                <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3">
-                    <h3 class="font-bold text-gray-900 dark:text-white text-sm flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center">{{ $item['num'] }}</span>
-                        {{ $item['title'] }}
-                    </h3>
-                    <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-                        @foreach($item['steps'] as $step)
-                        <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>{{ $step }}</span></div>
-                        @endforeach
+                <div class="bg-gray-50 dark:bg-zinc-900 rounded-xl border border-gray-200 dark:border-zinc-800 p-5 space-y-3 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <h3 class="font-bold text-gray-900 dark:text-white text-sm flex items-start gap-2">
+                            <span class="w-6 h-6 rounded-full bg-[#C8102E] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">{{ $item['num'] }}</span>
+                            <span>{{ $item['title'] }}</span>
+                        </h3>
+                        <div class="space-y-2 text-xs text-gray-600 dark:text-gray-400">
+                            @foreach($item['steps'] as $step)
+                            <div class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 shrink-0"></i><span>{{ $step }}</span></div>
+                            @endforeach
+                        </div>
                     </div>
                     <div class="pt-2 border-t border-gray-200 dark:border-zinc-700">
                         <span class="text-[11px] font-bold text-[#C8102E]">Frekuensi:</span>
@@ -347,7 +334,7 @@
                 <table class="w-full text-xs text-left">
                     <thead>
                         <tr class="bg-gray-50 dark:bg-zinc-900 border-b border-gray-200 dark:border-zinc-800">
-                            <th class="py-3.5 px-4 font-bold text-gray-700 dark:text-gray-300 w-1/4">Produk GaSPro</th>
+                            <th class="py-3.5 px-4 font-bold text-gray-700 dark:text-gray-300 w-1/3">Produk DASHOCH Resmi</th>
                             <th class="py-3.5 px-4 font-bold text-gray-700 dark:text-gray-300 text-center">
                                 <i class="fa-solid fa-car text-blue-500 mr-1"></i>Bensin
                             </th>
@@ -357,24 +344,30 @@
                             <th class="py-3.5 px-4 font-bold text-gray-700 dark:text-gray-300 text-center">
                                 <i class="fa-solid fa-motorcycle text-purple-500 mr-1"></i>Motor
                             </th>
-                            <th class="py-3.5 px-4 font-bold text-gray-700 dark:text-gray-300">Catatan</th>
+                            <th class="py-3.5 px-4 font-bold text-gray-700 dark:text-gray-300">Catatan Aplikasi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-zinc-800">
                         @php
                         $compatTable = [
-                            ['name'=>'Radiator Coolant','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Semua kendaraan berpendingin air','slug'=>'radiator-coolant-1-liter'],
-                            ['name'=>'Carburator Cleaner','bensin'=>true,'diesel'=>false,'motor'=>true,'note'=>'Khusus mesin bensin berkarbulator','slug'=>'carburattor-cleaner-500ml'],
-                            ['name'=>'Injector Cleaner','bensin'=>true,'diesel'=>false,'motor'=>false,'note'=>'Mesin bensin EFI / injeksi','slug'=>'injector-cleaner-500ml'],
-                            ['name'=>'Carbon Cleaner','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Semua mesin, kecuali mesin 2-tak'],
-                            ['name'=>'Brake Part Cleaner','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Semua kendaraan roda 2–4'],
-                            ['name'=>'Brake Fluid DOT 3/4','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Cek spesifikasi manual kendaraan'],
-                            ['name'=>'Octane Booster','bensin'=>true,'diesel'=>false,'motor'=>false,'note'=>'Hanya mesin bensin'],
-                            ['name'=>'Car Shampoo','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Semua jenis kendaraan'],
-                            ['name'=>'Car Polish / Wax','bensin'=>true,'diesel'=>true,'motor'=>false,'note'=>'Roda 4, bodi cat standar'],
-                            ['name'=>'Anti Tikus','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Semua kendaraan, terutama parkir lama'],
-                            ['name'=>'Radiator Flush','bensin'=>true,'diesel'=>true,'motor'=>false,'note'=>'Roda 4 berpendingin air'],
-                            ['name'=>'Rubber Sealant','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Semua jenis seal & gasket karet'],
+                            ['name'=>'AC Cleaner 250 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>false,'note'=>'Evaporator & kisi saluran AC kabin mobil (KLG · 300g)','slug'=>'ac-cleaner-250-ml-dashoch'],
+                            ['name'=>'Black to Black 100 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Trim plastik eksterior & spakbor kusam (KLG · 150g)','slug'=>'black-to-black-100-ml-dashoch'],
+                            ['name'=>'Brake Part Cleaner 500 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Piringan cakram, tromol & kaliper rem (KLG · 550g)','slug'=>'brake-part-cleaner-500-ml-dashoch'],
+                            ['name'=>'Catalytic Liquid 250 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>false,'note'=>'Pembersih catalytic converter & sensor O2 (KLG · 300g)','slug'=>'catalytic-liquid-250-ml-dashoch'],
+                            ['name'=>'Carbon Cleaner 250 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Ruang bakar & kepala piston mesin 4-tak (BTL · 300g)','slug'=>'carbon-cleaner-250-ml-dashoch'],
+                            ['name'=>'Diesel Purging 250 ML - DASHOCH','bensin'=>false,'diesel'=>true,'motor'=>false,'note'=>'Khusus purging pompa & nosel injektor diesel (KLG · 300g)','slug'=>'diesel-purging-250-ml-dashoch'],
+                            ['name'=>'Engine Flush 250 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Bilas lumpur & kerak oli sebelum ganti oli (KLG · 300g)','slug'=>'engine-flush-250-ml-dashoch'],
+                            ['name'=>'Fuel Injector Cleaner Diesel 250 ML - DASHOCH','bensin'=>false,'diesel'=>true,'motor'=>false,'note'=>'Aditif tangki solar untuk injektor diesel (KLG · 300g)','slug'=>'fuel-injector-cleaner-diesel-250-ml-dashoch'],
+                            ['name'=>'Fuel Injector Cleaner Gasoline 250 ML - DASHOCH','bensin'=>true,'diesel'=>false,'motor'=>true,'note'=>'Aditif tangki BBM mesin bensin injeksi (KLG · 300g)','slug'=>'fuel-injector-cleaner-gasoline-250-ml-dashoch'],
+                            ['name'=>'Magic Foam / Tire Shine Aerosol 400 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Busa pembersih & pengkilap dinding ban (KLG · 450g)','slug'=>'magic-foam-tire-shine-aerosol-400-ml-dashoch'],
+                            ['name'=>'Penetrating Oil 150 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Pelumas penetran pembuka baut macet/karat (KLG · 200g)','slug'=>'penetrating-oil-150-ml-dashoch'],
+                            ['name'=>'Radiator Coolant Red 4 LTR - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Cairan radiator siap pakai semua pendingin cair (GL · 4.200g)','slug'=>'radiator-coolant-red-4-ltr-dashoch'],
+                            ['name'=>'Rust Remover 250 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Penghilang karat besi, rangka & perkakas (BTL · 300g)','slug'=>'rust-remover-250-ml-dashoch'],
+                            ['name'=>'Snow Wash 400 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Shampo cuci salju busa lembut pH netral (KLG · 450g)','slug'=>'snow-wash-400-ml-dashoch'],
+                            ['name'=>'Spray Grease 150 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Gemuk semprot engsel pintu, rel & gear (KLG · 200g)','slug'=>'spray-grease-150-ml-dashoch'],
+                            ['name'=>'Water Spot Remover 300 ML - DASHOCH','bensin'=>true,'diesel'=>true,'motor'=>true,'note'=>'Penghilang jamur kaca & noda air bodi (BTL · 350g)','slug'=>'water-spot-remover-300-ml-dashoch'],
+                            ['name'=>'Carburator Cleaner (Throttle) 500 ML - DASHOCH','bensin'=>true,'diesel'=>false,'motor'=>true,'note'=>'Pembersih throttle body & karburator (KLG · 550g)','slug'=>'carburator-cleaner-throttle-500-ml-dashoch'],
+                            ['name'=>'Water Remover Diesel 200 ML - DASHOCH','bensin'=>false,'diesel'=>true,'motor'=>false,'note'=>'Pengikat uap air kondensasi tangki solar (KLG · 250g)','slug'=>'water-remover-diesel-200-ml-dashoch'],
                         ];
                         @endphp
                         @foreach($compatTable as $i => $row)
@@ -417,10 +410,10 @@
             <div class="mt-8">
                 <h3 class="font-bold text-gray-900 dark:text-white text-sm mb-4 flex items-center gap-2">
                     <i class="fa-solid fa-boxes-stacked text-[#C8102E]"></i>
-                    Produk GaSPro di Katalog ({{ $products->count() }} SKU)
+                    Produk Resmi DASHOCH di Katalog ({{ $products->count() }} SKU)
                 </h3>
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                    @foreach($products->take(10) as $p)
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                    @foreach($products->take(18) as $p)
                     <a href="{{ $p['detail_url'] }}" class="group bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl p-3 flex flex-col items-center text-center gap-2 hover:border-[#C8102E] transition">
                         @if($p['image_url'])
                             <img src="{{ $p['image_url'] }}" alt="{{ $p['name'] }}" class="w-14 h-14 object-contain rounded-lg">
@@ -433,10 +426,10 @@
                         <div class="text-[11px] font-bold text-[#C8102E]">Rp {{ number_format($p['price'], 0, ',', '.') }}</div>
                     </a>
                     @endforeach
-                    @if($products->count() > 10)
+                    @if($products->count() > 18)
                     <a href="{{ route('products.index') }}" class="bg-gray-100 dark:bg-zinc-900 border border-dashed border-gray-300 dark:border-zinc-700 rounded-xl p-3 flex flex-col items-center justify-center text-center gap-2 hover:border-[#C8102E] hover:text-[#C8102E] text-gray-500 dark:text-gray-400 transition text-xs font-semibold">
                         <i class="fa-solid fa-plus text-lg"></i>
-                        {{ $products->count() - 10 }} produk lainnya
+                        {{ $products->count() - 18 }} produk lainnya
                     </a>
                     @endif
                 </div>
@@ -474,21 +467,41 @@
 
 @push('scripts')
 <script>
+const PK_ACTIVE_CLASSES = ['pk-tab-active', 'bg-red-600', 'text-white', 'border-red-600', 'font-semibold', 'shadow-sm'];
+const PK_INACTIVE_CLASSES = ['bg-white', 'text-slate-700', 'border-slate-200', 'hover:border-red-300', 'hover:text-red-600', 'font-medium', 'dark:bg-zinc-900', 'dark:text-zinc-300', 'dark:border-zinc-700'];
+
 function switchPKTab(id, btn) {
+    const targetBtn = btn || document.querySelector(`.pk-tab-btn[data-pk-tab="${id}"]`);
     document.querySelectorAll('.pk-tab-section').forEach(s => s.classList.add('hidden'));
+
     document.querySelectorAll('.pk-tab-btn').forEach(b => {
-        b.className = b.className
-            .replace('bg-[#C8102E] text-white border-[#C8102E]', '')
-            + ' bg-white dark:bg-zinc-900 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-700 hover:border-[#C8102E] hover:text-[#C8102E]';
-        b.className = b.className.replace(/\s+/g, ' ').trim();
+        b.classList.remove(...PK_ACTIVE_CLASSES);
+        b.classList.add(...PK_INACTIVE_CLASSES);
+        b.setAttribute('aria-selected', 'false');
     });
+
     const section = document.getElementById('pk-' + id);
     if (section) section.classList.remove('hidden');
-    btn.className = btn.className
-        .replace('bg-white dark:bg-zinc-900 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-zinc-700 hover:border-[#C8102E] hover:text-[#C8102E]', '')
-        + ' bg-[#C8102E] text-white border-[#C8102E]';
-    btn.className = btn.className.replace(/\s+/g, ' ').trim();
+
+    if (targetBtn) {
+        targetBtn.classList.remove(...PK_INACTIVE_CLASSES);
+        targetBtn.classList.add(...PK_ACTIVE_CLASSES);
+        targetBtn.setAttribute('aria-selected', 'true');
+    }
+
+    if (history.replaceState) {
+        history.replaceState(null, '', '#' + id);
+    }
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    const hashId = (window.location.hash || '').replace('#', '').replace(/^pk-/, '');
+    if (hashId && document.getElementById('pk-' + hashId)) {
+        switchPKTab(hashId);
+    } else {
+        switchPKTab('bahan-bakar');
+    }
+});
 </script>
 @endpush
 @endsection

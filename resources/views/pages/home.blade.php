@@ -56,10 +56,11 @@
 
                 <!-- Hero Image Visual Mockup -->
                 <div class="lg:col-span-5 flex justify-center">
-                    <div class="relative w-full max-w-sm aspect-square rounded-2xl bg-gradient-to-tr from-[#161616] to-[#252525] border border-neutral-800 flex flex-col items-center justify-center p-8 text-center group hover:border-[#C8102E]/50 transition shadow-inner cursor-pointer" onclick="window.location='{{ route('products.show', $flagshipProduct->slug ?? 'radiator-coolant-1-liter') }}'">
+                    <div class="relative w-full max-w-sm aspect-square rounded-2xl bg-gradient-to-tr from-[#161616] to-[#252525] border border-neutral-800 flex flex-col items-center justify-center p-8 text-center group hover:border-[#C8102E]/50 transition shadow-inner cursor-pointer" onclick="window.location='{{ route('products.show', $flagshipProduct->slug ?? 'radiator-coolant-red-4-ltr-dashoch') }}'">
                         <div class="w-36 h-36 rounded-2xl bg-neutral-900 border border-neutral-700/60 p-3 flex items-center justify-center shadow-xl group-hover:scale-105 transition-transform overflow-hidden">
-                            @if ($flagshipProduct && $flagshipProduct->image)
-                                <img src="{{ asset('storage/' . $flagshipProduct->image) }}" alt="{{ $flagshipProduct->nama_produk }}" class="w-full h-full object-contain">
+                            @if ($flagshipProduct && ($flagshipProduct->image || $flagshipProduct->gambar))
+                                @php $flagImg = ltrim(str_replace('storage/', '', $flagshipProduct->image ?: $flagshipProduct->gambar), '/'); @endphp
+                                <img src="{{ asset('storage/' . $flagImg) }}" alt="{{ $flagshipProduct->nama_produk }}" class="w-full h-full object-contain">
                             @else
                                 <div class="text-[#C8102E] text-6xl">
                                     <i class="fa-solid fa-bottle-droplet"></i>
@@ -68,15 +69,15 @@
                         </div>
                         <div class="mt-6">
                             <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-bold bg-[#C8102E] text-white uppercase tracking-wider mb-2">Flagship Product</span>
-                            <h3 class="text-xl font-bold text-white">{{ $flagshipProduct->nama_produk ?? 'Radiator Coolant 1 Liter (1 Liter)' }}</h3>
-                            <p class="text-xs text-neutral-400 mt-1">Cairan pendingin mesin dengan formula Anti Rust, Anti Boil, Anti Foam, dan Direct Cool (DCF)</p>
+                            <h3 class="text-xl font-bold text-white">{{ $flagshipProduct->nama_produk ?? 'Radiator Coolant Red 4 LTR - DASHOCH' }}</h3>
+                            <p class="text-xs text-neutral-400 mt-1">{{ \Illuminate\Support\Str::limit($flagshipProduct->deskripsi ?? 'Cairan pendingin radiator siap pakai DASHOCH dengan perlindungan anti-karat dan titik didih tinggi.', 115) }}</p>
                         </div>
                         <div class="mt-4 flex items-center gap-3">
                             <span class="text-xs font-bold text-[#C8102E] group-hover:underline flex items-center gap-1">
                                 Lihat Detail <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </span>
                             <span class="text-neutral-600">•</span>
-                            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); GasproStore.addToCart({ id: {{ $flagshipProduct->id_produk ?? 21 }}, name: '{{ addslashes($flagshipProduct->nama_produk ?? 'Radiator Coolant 1 Liter') }}', price: {{ (int)($flagshipProduct->harga ?? 45000) }}, qty: 1, size: '{{ $flagshipProduct->ukuran ?? '1 Liter' }}', category: 'Coolant & Fluids', image: '{{ asset('storage/' . ($flagshipProduct->image ?? 'products/21_Radiator-Coolant-1L.jpg')) }}', image_icon: 'fa-bottle-droplet' })" class="text-xs font-bold text-white hover:text-[#C8102E] flex items-center gap-1">
+                            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); GasproStore.addToCart({ id: {{ $flagshipProduct->id_produk ?? 12 }}, name: '{{ addslashes($flagshipProduct->nama_produk ?? 'Radiator Coolant Red 4 LTR - DASHOCH') }}', price: {{ (int)($flagshipProduct->harga ?? 85000) }}, weight: {{ (int)($flagshipProduct->berat ?? 4200) }}, qty: 1, size: '{{ $flagshipProduct->ukuran ?? 'GL' }}', category: '{{ addslashes($flagshipProduct->category?->nama_kategori ?? 'Coolant & Fluids') }}', image: '{{ asset('storage/' . ($flagImg ?? 'products/12_Radiator_Coolant_Red_4LTR.jpg')) }}', image_icon: 'fa-bottle-droplet' })" class="text-xs font-bold text-white hover:text-[#C8102E] flex items-center gap-1">
                                 <i class="fa-solid fa-cart-plus"></i> Tambah Keranjang
                             </button>
                         </div>
@@ -155,10 +156,10 @@
         <div class="flex items-center justify-between mb-8">
             <div>
                 <h2 class="text-2xl font-black text-[#111111] dark:text-white font-heading">Produk Unggulan</h2>
-                <p class="text-sm text-neutral-500 dark:text-zinc-400">Pilihan produk chemical resmi GaSPro berstandar mutu tinggi</p>
+                <p class="text-sm text-neutral-500 dark:text-zinc-400">Pilihan produk chemical resmi DASHOCH PT. Gaspro Indonesia Sejahtera</p>
             </div>
             <a href="{{ route('products.index') }}" class="text-sm font-bold text-[#C8102E] hover:text-[#9B0B22] flex items-center gap-1 transition">
-                <span>Katalog Lengkap (25 Produk)</span>
+                <span>Katalog Lengkap (18 Produk)</span>
                 <i class="fa-solid fa-arrow-right text-xs"></i>
             </a>
         </div>
@@ -178,39 +179,36 @@
                 $icon = $icons[$catSlug] ?? 'fa-bottle-droplet';
                 $catName = $p->category?->nama_kategori ?? 'Perawatan Otomotif';
                 $harga = number_format($p->harga, 0, ',', '.');
-                $hargaDisc = number_format($p->harga * 1.18, 0, ',', '.');
+                $rawImg = $p->image ?: ($p->gambar ?: 'products/01_AC_Cleaner_250ML.jpg');
+                $cleanImg = ltrim(str_replace('storage/', '', $rawImg), '/');
+                $imgUrl = asset('storage/' . $cleanImg);
             @endphp
             <div onclick="window.location='{{ route('products.show', $p->slug) }}'" class="bg-white dark:bg-[#1A1A1A] dark:border-zinc-800 rounded-xl border border-neutral-200 hover:border-[#C8102E] hover:shadow-xl transition flex flex-col justify-between overflow-hidden group cursor-pointer">
                 <div class="relative bg-neutral-50 dark:bg-zinc-900 p-6 flex items-center justify-center aspect-square overflow-hidden">
                     @if ($loop->first)
                         <span class="absolute top-3 left-3 z-10 bg-[#C8102E] text-white text-[10px] font-black px-2 py-0.5 rounded uppercase">Best Seller</span>
                     @else
-                        <span class="absolute top-3 left-3 z-10 bg-neutral-800 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Stok Siap</span>
+                        <span class="absolute top-3 left-3 z-10 bg-neutral-800 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Stok: {{ number_format($p->stok, 0, ',', '.') }}</span>
                     @endif
-                    <button type="button" onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, category: '{{ addslashes($catName) }}', slug: '{{ $p->slug }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' })" title="Simpan ke Favorit" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-zinc-800 text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
+                    <button type="button" onclick="event.stopPropagation(); GasproStore.addToWishlist({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, category: '{{ addslashes($catName) }}', slug: '{{ $p->slug }}', image: '{{ $imgUrl }}', image_icon: '{{ $icon }}' })" title="Simpan ke Favorit" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-zinc-800 text-neutral-400 hover:text-[#C8102E] flex items-center justify-center shadow-sm transition">
                         <i class="fa-regular fa-heart"></i>
                     </button>
-                    @if ($p->image)
-                        <img src="{{ asset('storage/' . $p->image) }}" alt="{{ $p->nama_produk }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform">
-                    @else
-                        <div class="text-[#C8102E] text-6xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid {{ $icon }}"></i>
-                        </div>
-                    @endif
+                    <img src="{{ $imgUrl }}" alt="{{ $p->nama_produk }}" class="w-full h-full object-contain group-hover:scale-105 transition-transform">
                 </div>
                 <div class="p-5 flex-1 flex flex-col justify-between">
                     <div>
                         <div class="text-xs font-semibold text-neutral-400 dark:text-zinc-400 uppercase tracking-wider">{{ $catName }}</div>
-                        <h3 class="font-bold text-neutral-900 dark:text-white text-base mt-1 group-hover:text-[#C8102E] transition line-clamp-1">
+                        <h3 class="font-bold text-neutral-900 dark:text-white text-base mt-1 group-hover:text-[#C8102E] transition line-clamp-2">
                             {{ $p->nama_produk }}
                         </h3>
+                        <div class="text-xs text-neutral-500 dark:text-zinc-400 mt-1.5">{{ $p->ukuran ?: 'KLG' }} · {{ number_format((int)($p->berat ?? 500), 0, ',', '.') }}g</div>
                     </div>
                     <div class="pt-4 mt-4 border-t border-neutral-100 dark:border-zinc-800 flex items-center justify-between">
                         <div>
-                            <div class="text-xs text-neutral-400 dark:text-zinc-500 line-through">Rp {{ $hargaDisc }}</div>
+                            <div class="text-[11px] text-neutral-500 dark:text-zinc-400 font-semibold">Harga Online</div>
                             <div class="text-lg font-black text-[#111111] dark:text-white">Rp {{ $harga }}</div>
                         </div>
-                        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); GasproStore.buyNow({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, qty: 1, size: '{{ $p->ukuran ?? 'Standar' }}', category: '{{ addslashes($catName) }}', image: '{{ asset('storage/' . $p->image) }}', image_icon: '{{ $icon }}' }, event)" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); GasproStore.buyNow({ id: {{ $p->id_produk }}, name: '{{ addslashes($p->nama_produk) }}', price: {{ (int)$p->harga }}, weight: {{ (int)($p->berat ?? 500) }}, qty: 1, size: '{{ $p->ukuran ?? 'KLG' }}', category: '{{ addslashes($catName) }}', image: '{{ $imgUrl }}', image_icon: '{{ $icon }}' }, event)" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#9B0B22] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-cart-shopping"></i>
                             <span>Beli</span>
                         </button>

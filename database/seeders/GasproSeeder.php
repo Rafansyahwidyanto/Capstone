@@ -548,7 +548,7 @@ class GasproSeeder extends Seeder
             ],
             [
                 'id_admin'     => $adminId,
-                'judul_banner' => '25 Produk Resmi PT. Gaspro Indonesia Sejahtera Siap Kirim',
+                'judul_banner' => '18 Produk Resmi DASHOCH PT. Gaspro Indonesia Sejahtera Siap Kirim',
                 'gambar_url'   => '/img/banner-launch.jpg',
                 'status_aktif' => 1,
             ],

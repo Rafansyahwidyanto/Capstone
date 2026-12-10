@@ -116,7 +116,7 @@ class AdminOrderController extends Controller
                 'no_resi' => $order->no_resi,
                 'items_summary' => $summary ?: 'Detail pesanan belum tersedia',
                 'items' => $items->map(function ($it) {
-                    $rawImg = $it->image ?: ($it->gambar ?: 'products/01_Carburator-Cleaner.jpg');
+                    $rawImg = $it->image ?: ($it->gambar ?: 'products/01_AC_Cleaner_250ML.jpg');
                     return [
                         'id_produk' => $it->id_produk,
                         'name' => $it->nama_produk,
