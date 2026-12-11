@@ -6,15 +6,42 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
 class ProductSeeder extends Seeder
 {
     /**
+     * Salin 18 aset gambar produk resmi DASHOCH dari database/seeders/assets/products
+     * ke disk public (storage/app/public/products) jika belum ada.
+     */
+    public static function syncProductImages(): void
+    {
+        $assetsDir = database_path('seeders/assets/products');
+        if (!File::isDirectory($assetsDir)) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        if (!$disk->exists('products')) {
+            $disk->makeDirectory('products');
+        }
+
+        foreach (File::files($assetsDir) as $file) {
+            $destPath = 'products/' . $file->getFilename();
+            if (!$disk->exists($destPath)) {
+                $disk->put($destPath, File::get($file->getPathname()));
+            }
+        }
+    }
+
+    /**
      * Seeder resmi 18 produk PT. Gaspro Indonesia Sejahtera (merek DASHOCH)
-     * menggunakan Harga Online tanpa me-reset tabel customers, admins, maupun orders.
+     * menggunakan Harga Online secara idempotent tanpa me-reset akun, pesanan, atau stok aktif.
      */
     public function run(): void
     {
+        self::syncProductImages();
         $categories = [
             ['id_kategori' => 1, 'nama_kategori' => 'Engine Cleaner',    'slug' => 'engine-cleaner'],
             ['id_kategori' => 2, 'nama_kategori' => 'Brake & Lubricant', 'slug' => 'brake-lubricant'],
@@ -280,7 +307,7 @@ class ProductSeeder extends Seeder
 
         DB::transaction(function () use ($categories, $products) {
             foreach ($categories as $cat) {
-                Category::updateOrCreate(
+                Category::firstOrCreate(
                     ['id_kategori' => $cat['id_kategori']],
                     [
                         'nama_kategori' => $cat['nama_kategori'],
@@ -289,9 +316,10 @@ class ProductSeeder extends Seeder
                 );
             }
 
-            // Bersihkan keranjang / wishlist lama yang merujuk ke produk non-DASHOCH agar tidak error null saat render
+            // Hanya upgrade/bersihkan produk lama (bawaan 25 item non-DASHOCH), tanpa menghapus produk custom admin
             $legacyIds = DB::table('products')
                 ->where('nama_produk', 'not like', '%DASHOCH%')
+                ->where('id_produk', '<=', 25)
                 ->pluck('id_produk')
                 ->all();
 
@@ -300,45 +328,53 @@ class ProductSeeder extends Seeder
                 DB::table('wishlists')->whereIn('id_produk', $legacyIds)->delete();
             }
 
-            // Remap order_details historis dengan id_produk > 18 (misal id 21 lama) sebelum menghapus baris lama
-            DB::table('order_details')->where('id_produk', '>', 18)->update(['id_produk' => 12]);
+            $legacyOver18 = array_values(array_filter($legacyIds, fn ($id) => (int) $id > 18));
+            if (!empty($legacyOver18)) {
+                DB::table('order_details')->whereIn('id_produk', $legacyOver18)->update(['id_produk' => 12]);
+            }
 
             foreach ($products as $item) {
                 $imagePath = 'products/' . $item['file'];
+                $payload = [
+                    'id_kategori' => $item['id_kategori'],
+                    'nama_produk' => $item['nama_produk'],
+                    'slug' => $item['slug'],
+                    'ukuran' => $item['ukuran'],
+                    'berat' => $item['berat'],
+                    'harga' => $item['harga'],
+                    'stok' => $item['stok'],
+                    'gambar' => $imagePath,
+                    'image' => $imagePath,
+                    'deskripsi' => $item['deskripsi'],
+                    'spesifikasi' => $item['spesifikasi'],
+                    'panduan_penggunaan' => $item['panduan_penggunaan'],
+                    'status_aktif' => true,
+                ];
 
-                Product::updateOrCreate(
-                    ['id_produk' => $item['id_produk']],
-                    [
-                        'id_kategori' => $item['id_kategori'],
-                        'nama_produk' => $item['nama_produk'],
-                        'slug' => $item['slug'],
-                        'ukuran' => $item['ukuran'],
-                        'berat' => $item['berat'],
-                        'harga' => $item['harga'],
-                        'stok' => $item['stok'],
-                        'gambar' => $imagePath,
-                        'image' => $imagePath,
-                        'deskripsi' => $item['deskripsi'],
-                        'spesifikasi' => $item['spesifikasi'],
-                        'panduan_penggunaan' => $item['panduan_penggunaan'],
-                        'status_aktif' => true,
-                    ]
-                );
+                $existing = Product::find($item['id_produk']);
+                if (!$existing) {
+                    Product::create(array_merge(['id_produk' => $item['id_produk']], $payload));
+                } elseif (!str_contains((string) $existing->nama_produk, 'DASHOCH')) {
+                    $existing->update($payload);
+                }
             }
 
-            // Hapus produk lama di luar ID 1..18 secara aman tanpa menyentuh tabel customers, admins, atau orders
-            Product::whereNotIn('id_produk', range(1, 18))->delete();
+            if (!empty($legacyOver18)) {
+                Product::whereIn('id_produk', $legacyOver18)->delete();
+            }
         });
 
-        // Pastikan ID berikutnya dimulai dari 19 saat admin menambah produk baru
+        // Pastikan ID berikutnya dimulai dari 19 saat belum ada produk tambahan
         try {
-            DB::statement('ALTER TABLE products AUTO_INCREMENT = 19');
+            if ((int) Product::max('id_produk') <= 18) {
+                DB::statement('ALTER TABLE products AUTO_INCREMENT = 19');
+            }
         } catch (\Throwable $e) {
             // Abaikan jika driver bukan MySQL
         }
 
         if ($this->command) {
-            $this->command->info('✅ Katalog produk berhasil diperbarui menjadi 18 produk resmi DASHOCH PT. Gaspro Indonesia Sejahtera.');
+            $this->command->info('✅ Katalog produk resmi DASHOCH terverifikasi idempotent (' . Product::count() . ' produk).');
         }
     }
 }

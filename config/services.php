@@ -41,6 +41,10 @@ return [
         'origin_postal_code' => env('RAJAONGKIR_ORIGIN_POSTAL_CODE', '15157'),
     ],
 
+    'gaspro' => [
+        'admin_secret_code' => env('GASPRO_ADMIN_SECRET_CODE', 'GASPRO-STAFF-2026'),
+    ],
+
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),

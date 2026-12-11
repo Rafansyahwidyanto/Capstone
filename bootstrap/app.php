@@ -11,6 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Percayai reverse proxy Railway agar deteksi HTTPS/IP akurat
+        $middleware->trustProxies(at: '*');
+
         // Daftarkan alias 'admin.auth' untuk perlindungan route admin panel
         $middleware->alias([
             'admin.auth' => \App\Http\Middleware\AdminMiddleware::class,

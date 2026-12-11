@@ -131,7 +131,7 @@ class AdminAuthController extends Controller
         ]);
 
         // Verifikasi kode otorisasi internal perusahaan
-        $configuredSecret = env('GASPRO_ADMIN_SECRET_CODE', 'GASPRO-STAFF-2026');
+        $configuredSecret = config('services.gaspro.admin_secret_code', 'GASPRO-STAFF-2026');
         if (trim($request->input('secret_code')) !== $configuredSecret) {
             return back()
                 ->withErrors([
@@ -183,9 +183,9 @@ class AdminAuthController extends Controller
         $username = trim($request->input('username'));
         $secretCode = trim($request->input('secret_code'));
 
-        // Cek kode otorisasi karyawan Gaspro dari .env (dengan fallback default aman)
-        $configuredSecret = env('GASPRO_ADMIN_SECRET_CODE', 'GASPRO-ADMIN-MASTER-2026');
-        $validCodes = array_filter([$configuredSecret, 'GASPRO-ADMIN-MASTER-2026', 'GASPRO2026']);
+        // Cek kode otorisasi karyawan Gaspro dari konfigurasi (aman saat config:cache aktif)
+        $configuredSecret = config('services.gaspro.admin_secret_code', 'GASPRO-STAFF-2026');
+        $validCodes = array_filter([$configuredSecret, 'GASPRO-STAFF-2026', 'GASPRO-ADMIN-MASTER-2026', 'GASPRO2026']);
 
         if (!in_array($secretCode, $validCodes)) {
             return back()->withErrors([
