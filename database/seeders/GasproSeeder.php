@@ -619,11 +619,13 @@ class GasproSeeder extends Seeder
         // Re-enable FK checks
         DB::statement('SET FOREIGN_KEY_CHECKS=1');
 
-        $this->command->info('');
-        $this->command->info('✅ Gaspro database seeded successfully with 25 official products!');
-        $this->command->info('   → ' . DB::table('categories')->count() . ' kategori produk');
-        $this->command->info('   → ' . DB::table('products')->count() . ' produk resmi');
-        $this->command->info('   → ' . DB::table('customers')->count() . ' customer');
-        $this->command->info('   → Admin login: admin / admin123');
+        if ($this->command) {
+            $this->command->info('');
+            $this->command->info('✅ Gaspro database seeded successfully with 18 official DASHOCH products!');
+            $this->command->info('   → ' . DB::table('categories')->count() . ' kategori produk');
+            $this->command->info('   → ' . DB::table('products')->count() . ' produk resmi');
+            $this->command->info('   → ' . DB::table('customers')->count() . ' customer');
+            $this->command->info('   → Admin login: admin / admin123');
+        }
     }
 }
