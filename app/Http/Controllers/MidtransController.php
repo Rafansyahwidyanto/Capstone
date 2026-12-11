@@ -33,10 +33,21 @@ class MidtransController extends Controller
     public function notification(Request $request): JsonResponse
     {
         $payload = $request->all();
+        Log::info('Midtrans Webhook Incoming', $payload);
+
+        $midtransOrderId = trim((string) ($payload['order_id'] ?? ''));
+
+        // Loloskan tombol "Test Notification" Midtrans Sandbox Dashboard / ping uji kosong
+        if ($midtransOrderId === '' || str_starts_with($midtransOrderId, 'payment_notif_test_')) {
+            return response()->json([
+                'status' => 'ok',
+                'message' => 'Test notification acknowledged',
+            ], 200);
+        }
 
         if (!$this->midtrans->isValidSignature($payload)) {
             Log::warning('Midtrans webhook invalid signature', [
-                'order_id' => $payload['order_id'] ?? null,
+                'order_id' => $midtransOrderId,
                 'status_code' => $payload['status_code'] ?? null,
             ]);
 
@@ -46,7 +57,6 @@ class MidtransController extends Controller
             ], 403);
         }
 
-        $midtransOrderId = trim((string) ($payload['order_id'] ?? ''));
         $order = DB::table('orders')->where('midtrans_order_id', $midtransOrderId)->first();
 
         if (!$order) {
